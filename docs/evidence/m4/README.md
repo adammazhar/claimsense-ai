@@ -40,6 +40,8 @@ two that had gaps: 2 (every route) and 5 (every call audited, including 401s).
 | Workflow lint | actionlint on `.github/workflows/ci.yml`: no findings (run locally by the engagement lead, 2026-11-11) |
 | CI run on the PR | [PR #7](https://github.com/adammazhar/claimsense-ai/pull/7), final run [43129923917](https://github.com/adammazhar/claimsense-ai/actions/runs/43129923917) on `8eebe5e`: `tests`, `eval-gate`, `build-image` (two-adjuster test and the network check, on the containers) and `live-eval-gate` all pass, under the pipefail shell (D-041). Live gate: 100% of 22, held-out 100% of 6, 0 fallbacks, 8/8 adversarial, $0.73. The audit trail and transcript are in the run's `two-adjuster` artifact. |
 | CI run on `main` | [Run 43130785463](https://github.com/adammazhar/claimsense-ai/actions/runs/43130785463) on merge commit `d9df0ba`: all six jobs pass, including `push-image`. Live gate: 100% of 22, held-out 100% of 6, 0 fallbacks, 8/8 adversarial, $0.73. See [The image](#the-image). |
+| CI run on the W16 closeout PR | [PR #9](https://github.com/adammazhar/claimsense-ai/pull/9), run [47234295007](https://github.com/adammazhar/claimsense-ai/actions/runs/47234295007) on `10bb079`: `tests`, `eval-gate`, `build-image` and `live-eval-gate` all pass. The live gate printed `GATE: PASSED`: 100% of 22, held-out 100% of 6, 0 fallbacks, 8/8 adversarial, 3/3 access control, $0.74. |
+| CI run on `main` after it | [Run 47237179165](https://github.com/adammazhar/claimsense-ai/actions/runs/47237179165) on merge commit `4889ff9`: every job passes, including `push-image`. The live gate printed `GATE: PASSED`: 100% of 22, held-out 100% of 6, 0 fallbacks, 8/8 adversarial, 3/3 access control, $0.70. The two-adjuster test passed. GitHub's jobs API returned 502 for this run, so the gate result was read from its `live-eval-report` artifact. |
 
 ## The result
 
@@ -116,6 +118,8 @@ results each run actually printed:
 | [43125077119](https://github.com/adammazhar/claimsense-ai/actions/runs/43125077119) | 2026-11-12 00:08 | m4-integration, PR | 6ad515f | **success (false)** | **GATE: FAILED** | 95.5% of 22 | 100% of 6 | 0 | $0.74 |
 | [43129923917](https://github.com/adammazhar/claimsense-ai/actions/runs/43129923917) | 2026-11-12 00:47 | m4-integration, PR | 8eebe5e | success (pipefail) | GATE: PASSED | 100% of 22 | 100% of 6 | 0 | $0.73 |
 | [43130785463](https://github.com/adammazhar/claimsense-ai/actions/runs/43130785463) | 2026-11-12 00:55 | main, push | d9df0ba | success (pipefail) | GATE: PASSED | 100% of 22 | 100% of 6 | 0 | $0.73 |
+| [47234295007](https://github.com/adammazhar/claimsense-ai/actions/runs/47234295007) | 2026-12-04 00:12 | m4-w16-closeout, PR | 10bb079 | success (pipefail) | GATE: PASSED | 100% of 22 | 100% of 6 | 0 | $0.74 |
+| [47237179165](https://github.com/adammazhar/claimsense-ai/actions/runs/47237179165) | 2026-12-04 00:33 | main, push | 4889ff9 | success (pipefail) | GATE: PASSED | 100% of 22 | 100% of 6 | 0 | $0.70 |
 
 Every green job before 43125077119 printed `GATE: PASSED`, so the Milestone 3 results and PR #7's
 first run are real. 43125077119 is the one false pass: EV-018 failed (D-042). The workflow now runs
@@ -127,15 +131,27 @@ does run the live gate, because D-030 compares the whole pull request with its b
 
 ## The image
 
-The `main` run pushed the image only after both gates passed, at the digest of the image the live gate
-ran in (D-029):
+A `main` run pushes the image only after both gates pass, at the digest of the image the live gate ran
+in (D-029). The pushed manifest's config is the gated image's ID, so it is the same build that passed
+both gates.
+
+**Current, after the W16 closeout.** The image pushed by run 47237179165 on merge commit `4889ff9`:
+
+```
+ghcr.io/adammazhar/claimsense-ai@sha256:f1ad86bd4a81b60a5624254fdb0a9a0c106524fe74dc2c6e577c439be450e893
+```
+
+It is tagged `4889ff990a28117d7bb3ef6d469d9618bf66f15e` and `latest`. Both tags were checked against
+this digest with `docker buildx imagetools inspect` on 2026-12-04.
+
+**Milestone 4.** The image pushed by run 43130785463 on merge commit `d9df0ba`:
 
 ```
 ghcr.io/adammazhar/claimsense-ai@sha256:76b7fe65e1b9c44cf2e005c4e754f0224ed034be2a1ea59397c192c9c187986b
 ```
 
-It is tagged `d9df0ba640422b5813e44311e7c6d14f6dcece1a` and `latest`. The pushed manifest's config is
-the gated image's ID, so it is the same build that passed both gates.
+It is tagged `d9df0ba640422b5813e44311e7c6d14f6dcece1a`, and it was tagged `latest` until the W16
+closeout.
 
 ## Cost
 
@@ -181,10 +197,12 @@ There were no `429`, rate-limit or quota errors on the new account.
 | Key checks (`models.retrieve`) | 3 | $0.00 |
 | Local live gate runs 1 and 2 | 2 | $1.49 |
 | Live two-adjuster runs (the first one's transcript was replaced by the second, recorded on the sample trail) | 2 | $0.07 |
-| **Total** | | **$1.55** |
+| CI live gate on PR #9 ([47234295007](https://github.com/adammazhar/claimsense-ai/actions/runs/47234295007)) | 1 | $0.74 |
+| CI live gate on `main` ([47237179165](https://github.com/adammazhar/claimsense-ai/actions/runs/47237179165)) | 1 | $0.70 |
+| **Total** | | **$3.00** |
 
-The rows are rounded; the total is the sum of the unrounded figures. CI's live gates on the pull
-request and on `main` are added when they run.
+The rows are rounded; the total is the sum of the unrounded figures. These figures were added in a
+docs-only pull request, so its live gate was skipped and its merge pushed no image (D-030).
 
 ## Identity and the AWS account
 
