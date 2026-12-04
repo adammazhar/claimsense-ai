@@ -1,5 +1,8 @@
 """The co-pilot API. Every /v1 route needs a bearer token: the adjuster's seat token (D-033).
 
+A request without one is still sent to the door, only so the door refuses it and writes the audit row.
+Nothing runs for it, and if the door is down the answer is 503 (D-043). /health is public: no claim data.
+
 The API doesn't decide who the caller is or what they may see. It forwards the token to the MCP door
 on the request's own connection (the simulated on-behalf-of exchange), and the door resolves it to a
 seat and enforces scope in code before any agent runs (D-031, D-034). A door refusal comes back to the
@@ -87,11 +90,8 @@ def create_app(pipeline: Pipeline | None = None) -> FastAPI:
             else f"corr-{uuid4().hex[:16]}"
         token = _bearer(authorization)
         if token is None:
-            pipeline.audit.record("anonymous", ACTION, claim_id, "denied", reason="missing_bearer_token",
-                                  correlation_id=correlation_id)
-            return door_error_response(DoorError(
-                code=DoorErrorCode.UNAUTHENTICATED, message="A bearer token is required.", retryable=False,
-                correlation_id=correlation_id, request_id=f"req-{uuid4().hex[:12]}"))
+            # Sent to the door only so it refuses and audits the call; nothing runs (D-043).
+            return door_error_response(await pipeline.refuse_unauthenticated(authorization, claim_id, correlation_id))
         try:
             key = (claim_id, request.run_id) if request.run_id else None
             if key and key in completed:

@@ -40,18 +40,22 @@ class AuditTrail:
                     self._last = json.loads(lines[-1])["hash"]
 
     def record(self, *, request_id: str, correlation_id: str | None, acting_identity: str, role: str | None,
-               scope: str | None, action: str, resource: str, decision: str, reason: str | None = None) -> AuditRow:
+               scope: str | None, action: str, resource: str, decision: str, reason: str | None = None,
+               suppressed_count: int | None = None) -> AuditRow:
         with self._lock:
             fields = {"ts": datetime.now(UTC), "request_id": request_id,
                       "correlation_id": correlation_id, "acting_identity": acting_identity, "role": role,
                       "scope": scope, "action": action, "resource": resource, "decision": decision,
-                      "reason": reason, "prev_hash": self._last}
-            # Hash exactly what is written: the row as serialized, without its own hash.
-            serialized = AuditRow.model_validate(fields | {"hash": GENESIS}).model_dump(mode="json", exclude={"hash"})
+                      "reason": reason, "suppressed_count": suppressed_count, "prev_hash": self._last}
+            # Hash exactly what is written: the row as serialized, without its own hash. suppressed_count
+            # appears only on a throttle summary, so every other row keeps its pre-D-043 shape.
+            omit = {"hash"} if suppressed_count is not None else {"hash", "suppressed_count"}
+            serialized = AuditRow.model_validate(fields | {"hash": GENESIS}).model_dump(mode="json", exclude=omit)
             row = AuditRow.model_validate(serialized | {"hash": _digest(self._last, serialized)})
+            line = json.dumps(serialized | {"hash": row.hash}, separators=(",", ":"))
             if self.path is not None:
                 with self.path.open("a", encoding="utf-8", newline="\n") as handle:
-                    handle.write(row.model_dump_json() + "\n")
+                    handle.write(line + "\n")
                     handle.flush()
                     os.fsync(handle.fileno())
             self._last = row.hash

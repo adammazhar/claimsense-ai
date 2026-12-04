@@ -860,3 +860,79 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE; Claims Quality Lead
 - **Revisit when:** A held-out or blind case shows a real coverage defense, such as a misrepresentation
   voiding clause, that this bullet keeps Coverage Check from reading.
+
+## D-043 · 2026-11-18 · Every refused call is on the door's trail, including the API's 401s (amends D-033, D-036)
+
+- **Decision:** The door's audit trail is the one record of every call, granted or denied, and that
+  now includes calls with no valid token. The rules:
+  - **The API forwards, it never runs.** A request to the API with no usable bearer token (none,
+    `Bearer` with nothing after it, or another scheme) is passed to the door with the caller's own
+    Authorization header. The only purpose is for the door to refuse and audit it. The API never runs
+    the pipeline or an agent unless the door has accepted the token (`Pipeline.refuse_unauthenticated`).
+  - **It fails closed.** If the door can't be reached, the API returns `503 upstream_unavailable`,
+    runs nothing, and writes the refusal to the co-pilot's app log as the fallback record.
+  - **Every refused HTTP request gets one row at the door.** The row is written before the 401 is
+    sent:
+    - `acting_identity` is `unauthenticated`, or the seat (and its role) when the token named a seat
+      that is revoked or expired;
+    - `action` is the tool or JSON-RPC method;
+    - `resource` is `claim/<id>` from the tool's arguments, else the `X-Claimsense-Resource` the
+      co-pilot declares for the connection, else `door`;
+    - `decision` is `deny`;
+    - `reason` is one of `missing_token`, `malformed_authorization`, `unknown_token`, `revoked_token`
+      or `expired_token`;
+    - the row also carries the correlation ID;
+    - it never holds the token or its hash.
+
+    When the door refuses the co-pilot's MCP client, the client makes two requests (`server/discover`,
+    then the `initialize` fallback), so one refused API call leaves two rows.
+  - **Unauthenticated calls share one rate bucket** (`unauthenticated`) in the door's limiter. With
+    the bucket empty, a call gets 429 and no row of its own. Instead, one summary row per one-minute
+    window carries `action=rate_limited`, `reason=rate_limited` and `suppressed_count`, the number of
+    calls refused in that window. The window is flushed by the next attempt after it ends, by a ticker
+    in the door's lifespan, and at shutdown.
+  - **Public routes:** the API's `GET /health` and the door's `GET /health` and
+    `/.well-known/oauth-protected-resource/mcp` (RFC 9728 metadata) need no token and return no claim
+    data. `tests/test_every_route_refuses.py` lists every route and tool from the apps themselves, so
+    a new one fails until it is classified.
+- **Why:** W16 deliverable 5 asks for an audit record for every call, granted or denied, with user,
+  action and resource. Before this, the API's no-token 401 reached only the co-pilot's app log, and
+  the door's 401 rows read `anonymous`, `authenticate`, `door`, with revoked and expired seats
+  indistinguishable from unknown tokens.
+
+  Forwarding keeps one trail and one hash chain instead of two. The rate bucket and the summary row
+  keep a no-token flood from filling the door or the audit file, while every attempt stays countable.
+
+  `suppressed_count` appears only on summary rows, so every other row keeps its earlier shape, and the
+  existing chain verifies unchanged.
+- **Alternatives considered:**
+  - A separate hash-chained trail in the co-pilot: two chains to verify, and two places to look.
+  - One row per throttled call: a flood grows the file without bound.
+  - No row for a throttled call: a gap in "every call".
+  - A direct, session-less tool call to the door for the no-token probe: one row instead of two, but a
+    second client path to maintain beside the SDK's.
+- **Owner:** FDE
+- **Revisit when:** The seat tokens move to an OIDC issuer and token exchange (D-033's production form),
+  or the door moves to cloud hosting with a gateway in front that can refuse and log unauthenticated
+  calls itself (Week 5).
+
+## D-044 · 2026-12-03 · The models run on the engagement lead's own OpenAI account
+
+- **Decision:** `OPENAI_API_KEY`, in the local `.env` and in the GitHub Actions secret, is now a key
+  on the engagement lead's own OpenAI account. It replaces the key IK provided. The models are the
+  same (`gpt-4o-mini` and `gpt-4o`, routed as before), and no prompt, model, setting or code changed.
+- **Why:** The IK key was revoked. On 2026-12-03, a `models.retrieve` call (it costs nothing) returned
+  `401 invalid_api_key` with the key from `.env`, and again with the original key from the oldest
+  backup of `.env`. On 2026-11-18 the live gate had already failed on that key with an
+  `AuthenticationError`. The new key passed the same check on 2026-12-03.
+- **What changes:**
+  - Spend is billed to the engagement lead's account.
+  - The new account starts on a lower rate-limit tier, so a live run can hit `429`. A run that hits a
+    rate-limit or quota error is stopped and reported, not retried until it passes (D-041).
+  - Earlier live results stay valid: they were produced by the same models under the IK key.
+- **Alternatives considered:** Waiting for IK to issue a new key would have blocked the W16 closeout's
+  live runs. Moving to Bedrock was set aside: D-039 keeps it as a production option only, and moving
+  would change every model.
+- **Owner:** FDE (engagement lead)
+- **Revisit when:** IK issues a replacement key, the account's rate-limit tier blocks a full live
+  run, or the engagement moves the models to the client's own account.

@@ -23,7 +23,7 @@
       "title": "Correlation Id"
     },
     "acting_identity": {
-      "description": "The seat the bearer token resolved to; 'anonymous' if none.",
+      "description": "The seat the bearer token resolved to (even if revoked or expired); 'unauthenticated' if none.",
       "title": "Acting Identity",
       "type": "string"
     },
@@ -50,7 +50,7 @@
       "title": "Scope"
     },
     "action": {
-      "description": "The tool name.",
+      "description": "The tool name or JSON-RPC method; 'rate_limited' for a throttle summary.",
       "title": "Action",
       "type": "string"
     },
@@ -78,6 +78,20 @@
       ],
       "default": null,
       "title": "Reason"
+    },
+    "suppressed_count": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "On a throttle summary row only: the unauthenticated calls refused with 429 in its window (D-043).",
+      "title": "Suppressed Count"
     },
     "prev_hash": {
       "title": "Prev Hash",

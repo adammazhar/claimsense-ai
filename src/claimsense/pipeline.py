@@ -45,6 +45,7 @@ from .agent_defs import (
 )
 from .audit import AuditLog
 from .contracts import (
+    RETRYABLE,
     CitedClause,
     Claim,
     CodeOverride,
@@ -52,6 +53,8 @@ from .contracts import (
     CoverageReading,
     DeterministicFacts,
     Document,
+    DoorError,
+    DoorErrorCode,
     DraftRecommendationRequest,
     DraftRecommendationResponse,
     FallbackReason,
@@ -121,9 +124,38 @@ class Pipeline:
         self.agents: AgentSet = build_agents(self.brain)
 
     # ------------------------------------------------------------ the deterministic spine
+    async def refuse_unauthenticated(self, authorization: str | None, claim_id: str, correlation_id: str) -> DoorError:
+        """A request with no usable bearer token (D-043). It goes to the door only so the door refuses it
+        and writes the audit row; this never runs the pipeline or an agent, whatever the door answers.
+
+        Returns the error to send: the door's 401 (or 429 from its unauthenticated bucket), or 503 if
+        the door can't be reached, with the refusal kept in the co-pilot's app log as the fallback.
+        """
+        def refused(code: DoorErrorCode, message: str, reason: str) -> DoorError:
+            self.audit.record("unauthenticated", ACTION, claim_id, "denied", reason=reason,
+                              correlation_id=correlation_id)
+            return DoorError(code=code, message=message, retryable=code in RETRYABLE, correlation_id=correlation_id,
+                             request_id=f"req-{uuid4().hex[:12]}")
+
+        try:
+            async with self.door.connect(None, correlation_id, authorization=authorization, claim_id=claim_id) as conn:
+                await conn.call("whoami")  # not reached: the door refuses the connection itself
+        except DoorCallError as error:
+            if error.error.code in (DoorErrorCode.UNAUTHENTICATED, DoorErrorCode.RATE_LIMITED):
+                self.audit.record("unauthenticated", ACTION, claim_id, "denied", reason=error.error.code.value,
+                                  correlation_id=correlation_id, audited_by="door")
+                return error.error
+            return refused(DoorErrorCode.UPSTREAM_UNAVAILABLE, "The MCP door is unavailable. Nothing was changed.",
+                           "no_bearer_token;door_unreachable")
+        except Exception:  # anything else: fail closed
+            return refused(DoorErrorCode.UPSTREAM_UNAVAILABLE, "The MCP door is unavailable. Nothing was changed.",
+                           "no_bearer_token;door_unreachable")
+        # The door accepted a request with no token. It never should; refuse anyway, and say so.
+        return refused(DoorErrorCode.UNAUTHENTICATED, "A bearer token is required.", "no_bearer_token;door_accepted")
+
     async def check_access(self, token: str, claim_id: str, correlation_id: str) -> str:
         """Re-run the gate for a cached replay (a replay never skips it). Returns the acting user."""
-        async with self.door.connect(token, correlation_id) as conn:
+        async with self.door.connect(token, correlation_id, claim_id=claim_id) as conn:
             await conn.call("get_claim", claim_id=claim_id)
             return (await conn.call("whoami"))["user_id"]
 
@@ -132,7 +164,7 @@ class Pipeline:
         """Raises DoorCallError when the door refuses (401, 403, ...) or can't serve the request."""
         run_id = run_id or uuid4()
         correlation_id = correlation_id or f"corr-{uuid4().hex[:16]}"
-        async with self.door.connect(token, correlation_id) as conn:
+        async with self.door.connect(token, correlation_id, claim_id=claim_id) as conn:
             try:
                 # The scope gate, in the door, is the first call and comes before any agent (D-003, D-034).
                 # A refused request leaves exactly one audit row: this denial.

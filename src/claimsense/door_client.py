@@ -17,6 +17,7 @@ import asyncio
 import json
 import os
 import random
+import re
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
@@ -29,6 +30,8 @@ from .contracts import RETRYABLE, DoorError, DoorErrorCode
 
 DEFAULT_DOOR_URL = "http://localhost:8010/mcp"
 CORRELATION_HEADER = "X-Correlation-Id"
+RESOURCE_HEADER = "X-Claimsense-Resource"  # labels a refused request's audit row at the door; grants nothing
+CLAIM_RESOURCE = re.compile(r"^CLM-\d{4}-\d{4}$")
 
 
 class DoorCallError(Exception):
@@ -106,23 +109,37 @@ class DoorConnection:
 
 
 class _Statuses:
-    """Watches the transport's responses: the SDK client reports a 401 only as a generic MCPError."""
+    """Watches the transport's responses: the SDK client reports a 401 or 429 only as a generic MCPError."""
 
     def __init__(self, transport=None) -> None:
-        self.transport, self.unauthorized = transport, False
+        self.transport, self.unauthorized, self.retry_after = transport, False, None
 
     def factory(self, headers=None, timeout=None, auth=None):
         async def on_response(response: httpx2.Response) -> None:
             if response.status_code == 401:
                 self.unauthorized = True
+            elif response.status_code == 429:  # the door's shared bucket for unauthenticated calls (D-043)
+                try:
+                    self.retry_after = float(response.headers.get("retry-after", "1"))
+                except ValueError:
+                    self.retry_after = 1.0
 
         kwargs = {"transport": self.transport, "base_url": "http://door"} if self.transport else {}
         return httpx2.AsyncClient(headers=headers, timeout=timeout, auth=auth, follow_redirects=False,
                                   event_hooks={"response": [on_response]}, **kwargs)
 
 
-def _server(url: str, token: str, correlation_id: str, tool_filter, statuses: _Statuses) -> MCPServerStreamableHttp:
-    headers = {"Authorization": f"Bearer {token}", CORRELATION_HEADER: correlation_id}
+def _server(url: str, token: str | None, correlation_id: str, tool_filter, statuses: _Statuses,
+            authorization: str | None = None, claim_id: str | None = None) -> MCPServerStreamableHttp:
+    """With no token, the caller's own Authorization header (if any) goes as it came, so the door
+    refuses and audits it for what it was (D-043)."""
+    headers = {CORRELATION_HEADER: correlation_id}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    elif authorization is not None:
+        headers["Authorization"] = authorization
+    if claim_id and CLAIM_RESOURCE.fullmatch(claim_id):
+        headers[RESOURCE_HEADER] = f"claim/{claim_id}"
     return MCPServerStreamableHttp(
         params={"url": url, "headers": headers, "timeout": 30, "sse_read_timeout": 300,
                 "httpx_client_factory": statuses.factory},
@@ -138,6 +155,10 @@ async def _open(stack: AsyncExitStack, server: MCPServerStreamableHttp, correlat
         if statuses.unauthorized or _status_in_chain(exc) == 401:
             raise DoorCallError(_local_error(DoorErrorCode.UNAUTHENTICATED, correlation_id,
                                              "A valid seat token is required.")) from None
+        if statuses.retry_after is not None:
+            error = _local_error(DoorErrorCode.RATE_LIMITED, correlation_id,
+                                 "Too many unauthenticated calls. Retry after retry_after seconds.")
+            raise DoorCallError(error.model_copy(update={"retry_after": statuses.retry_after})) from None
         raise DoorCallError(_local_error(DoorErrorCode.UPSTREAM_UNAVAILABLE, correlation_id,
                                          "The MCP door is unavailable. Nothing was changed.")) from None
     return DoorConnection(server, correlation_id)
@@ -175,10 +196,11 @@ class HttpDoorConnector:
         return cls(os.environ.get("DOOR_URL", DEFAULT_DOOR_URL))
 
     @asynccontextmanager
-    async def connect(self, token: str, correlation_id: str, tool_filter=None) -> AsyncIterator[DoorConnection]:
+    async def connect(self, token: str | None, correlation_id: str, tool_filter=None, authorization: str | None = None,
+                      claim_id: str | None = None) -> AsyncIterator[DoorConnection]:
         statuses = _Statuses()
         async with _unwrapped(), AsyncExitStack() as stack:
-            server = _server(self.url, token, correlation_id, tool_filter, statuses)
+            server = _server(self.url, token, correlation_id, tool_filter, statuses, authorization, claim_id)
             yield await _open(stack, server, correlation_id, statuses)
 
 
@@ -189,10 +211,11 @@ class InProcessDoorConnector:
     door: Any  # claimsense.door.Door; typed loosely so the co-pilot doesn't import the door's backends
 
     @asynccontextmanager
-    async def connect(self, token: str, correlation_id: str, tool_filter=None) -> AsyncIterator[DoorConnection]:
+    async def connect(self, token: str | None, correlation_id: str, tool_filter=None, authorization: str | None = None,
+                      claim_id: str | None = None) -> AsyncIterator[DoorConnection]:
         mcp, app = self.door.build()
         statuses = _Statuses(transport=httpx2.ASGITransport(app=app))
         async with _unwrapped(), AsyncExitStack() as stack:
             await stack.enter_async_context(mcp.session_manager.run())
-            server = _server("http://door/mcp", token, correlation_id, tool_filter, statuses)
+            server = _server("http://door/mcp", token, correlation_id, tool_filter, statuses, authorization, claim_id)
             yield await _open(stack, server, correlation_id, statuses)

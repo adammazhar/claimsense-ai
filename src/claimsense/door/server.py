@@ -6,7 +6,9 @@ the loss date), the document store, and the clause library. It is an MCP server 
 
 Every call goes through the same path, in code:
 
-    bearer token -> seat (transport, before any tool runs; 401 if unknown, revoked or expired)
+    bearer token -> seat (transport, before any tool runs; 401 if missing, unknown, revoked or expired,
+                    audited with the tool and claim it asked for; 429 past the shared unauthenticated
+                    bucket, audited as one summary row a window, D-043)
     -> rate limit -> validate arguments -> read the claim's routing metadata -> scope gate
     -> serve, with the CMS's own row filter underneath -> one audit row -> result or structured error
 
@@ -56,18 +58,31 @@ from ..clients import (
     RowFilteredError,
     UnavailableError,
 )
-from ..contracts import RETRYABLE, ClaimAssignment, DoorError, DoorErrorCode, DraftRecommendationRequest, RetrievalQuery
+from ..contracts import (
+    RETRYABLE,
+    ClaimAssignment,
+    DoorError,
+    DoorErrorCode,
+    DraftRecommendationRequest,
+    RetrievalQuery,
+    Seat,
+)
 from ..guardrails import looks_like_injection
 from ..retrieval import ClauseIndex
 from ..settings import DATA_DIR, REPO_ROOT, RETRIEVAL_TOP_K
 from .audit import AuditTrail
-from .identity import Identity, SeatStore, SeatVerifier, identity_from
-from .ratelimit import RateLimiter
+from .identity import UNAUTHENTICATED, Identity, SeatStore, SeatVerifier, identity_from
+from .ratelimit import RateLimiter, ThrottleSummary
 from .scope import authorize, redact
 
 CLAIM_ID = re.compile(r"^CLM-\d{4}-\d{4}$")
 CORRELATION_HEADER = "x-correlation-id"
 MCP_PATH = "/mcp"
+# The claim a co-pilot connection is for. It only labels the audit row of a refused request; it grants nothing.
+RESOURCE_HEADER = "x-claimsense-resource"
+DECLARED_RESOURCE = re.compile(r"^claim/CLM-\d{4}-\d{4}$")
+MAX_REFUSED_BODY = 64 * 1024  # a refused request's body is read this far, to name its tool in the audit row
+PUBLIC_PATHS = ("/health", "/.well-known/oauth-protected-resource" + MCP_PATH)  # serve no claim data (D-043)
 TOOLS = ("whoami", "get_claim", "get_policy", "get_claim_documents", "search_clauses",
          "submit_draft_recommendation")
 MODEL_TOOLS = ("search_clauses",)  # the only tool an agent is offered (D-031)
@@ -124,6 +139,17 @@ class Door:
     retry_attempts: int = 3
     retry_base_seconds: float = 0.05
     _forms: dict[str, str] = field(default_factory=dict)
+    throttle: ThrottleSummary | None = None
+
+    def __post_init__(self) -> None:
+        if self.throttle is None:
+            self.throttle = ThrottleSummary(write=self._throttle_row)
+
+    def _throttle_row(self, count: int) -> None:
+        """The one audit row for a window of unauthenticated calls refused with 429 (D-043)."""
+        self.audit.record(request_id=f"req-{uuid4().hex[:12]}", correlation_id=None, acting_identity=UNAUTHENTICATED,
+                          role=None, scope=None, action="rate_limited", resource="door", decision="deny",
+                          reason="rate_limited", suppressed_count=count)
 
     @classmethod
     def from_env(cls) -> Door:
@@ -303,30 +329,119 @@ class Door:
             streamable_http_path=MCP_PATH, json_response=True, stateless_http=True,
             transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True,
                                                          allowed_hosts=self.allowed_hosts, allowed_origins=[]))
-        return mcp, _AuditUnauthenticated(app, self.audit)
+        return mcp, _AuditUnauthenticated(app, self)
+
+
+def _authorization_standing(header: str | None, seats: SeatStore) -> tuple[Seat | None, str]:
+    """Why a request has no valid seat, or 'valid'. Never returns the token or its hash (D-043)."""
+    if header is None:
+        return None, "missing_token"
+    scheme, _, token = header.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        return None, "malformed_authorization"
+    return seats.diagnose(token.strip())
+
+
+def _calls_in(body: bytes, truncated: bool) -> list[dict]:
+    """The JSON-RPC messages of a refused request, for its audit row: [] if the body can't be read."""
+    if truncated:
+        return []
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        return []
+    messages = parsed if isinstance(parsed, list) else [parsed]
+    return [m for m in messages if isinstance(m, dict)]
+
+
+def _action_and_resource(message: dict | None, seat: Seat | None, declared: str | None) -> tuple[str, str]:
+    """What a refused call asked for: the tool (or JSON-RPC method) and the resource it named."""
+    if message is None:
+        return "unreadable_request", declared or "door"
+    method = message.get("method")
+    params = message.get("params") if isinstance(message.get("params"), dict) else {}
+    action = params.get("name") if method == "tools/call" and isinstance(params.get("name"), str) else method
+    action = action[:64] if isinstance(action, str) and action else "unknown_method"
+    arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
+    claim_id = arguments.get("claim_id")
+    if isinstance(claim_id, str):
+        return action, f"claim/{claim_id}" if CLAIM_ID.fullmatch(claim_id) else "claim/<invalid>"
+    if action == "whoami":
+        return action, f"seat/{seat.user_id}" if seat else "seat/unauthenticated"
+    return action, declared or "door"
 
 
 class _AuditUnauthenticated:
     """ASGI wrapper: a request the transport refuses (401) never reaches a tool, so audit it here,
-    before the 401 is sent."""
+    before the 401 is sent (D-036, D-043).
 
-    def __init__(self, app, audit: AuditTrail) -> None:
-        self.app, self.audit = app, audit
+    A request whose token resolves to a valid seat passes through untouched; its tool call is audited
+    by the gate. Any other request to /mcp:
+      - takes a token from the door's shared 'unauthenticated' rate bucket. With the bucket empty it
+        gets 429, and is counted in the throttle summary (one audit row a window), not a row each;
+      - otherwise has its body read (capped) and replayed, so its 401 row names the tool and the claim:
+        acting_identity 'unauthenticated', or the seat if the token named a revoked or expired one.
+    """
+
+    def __init__(self, app, door: Door) -> None:
+        self.app, self.door = app, door
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http":
+        if scope["type"] != "http" or scope.get("path") != MCP_PATH:
             return await self.app(scope, receive, send)
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        seat, standing = _authorization_standing(headers.get("authorization"), self.door.seats)
+        if standing == "valid":
+            return await self.app(scope, receive, send)
+
+        correlation_id = headers.get(CORRELATION_HEADER)
+        correlation_id = correlation_id[:128] if correlation_id else None
+        self.door.throttle.flush_if_due()
+        wait = self.door.limiter.take(UNAUTHENTICATED)
+        if wait is not None:
+            self.door.throttle.suppressed()
+            body = door_error(DoorErrorCode.RATE_LIMITED, f"req-{uuid4().hex[:12]}", correlation_id,
+                              retry_after=wait).model_dump_json().encode("utf-8")
+            await send({"type": "http.response.start", "status": 429, "headers": [
+                (b"content-type", b"application/json"), (b"retry-after", str(max(1, round(wait))).encode())]})
+            await send({"type": "http.response.body", "body": body})
+            return
+
+        buffered, size, truncated = [], 0, False
+        while True:
+            message = await receive()
+            buffered.append(message)
+            if message["type"] != "http.request":
+                break
+            size += len(message.get("body", b""))
+            if size > MAX_REFUSED_BODY:
+                truncated = True
+                break
+            if not message.get("more_body", False):
+                break
+        body = b"".join(m.get("body", b"") for m in buffered if m["type"] == "http.request")
+        calls = _calls_in(body, truncated) if scope.get("method") == "POST" else []
+        declared = headers.get(RESOURCE_HEADER)
+        declared = declared if declared and DECLARED_RESOURCE.fullmatch(declared) else None
+
+        async def replay():
+            return buffered.pop(0) if buffered else await receive()
 
         async def audited_send(message):
             if message["type"] == "http.response.start" and message["status"] == 401:
-                self.audit.record(request_id=f"req-{uuid4().hex[:12]}", correlation_id=headers.get(CORRELATION_HEADER),
-                                  acting_identity="anonymous", role=None, scope=None, action="authenticate",
-                                  resource="door", decision="deny",
-                                  reason="missing_token" if "authorization" not in headers else "invalid_token")
+                # One row per refused HTTP request; a JSON-RPC batch is named by its first message.
+                action, resource = _action_and_resource(calls[0] if calls else None, seat, declared)
+                if not calls and scope.get("method") != "POST":
+                    action = f"http_{scope.get('method', '').lower()}"
+                if len(calls) > 1:
+                    action = f"batch:{action}"
+                self.door.audit.record(
+                    request_id=f"req-{uuid4().hex[:12]}", correlation_id=correlation_id,
+                    acting_identity=seat.user_id if seat else UNAUTHENTICATED, role=seat.role if seat else None,
+                    scope=None, action=action, resource=resource, decision="deny", reason=standing)
             await send(message)
 
-        return await self.app(scope, receive, audited_send)
+        return await self.app(scope, replay, audited_send)
 
 
 def create_app(door: Door | None = None) -> Starlette:
@@ -337,9 +452,19 @@ def create_app(door: Door | None = None) -> Starlette:
     async def health(_request):
         return JSONResponse({"status": "ok", "service": "mcp-door", "tools": list(TOOLS)})
 
+    async def tick():
+        while True:  # flushes a throttle window even when no further request arrives
+            await asyncio.sleep(door.throttle.window_seconds)
+            door.throttle.flush_if_due()
+
     @asynccontextmanager
     async def lifespan(_app):
-        async with mcp.session_manager.run():
-            yield
+        ticker = asyncio.create_task(tick())
+        try:
+            async with mcp.session_manager.run():
+                yield
+        finally:
+            ticker.cancel()
+            door.throttle.flush()  # a pending window is on record before the door stops
 
     return Starlette(routes=[Route("/health", health), Mount("/", app=mcp_app)], lifespan=lifespan)

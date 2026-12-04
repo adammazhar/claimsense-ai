@@ -30,6 +30,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.error
@@ -139,27 +140,35 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    run_tag = secrets.token_hex(3)
     path = f"/v1/claims/{args.claim}/recommendation"
     body: dict = {}
     seats = {"allowed": args.allowed, "denied": args.denied}
     say(f"# Two-adjuster test, {stamp}")
     say(f"stack: {args.base_url} (brain: {running}); claim: {args.claim}; all data synthetic")
     say()
-    responses = {}
+    responses, requests_sent = {}, {}
     for label, seat in seats.items():
-        correlation_id = f"two-adjuster-{stamp}-{label}"
+        correlation_id = f"two-adjuster-{stamp}-{run_tag}-{label}"  # unique even for two runs in one second
         headers = {"Authorization": f"Bearer {token_for(seat, args.env)}", "Content-Type": "application/json",
                    "X-Correlation-Id": correlation_id}
         say(f"## Request as {seat} ({label})")
-        say(f"POST {path}")
-        say(f"Authorization: Bearer <{seat} seat token, redacted>")
-        say(f"X-Correlation-Id: {correlation_id}")
+        say(f"POST {args.base_url}{path}")
+        for name, value in headers.items():
+            say(f"{name}: {f'Bearer <{seat} seat token, redacted>' if name == 'Authorization' else value}")
         say(f"body: {json.dumps(body)}")
         started = time.perf_counter()
-        status, _, raw = call("POST", f"{args.base_url}{path}", headers, body)
+        status, response_headers, raw = call("POST", f"{args.base_url}{path}", headers, body)
         seconds = round(time.perf_counter() - started, 2)
         responses[label] = (status, raw, correlation_id)
-        say(f"-> HTTP {status} in {seconds}s")
+        requests_sent[label] = ("POST", path, json.dumps(body, sort_keys=True))
+        say()
+        say(f"## Response to {seat} ({label})")
+        say(f"HTTP {status} in {seconds}s")
+        lower = {k.lower(): v for k, v in response_headers.items()}
+        for name in ("content-type", "x-correlation-id", "retry-after"):
+            if name in lower:
+                say(f"{name}: {lower[name]}")
         say(json.dumps(json.loads(raw), indent=2))
         say()
 
@@ -173,6 +182,8 @@ def main(argv: list[str] | None = None) -> int:
         say(json.dumps(row))
     say()
     say("## Checks")
+    check(requests_sent["allowed"] == requests_sent["denied"],
+          "both requests are the same method, path and body, on the same claim")
     check(allowed_status == 200, f"{args.allowed} gets 200")
     check(answer.get("claim_id") == args.claim, "the answer is for the claim asked about")
     check(answer.get("verdict_source") == "model" and answer.get("fallback_reason") is None,

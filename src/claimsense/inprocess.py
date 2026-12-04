@@ -60,7 +60,9 @@ class InProcessStack:
 
     @property
     def audit_rows(self) -> list[dict]:
-        return [r.model_dump(mode="json") for r in self.door.audit.rows]
+        # As written on disk: suppressed_count only on a throttle summary row.
+        return [r.model_dump(mode="json", exclude=None if r.suppressed_count is not None else {"suppressed_count"})
+                for r in self.door.audit.rows]
 
     def auth(self, user: str | None) -> dict[str, str]:
         """The Authorization header for a seat. A user with no seat gets a token the door won't know."""
