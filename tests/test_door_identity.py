@@ -30,8 +30,8 @@ def test_an_unknown_token_is_refused_at_the_transport_and_audited(run) -> None:
     run(stack.api.post(f"/v1/claims/{APPROVE_CLAIM}/recommendation",
                        headers={"Authorization": "Bearer csk_not-a-seat", "X-Correlation-Id": "bad-token"}))
     rows = [r for r in stack.audit_rows if r["correlation_id"] == "bad-token"]
-    assert rows and all((r["acting_identity"], r["action"], r["decision"], r["reason"]) ==
-                        ("anonymous", "authenticate", "deny", "invalid_token") for r in rows)
+    assert rows and all((r["acting_identity"], r["resource"], r["decision"], r["reason"]) ==
+                        ("unauthenticated", f"claim/{APPROVE_CLAIM}", "deny", "unknown_token") for r in rows)
     assert not any(r["action"] == "get_claim" for r in rows), "no tool ran"
 
 

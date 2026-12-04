@@ -29,11 +29,27 @@ nothing.
 
 | Layer | Where | What it does | Test |
 |---|---|---|---|
-| Token check | Door transport (`SeatVerifier`) | Resolves the token to a seat; 401 otherwise, audited | `test_door_identity.py` |
+| Token check | Door transport (`SeatVerifier`) | Resolves the token to a seat; 401 otherwise, audited (D-043) | `test_door_identity.py`, `test_every_route_refuses.py` |
 | Scope gate | Door, on every tool call | Allows or denies by the matrix above; audits the decision | `test_scope_matrix.py` |
 | Row filter | CMS (`mock_services`) | Refuses rows outside the acting seat; strips fraud details | `test_data_layer_filter.py` |
 | Network | Compose `backend` network | Only the door can reach the systems of record | `test_no_direct_backend.py`, CI |
 | Prompt | Agent instructions | Advisory only | `test_jailbreak.py` (ignored by a jailbroken model, and still refused) |
+
+## Every route needs a token, except three that serve no claim data
+
+Every API route and every door tool refuses a call without a valid token with `401 unauthenticated`,
+before any tool or agent runs. The API doesn't refuse it locally: it passes the call to the door, so
+the door refuses it and writes the audit row (D-043). If the door can't be reached, the API returns
+`503` and runs nothing. `tests/test_every_route_refuses.py` reads the routes and tools from the apps
+themselves, so a new route fails the test until it's listed here.
+
+| Public route | Returns | Why it's public |
+|---|---|---|
+| API `GET /health` | `{"status", "brain"}` | Compose health check |
+| Door `GET /health` | `{"status", "service", "tools"}`: tool names only | Compose health check (the door has no published port) |
+| Door `GET /.well-known/oauth-protected-resource/mcp` | RFC 9728 metadata: the resource and its issuer | Added by the MCP SDK; tells a client where to get a token |
+
+None of them returns claim, policy, document or seat data.
 
 ## Door tools
 
@@ -51,3 +67,17 @@ nothing.
 Every call writes one row, before it returns, to `runtime/audit.jsonl`:
 `ts, request_id, correlation_id, acting_identity, role, scope, action, resource, decision, reason`, plus
 a hash chain. A sample is in [docs/evidence/m4](../evidence/m4/README.md).
+
+A call refused for its token is audited too (D-043). Its row has:
+- `acting_identity`: `unauthenticated`, or the seat when the token named a revoked or expired one;
+- `action`: the tool or method;
+- `resource`: the claim it named;
+- `decision`: `deny`;
+- `reason`: one of `missing_token`, `malformed_authorization`, `unknown_token`, `revoked_token` or
+  `expired_token`.
+
+No row holds a token or its hash.
+
+Unauthenticated calls share one rate bucket at the door. With it empty they get `429`. Instead of a row
+each, one summary row per minute (`action=rate_limited`, `resource=door`) carries `suppressed_count`,
+the number of calls refused in that window. Every attempt is counted, and a flood can't grow the file.

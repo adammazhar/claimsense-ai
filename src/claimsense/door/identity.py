@@ -57,7 +57,8 @@ class Identity:
             return None
 
 
-ANONYMOUS = Identity(user_id="anonymous", role="none", scope=None)
+UNAUTHENTICATED = "unauthenticated"  # the acting identity of a call with no seat (D-043)
+ANONYMOUS = Identity(user_id=UNAUTHENTICATED, role="none", scope=None)
 
 
 def issue(roster: list[dict], ttl: timedelta = DEFAULT_TTL, now: datetime | None = None
@@ -103,23 +104,42 @@ class SeatStore:
             self._index(SeatRegistry.model_validate_json(self._path.read_text(encoding="utf-8")))
             self._mtime = mtime
 
-    def resolve(self, token: str, now: datetime | None = None) -> Identity | None:
-        """The identity a token maps to, or None if it is unknown, revoked or expired."""
+    def diagnose(self, token: str, now: datetime | None = None) -> tuple[Seat | None, str]:
+        """The seat a token names and its standing: 'valid', 'unknown_token', 'revoked_token' or
+        'expired_token'. For the audit row of a refusal (D-043); it never returns the token or its hash."""
         with self._lock:
             if self._path is not None:
                 self._reload()
             seat = self._by_hash.get(hash_token(token))
         now = now or datetime.now(UTC)
-        if seat is None or seat.revoked_at is not None or seat.expires_at <= now:
+        if seat is None:
+            return None, "unknown_token"
+        if seat.revoked_at is not None:
+            return seat, "revoked_token"
+        if seat.expires_at <= now:
+            return seat, "expired_token"
+        return seat, "valid"
+
+    def resolve(self, token: str, now: datetime | None = None) -> Identity | None:
+        """The identity a token maps to, or None if it is unknown, revoked or expired."""
+        seat, standing = self.diagnose(token, now)
+        if standing != "valid":
             return None
         return Identity(user_id=seat.user_id, role=seat.role, scope=scope_of(seat.role))
 
     def revoke(self, user_id: str, at: datetime | None = None) -> None:
         """In-memory revocation, for tests. The issue script revokes in the file."""
+        self._update(user_id, revoked_at=at or datetime.now(UTC))
+
+    def expire(self, user_id: str, at: datetime | None = None) -> None:
+        """In-memory expiry, for tests."""
+        self._update(user_id, expires_at=at or datetime.now(UTC) - timedelta(seconds=1))
+
+    def _update(self, user_id: str, **fields) -> None:
         with self._lock:
             for key, seat in self._by_hash.items():
                 if seat.user_id == user_id:
-                    self._by_hash[key] = seat.model_copy(update={"revoked_at": at or datetime.now(UTC)})
+                    self._by_hash[key] = seat.model_copy(update=fields)
 
 
 class SeatVerifier(TokenVerifier):

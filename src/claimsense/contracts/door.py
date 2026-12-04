@@ -57,13 +57,17 @@ class AuditRow(Contract):
     ts: AwareDatetime
     request_id: str
     correlation_id: str | None
-    acting_identity: str = Field(description="The seat the bearer token resolved to; 'anonymous' if none.")
+    acting_identity: str = Field(description="The seat the bearer token resolved to (even if revoked or expired); "
+                                             "'unauthenticated' if none.")
     role: str | None
     scope: str | None
-    action: str = Field(description="The tool name.")
+    action: str = Field(description="The tool name or JSON-RPC method; 'rate_limited' for a throttle summary.")
     resource: str = Field(description="For example claim/CLM-2026-0011.")
     decision: Literal["allow", "deny"]
     reason: str | None = None
+    suppressed_count: int | None = Field(
+        default=None, ge=1, description="On a throttle summary row only: the unauthenticated calls refused with 429 "
+                                        "in its window (D-043).")
     prev_hash: str
     hash: str
 
