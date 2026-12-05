@@ -531,5 +531,2788 @@
     "reported_at": "2026-05-31T09:00:00Z",
     "claim_line": "physical_damage",
     "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0026",
+    "policy_id": "POL-1026",
+    "loss_datetime": "2026-05-04T08:20:00",
+    "loss_type": "collision",
+    "narrative": "Stopped at a stop sign when the car behind did not brake and hit my rear bumper.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000026",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0026",
+      "display_name": "Synthetic Insured 0026"
+    },
+    "repair_estimate": "3450.00",
+    "legacy_fraud_score": 0.11,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-05T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0027",
+    "policy_id": "POL-1027",
+    "loss_datetime": "2026-06-09T16:45:00",
+    "loss_type": "comprehensive",
+    "narrative": "A hailstorm passed over while the car was parked at work and dented the hood and roof.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000027",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0027",
+      "display_name": "Synthetic Insured 0027"
+    },
+    "repair_estimate": "2800.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-10T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0028",
+    "policy_id": "POL-1028",
+    "loss_datetime": "2026-04-18T21:10:00",
+    "loss_type": "comprehensive",
+    "narrative": "Came back to the car in a parking garage and found both driver-side doors keyed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000028",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0028",
+      "display_name": "Synthetic Insured 0028"
+    },
+    "repair_estimate": "1650.00",
+    "legacy_fraud_score": 0.24,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-19T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0029",
+    "policy_id": "POL-1029",
+    "loss_datetime": "2026-02-11T07:30:00",
+    "loss_type": "collision",
+    "narrative": "Lost traction on an icy side street and slid into a snowbank at low speed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000029",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0029",
+      "display_name": "Synthetic Insured 0029"
+    },
+    "repair_estimate": "1200.00",
+    "legacy_fraud_score": 0.07,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-02-12T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0030",
+    "policy_id": "POL-1030",
+    "loss_datetime": "2026-10-02T19:05:00",
+    "loss_type": "comprehensive",
+    "narrative": "A deer ran out at dusk on a county road and hit the front of the car.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000030",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0030",
+      "display_name": "Synthetic Insured 0030"
+    },
+    "repair_estimate": "4100.00",
+    "legacy_fraud_score": 0.15,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-10-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0031",
+    "policy_id": "POL-1031",
+    "loss_datetime": "2026-07-22T12:40:00",
+    "loss_type": "comprehensive",
+    "narrative": "A stone thrown up by a truck on the interstate cracked the windshield.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000031",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0031",
+      "display_name": "Synthetic Insured 0031"
+    },
+    "repair_estimate": "480.00",
+    "legacy_fraud_score": 0.05,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-23T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0032",
+    "policy_id": "POL-1032",
+    "loss_datetime": "2026-03-27T18:15:00",
+    "loss_type": "collision",
+    "narrative": "Backed out of a space at the grocery store and hit a light pole.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000032",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0032",
+      "display_name": "Synthetic Insured 0032"
+    },
+    "repair_estimate": "2050.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-28T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0033",
+    "policy_id": "POL-1033",
+    "loss_datetime": "2026-08-14T10:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "Small rocks fell from a cut slope onto the roof while driving a mountain road.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000033",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0033",
+      "display_name": "Synthetic Insured 0033"
+    },
+    "repair_estimate": "1900.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0034",
+    "policy_id": "POL-1034",
+    "loss_datetime": "2026-05-29T17:50:00",
+    "loss_type": "collision",
+    "narrative": "A pickup changed lanes into my front fender and drove off.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000034",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0034",
+      "display_name": "Synthetic Insured 0034"
+    },
+    "repair_estimate": "3700.00",
+    "legacy_fraud_score": 0.26,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-30T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0035",
+    "policy_id": "POL-1035",
+    "loss_datetime": "2026-09-03T06:20:00",
+    "loss_type": "comprehensive",
+    "narrative": "Smoke came from under the hood in the driveway and the fire department put it out.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000035",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0035",
+      "display_name": "Synthetic Insured 0035"
+    },
+    "repair_estimate": "5300.00",
+    "legacy_fraud_score": 0.29,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0036",
+    "policy_id": "POL-1036",
+    "loss_datetime": "2026-06-30T15:25:00",
+    "loss_type": "collision",
+    "narrative": "Another car and I touched while merging onto the highway, scraping my passenger side.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000036",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0036",
+      "display_name": "Synthetic Insured 0036"
+    },
+    "repair_estimate": "2600.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-01T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0037",
+    "policy_id": "POL-1037",
+    "loss_datetime": "2026-04-07T02:30:00",
+    "loss_type": "theft",
+    "narrative": "The car was taken from my driveway overnight and police found it two days later with a broken window.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000037",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0037",
+      "display_name": "Synthetic Insured 0037"
+    },
+    "repair_estimate": "2300.00",
+    "legacy_fraud_score": 0.33,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-08T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0038",
+    "policy_id": "POL-1038",
+    "loss_datetime": "2026-07-08T12:05:00",
+    "loss_type": "collision",
+    "narrative": "Rolled forward in a drive-through line and tapped the car ahead.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000038",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0038",
+      "display_name": "Synthetic Insured 0038"
+    },
+    "repair_estimate": "1400.00",
+    "legacy_fraud_score": 0.09,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-09T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0039",
+    "policy_id": "POL-1039",
+    "loss_datetime": "2026-01-21T09:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "The check-engine light came on and the mechanic found rodents had chewed the wiring.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000039",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0039",
+      "display_name": "Synthetic Insured 0039"
+    },
+    "repair_estimate": "950.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-01-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0040",
+    "policy_id": "POL-1040",
+    "loss_datetime": "2026-08-25T14:35:00",
+    "loss_type": "collision",
+    "narrative": "Traffic stopped suddenly and I swerved into the guardrail to avoid the car ahead.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000040",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0040",
+      "display_name": "Synthetic Insured 0040"
+    },
+    "repair_estimate": "4800.00",
+    "legacy_fraud_score": 0.22,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-26T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0041",
+    "policy_id": "POL-1041",
+    "loss_datetime": "2026-09-12T23:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "A flash flood on our street came up to the door sills while the car was parked.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000041",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0041",
+      "display_name": "Synthetic Insured 0041"
+    },
+    "repair_estimate": "3900.00",
+    "legacy_fraud_score": 0.27,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-13T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0042",
+    "policy_id": "POL-1042",
+    "loss_datetime": "2026-05-16T11:10:00",
+    "loss_type": "collision",
+    "narrative": "A ladder fell off a truck ahead and I could not avoid running over it.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000042",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0042",
+      "display_name": "Synthetic Insured 0042"
+    },
+    "repair_estimate": "1750.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-17T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0043",
+    "policy_id": "POL-1043",
+    "loss_datetime": "2026-06-21T15:55:00",
+    "loss_type": "comprehensive",
+    "narrative": "Hail broke the sunroof glass during a storm while I was parked at a park.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000043",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0043",
+      "display_name": "Synthetic Insured 0043"
+    },
+    "repair_estimate": "1100.00",
+    "legacy_fraud_score": 0.1,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0044",
+    "policy_id": "POL-1044",
+    "loss_datetime": "2026-04-02T16:40:00",
+    "loss_type": "collision",
+    "narrative": "My daughter, a listed driver, clipped a mailbox turning into our street.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000044",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0044",
+      "display_name": "Synthetic Insured 0044"
+    },
+    "repair_estimate": "900.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0045",
+    "policy_id": "POL-1045",
+    "loss_datetime": "2026-03-09T08:05:00",
+    "loss_type": "collision",
+    "narrative": "Traffic stopped, I stopped, and the car behind pushed me into the car ahead.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000045",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0045",
+      "display_name": "Synthetic Insured 0045"
+    },
+    "repair_estimate": "3350.00",
+    "legacy_fraud_score": 0.23,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-10T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0046",
+    "policy_id": "POL-1046",
+    "loss_datetime": "2026-07-25T13:00:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended a car at a light.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000046",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0046",
+      "display_name": "Synthetic Insured 0046"
+    },
+    "repair_estimate": "2700.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-26T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0047",
+    "policy_id": "POL-1047",
+    "loss_datetime": "2026-03-20T19:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a curb and damaged the front wheel.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000047",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0047",
+      "display_name": "Synthetic Insured 0047"
+    },
+    "repair_estimate": "1300.00",
+    "legacy_fraud_score": 0.31,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-21T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0048",
+    "policy_id": "POL-1048",
+    "loss_datetime": "2026-06-10T09:30:00",
+    "loss_type": "collision",
+    "narrative": "Backed into a parked van.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000048",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0048",
+      "display_name": "Synthetic Insured 0048"
+    },
+    "repair_estimate": "2200.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-11T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0049",
+    "policy_id": "POL-1049",
+    "loss_datetime": "2026-05-27T17:20:00",
+    "loss_type": "comprehensive",
+    "narrative": "Hail dented the roof and trunk.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000049",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0049",
+      "display_name": "Synthetic Insured 0049"
+    },
+    "repair_estimate": "3100.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-28T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0050",
+    "policy_id": "POL-1050",
+    "loss_datetime": "2026-08-03T22:45:00",
+    "loss_type": "collision",
+    "narrative": "Drifted off the road and hit a fence post.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000050",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0050",
+      "display_name": "Synthetic Insured 0050"
+    },
+    "repair_estimate": "3800.00",
+    "legacy_fraud_score": 0.27,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0051",
+    "policy_id": "POL-1051",
+    "loss_datetime": "2026-04-24T19:40:00",
+    "loss_type": "collision",
+    "narrative": "Hit a car pulling out of a side street.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000051",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0051",
+      "display_name": "Synthetic Insured 0051"
+    },
+    "repair_estimate": "3300.00",
+    "legacy_fraud_score": 0.25,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-25T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0052",
+    "policy_id": "POL-1052",
+    "loss_datetime": "2026-06-06T01:15:00",
+    "loss_type": "collision",
+    "narrative": "Clipped a parked car while dropping off a passenger.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000052",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0052",
+      "display_name": "Synthetic Insured 0052"
+    },
+    "repair_estimate": "2900.00",
+    "legacy_fraud_score": 0.3,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-07T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0053",
+    "policy_id": "POL-1053",
+    "loss_datetime": "2026-07-19T23:10:00",
+    "loss_type": "collision",
+    "narrative": "My car hit a tree on a back road.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000053",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0053",
+      "display_name": "Synthetic Insured 0053"
+    },
+    "repair_estimate": "5200.00",
+    "legacy_fraud_score": 0.34,
+    "prior_claims_24m": 1,
+    "reported_at": "2026-07-20T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0054",
+    "policy_id": "POL-1054",
+    "loss_datetime": "2026-05-08T18:00:00",
+    "loss_type": "collision",
+    "narrative": "My roommate borrowed the car and rear-ended someone.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000054",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0054",
+      "display_name": "Synthetic Insured 0054"
+    },
+    "repair_estimate": "2400.00",
+    "legacy_fraud_score": 0.28,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-09T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0055",
+    "policy_id": "POL-1055",
+    "loss_datetime": "2026-10-14T10:30:00",
+    "loss_type": "comprehensive",
+    "narrative": "A tree branch fell on the car in a windstorm.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000055",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0055",
+      "display_name": "Synthetic Insured 0055"
+    },
+    "repair_estimate": "2100.00",
+    "legacy_fraud_score": 0.16,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-10-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0056",
+    "policy_id": "POL-1056",
+    "loss_datetime": "2026-03-02T04:00:00",
+    "loss_type": "theft",
+    "narrative": "Car stolen from the street overnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000056",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0056",
+      "display_name": "Synthetic Insured 0056"
+    },
+    "repair_estimate": "0.00",
+    "legacy_fraud_score": 0.22,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0057",
+    "policy_id": "POL-1057",
+    "loss_datetime": "2026-06-22T14:20:00",
+    "loss_type": "collision",
+    "narrative": "Hit a pole in a parking lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000057",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0057",
+      "display_name": "Synthetic Insured 0057"
+    },
+    "repair_estimate": "1800.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-23T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0058",
+    "policy_id": "POL-1058",
+    "loss_datetime": "2026-09-09T07:45:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended a box truck in fog.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000058",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0058",
+      "display_name": "Synthetic Insured 0058"
+    },
+    "repair_estimate": "6100.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-10T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0059",
+    "policy_id": "POL-1059",
+    "loss_datetime": "2026-07-02T15:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a gate while making deliveries.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000059",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0059",
+      "display_name": "Synthetic Insured 0059"
+    },
+    "repair_estimate": "2500.00",
+    "legacy_fraud_score": 0.26,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0060",
+    "policy_id": "POL-1060",
+    "loss_datetime": "2026-02-26T20:10:00",
+    "loss_type": "collision",
+    "narrative": "Car slid on ice into a ditch.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000060",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0060",
+      "display_name": "Synthetic Insured 0060"
+    },
+    "repair_estimate": "3000.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-02-27T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0061",
+    "policy_id": "POL-1061",
+    "loss_datetime": "2026-04-30T22:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "Someone smashed the side windows overnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000061",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0061",
+      "display_name": "Synthetic Insured 0061"
+    },
+    "repair_estimate": "900.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-01T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0062",
+    "policy_id": "POL-1062",
+    "loss_datetime": "2026-08-20T11:30:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a red light.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000062",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0062",
+      "display_name": "Synthetic Insured 0062"
+    },
+    "repair_estimate": "2600.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-21T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0063",
+    "policy_id": "POL-1063",
+    "loss_datetime": "2026-06-13T21:30:00",
+    "loss_type": "collision",
+    "narrative": "Scraped a stone wall while driving wedding guests back to their hotel.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000063",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0063",
+      "display_name": "Synthetic Insured 0063"
+    },
+    "repair_estimate": "3200.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-14T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0064",
+    "policy_id": "POL-1064",
+    "loss_datetime": "2026-05-12T18:30:00",
+    "loss_type": "collision",
+    "narrative": "Turning right, I hit a pedestrian in the crosswalk.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000064",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0064",
+      "display_name": "Synthetic Insured 0064"
+    },
+    "repair_estimate": "1200.00",
+    "legacy_fraud_score": 0.1,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-13T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0065",
+    "policy_id": "POL-1065",
+    "loss_datetime": "2026-07-03T08:10:00",
+    "loss_type": "collision",
+    "narrative": "A cyclist and I collided at a four-way stop.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000065",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0065",
+      "display_name": "Synthetic Insured 0065"
+    },
+    "repair_estimate": "900.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-04T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0066",
+    "policy_id": "POL-1066",
+    "loss_datetime": "2026-03-17T17:00:00",
+    "loss_type": "collision",
+    "narrative": "I rear-ended a car at low speed in traffic.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000066",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0066",
+      "display_name": "Synthetic Insured 0066"
+    },
+    "repair_estimate": "1600.00",
+    "legacy_fraud_score": 0.16,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-18T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0067",
+    "policy_id": "POL-1067",
+    "loss_datetime": "2026-09-21T13:15:00",
+    "loss_type": "collision",
+    "narrative": "I ran a yellow light and hit a car crossing the intersection.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000067",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0067",
+      "display_name": "Synthetic Insured 0067"
+    },
+    "repair_estimate": "6200.00",
+    "legacy_fraud_score": 0.24,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-22T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0068",
+    "policy_id": "POL-1068",
+    "loss_datetime": "2026-06-01T07:50:00",
+    "loss_type": "collision",
+    "narrative": "Slid into a ditch and the airbag hurt my wrist.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000068",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0068",
+      "display_name": "Synthetic Insured 0068"
+    },
+    "repair_estimate": "3900.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-02T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0069",
+    "policy_id": "POL-1069",
+    "loss_datetime": "2026-04-11T15:40:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a light with my son in his car seat.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000069",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0069",
+      "display_name": "Synthetic Insured 0069"
+    },
+    "repair_estimate": "2100.00",
+    "legacy_fraud_score": 0.08,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-12T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0070",
+    "policy_id": "POL-1070",
+    "loss_datetime": "2026-08-08T20:20:00",
+    "loss_type": "collision",
+    "narrative": "Another car ran a red light and hit my passenger door.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000070",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0070",
+      "display_name": "Synthetic Insured 0070"
+    },
+    "repair_estimate": "5400.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-09T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0071",
+    "policy_id": "POL-1071",
+    "loss_datetime": "2026-05-23T16:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a concrete barrier on the highway.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000071",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0071",
+      "display_name": "Synthetic Insured 0071"
+    },
+    "repair_estimate": "13600.00",
+    "legacy_fraud_score": 0.15,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-24T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0072",
+    "policy_id": "POL-1072",
+    "loss_datetime": "2026-09-18T03:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "Flood water covered the car to the dashboard overnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000072",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0072",
+      "display_name": "Synthetic Insured 0072"
+    },
+    "repair_estimate": "11200.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-19T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0073",
+    "policy_id": "POL-1073",
+    "loss_datetime": "2026-07-27T18:45:00",
+    "loss_type": "comprehensive",
+    "narrative": "The engine caught fire on the highway shoulder.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000073",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0073",
+      "display_name": "Synthetic Insured 0073"
+    },
+    "repair_estimate": "9900.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-28T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0074",
+    "policy_id": "POL-1074",
+    "loss_datetime": "2026-04-04T21:30:00",
+    "loss_type": "collision",
+    "narrative": "Overcorrected on gravel and the car rolled once.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000074",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0074",
+      "display_name": "Synthetic Insured 0074"
+    },
+    "repair_estimate": "17400.00",
+    "legacy_fraud_score": 0.25,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-05T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0075",
+    "policy_id": "POL-1075",
+    "loss_datetime": "2026-06-15T19:00:00",
+    "loss_type": "theft",
+    "narrative": "Car stolen from the mall parking lot while I was shopping.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000075",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0075",
+      "display_name": "Synthetic Insured 0075"
+    },
+    "repair_estimate": "0.00",
+    "legacy_fraud_score": 0.29,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-16T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0076",
+    "policy_id": "POL-1076",
+    "loss_datetime": "2026-03-06T05:30:00",
+    "loss_type": "theft",
+    "narrative": "Started the car and it roared; the catalytic converter had been cut off.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000076",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0076",
+      "display_name": "Synthetic Insured 0076"
+    },
+    "repair_estimate": "1900.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-07T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0077",
+    "policy_id": "POL-1077",
+    "loss_datetime": "2026-08-29T01:00:00",
+    "loss_type": "theft",
+    "narrative": "My car was taken from outside a friend's house.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000077",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0077",
+      "display_name": "Synthetic Insured 0077"
+    },
+    "repair_estimate": "0.00",
+    "legacy_fraud_score": 0.32,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-30T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0078",
+    "policy_id": "POL-1078",
+    "loss_datetime": "2026-05-05T09:40:00",
+    "loss_type": "collision",
+    "narrative": "I bumped a car at a light at low speed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000078",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0078",
+      "display_name": "Synthetic Insured 0078"
+    },
+    "repair_estimate": "1100.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-06T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0079",
+    "policy_id": "POL-1079",
+    "loss_datetime": "2026-07-31T17:25:00",
+    "loss_type": "collision",
+    "narrative": "I changed lanes and hit a motorcycle in my blind spot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000079",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0079",
+      "display_name": "Synthetic Insured 0079"
+    },
+    "repair_estimate": "2300.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-01T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0080",
+    "policy_id": "POL-1080",
+    "loss_datetime": "2026-02-17T03:00:00",
+    "loss_type": "theft",
+    "narrative": "Car stolen from my street and found stripped a week later.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000080",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0080",
+      "display_name": "Synthetic Insured 0080"
+    },
+    "repair_estimate": "14000.00",
+    "legacy_fraud_score": 0.28,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-02-18T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0081",
+    "policy_id": "POL-1081",
+    "loss_datetime": "2026-06-26T10:10:00",
+    "loss_type": "collision",
+    "narrative": "A truck turned into my driver-side door.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000081",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0081",
+      "display_name": "Synthetic Insured 0081"
+    },
+    "repair_estimate": "4600.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-27T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0082",
+    "policy_id": "POL-1082",
+    "loss_datetime": "2026-10-06T08:35:00",
+    "loss_type": "collision",
+    "narrative": "I misjudged a gap and hit a car's rear corner.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000082",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0082",
+      "display_name": "Synthetic Insured 0082"
+    },
+    "repair_estimate": "1900.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-10-07T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0083",
+    "policy_id": "POL-1083",
+    "loss_datetime": "2026-05-10T14:00:00",
+    "loss_type": "collision",
+    "narrative": "Scraped a pillar in a parking garage.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000083",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0083",
+      "display_name": "Synthetic Insured 0083"
+    },
+    "repair_estimate": "2400.00",
+    "legacy_fraud_score": 0.27,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-11T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0084",
+    "policy_id": "POL-1084",
+    "loss_datetime": "2026-07-16T18:30:00",
+    "loss_type": "collision",
+    "narrative": "A car backed into my front bumper in a parking lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000084",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0084",
+      "display_name": "Synthetic Insured 0084"
+    },
+    "repair_estimate": "2900.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-17T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0085",
+    "policy_id": "POL-1085",
+    "loss_datetime": "2026-04-19T12:00:00",
+    "loss_type": "collision",
+    "narrative": "Scraped a bollard at walking speed in a drive-through.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000085",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0085",
+      "display_name": "Synthetic Insured 0085"
+    },
+    "repair_estimate": "8200.00",
+    "legacy_fraud_score": 0.23,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-20T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0086",
+    "policy_id": "POL-1086",
+    "loss_datetime": "2026-06-03T02:15:00",
+    "loss_type": "collision",
+    "narrative": "My parked car was hit overnight in my driveway.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000086",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0086",
+      "display_name": "Synthetic Insured 0086"
+    },
+    "repair_estimate": "5600.00",
+    "legacy_fraud_score": 0.31,
+    "prior_claims_24m": 1,
+    "reported_at": "2026-06-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0087",
+    "policy_id": "POL-1087",
+    "loss_datetime": "2026-05-07T23:00:00",
+    "loss_type": "theft",
+    "narrative": "Car stolen from a restaurant parking lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000087",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0087",
+      "display_name": "Synthetic Insured 0087"
+    },
+    "repair_estimate": "0.00",
+    "legacy_fraud_score": 0.42,
+    "prior_claims_24m": 2,
+    "reported_at": "2026-05-08T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0088",
+    "policy_id": "POL-1088",
+    "loss_datetime": "2026-08-11T09:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "A falling branch dented my roof last night.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000088",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0088",
+      "display_name": "Synthetic Insured 0088"
+    },
+    "repair_estimate": "2200.00",
+    "legacy_fraud_score": 0.16,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-12T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0089",
+    "policy_id": "POL-1089",
+    "loss_datetime": "2026-03-23T16:20:00",
+    "loss_type": "collision",
+    "narrative": "Hit a shopping cart corral and dented the rear quarter.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000089",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0089",
+      "display_name": "Synthetic Insured 0089"
+    },
+    "repair_estimate": "2700.00",
+    "legacy_fraud_score": 0.38,
+    "prior_claims_24m": 2,
+    "reported_at": "2026-03-24T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0090",
+    "policy_id": "POL-1090",
+    "loss_datetime": "2026-07-12T21:10:00",
+    "loss_type": "collision",
+    "narrative": "A car pulled out in front of me and we collided.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000090",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0090",
+      "display_name": "Synthetic Insured 0090"
+    },
+    "repair_estimate": "4400.00",
+    "legacy_fraud_score": 0.35,
+    "prior_claims_24m": 1,
+    "reported_at": "2026-07-13T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0091",
+    "policy_id": "POL-1091",
+    "loss_datetime": "2026-04-25T22:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a deer on Route 4 around 10 p.m.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000091",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0091",
+      "display_name": "Synthetic Insured 0091"
+    },
+    "repair_estimate": "3600.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-26T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0092",
+    "policy_id": "POL-1092",
+    "loss_datetime": "2026-09-01T03:30:00",
+    "loss_type": "comprehensive",
+    "narrative": "My car caught fire in the driveway overnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000092",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0092",
+      "display_name": "Synthetic Insured 0092"
+    },
+    "repair_estimate": "12500.00",
+    "legacy_fraud_score": 0.44,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0093",
+    "policy_id": "POL-1093",
+    "loss_datetime": "2026-06-19T19:45:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a light; my passenger hurt her back.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000093",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0093",
+      "display_name": "Synthetic Insured 0093"
+    },
+    "repair_estimate": "2500.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-20T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0094",
+    "policy_id": "POL-1094",
+    "loss_datetime": "2026-05-21T13:30:00",
+    "loss_type": "collision",
+    "narrative": "A van side-swiped my silver sedan.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000094",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0094",
+      "display_name": "Synthetic Insured 0094"
+    },
+    "repair_estimate": "3100.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0095",
+    "policy_id": "POL-1095",
+    "loss_datetime": "2026-08-02T08:50:00",
+    "loss_type": "collision",
+    "narrative": "I hit the car in front of me in slow traffic.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000095",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0095",
+      "display_name": "Synthetic Insured 0095"
+    },
+    "repair_estimate": "4700.00",
+    "legacy_fraud_score": 0.24,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0096",
+    "policy_id": "POL-1096",
+    "loss_datetime": "2026-07-30T17:00:00",
+    "loss_type": "collision",
+    "narrative": "Backed into a pole at the gym yesterday.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000096",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0096",
+      "display_name": "Synthetic Insured 0096"
+    },
+    "repair_estimate": "2300.00",
+    "legacy_fraud_score": 0.26,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-31T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0097",
+    "policy_id": "POL-1097",
+    "loss_datetime": "2026-04-14T02:00:00",
+    "loss_type": "theft",
+    "narrative": "My car was stolen and later found burned.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000097",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0097",
+      "display_name": "Synthetic Insured 0097"
+    },
+    "repair_estimate": "0.00",
+    "legacy_fraud_score": 0.47,
+    "prior_claims_24m": 1,
+    "reported_at": "2026-04-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0098",
+    "policy_id": "POL-1098",
+    "loss_datetime": "2026-06-08T18:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit-and-run at the mall; I reported it right away.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000098",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0098",
+      "display_name": "Synthetic Insured 0098"
+    },
+    "repair_estimate": "3400.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-09T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0099",
+    "policy_id": "POL-1099",
+    "loss_datetime": "2026-09-25T23:40:00",
+    "loss_type": "collision",
+    "narrative": "I lost control on a wet road and hit a pole.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000099",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0099",
+      "display_name": "Synthetic Insured 0099"
+    },
+    "repair_estimate": "6900.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-26T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0100",
+    "policy_id": "POL-1100",
+    "loss_datetime": "2026-06-03T15:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a guardrail two days after buying my policy.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000100",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0100",
+      "display_name": "Synthetic Insured 0100"
+    },
+    "repair_estimate": "7800.00",
+    "legacy_fraud_score": 0.3,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0101",
+    "policy_id": "POL-1101",
+    "loss_datetime": "2026-05-01T00:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a parked car leaving a party just after midnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000101",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0101",
+      "display_name": "Synthetic Insured 0101"
+    },
+    "repair_estimate": "2200.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0102",
+    "policy_id": "POL-1102",
+    "loss_datetime": "2026-06-01T00:01:00",
+    "loss_type": "collision",
+    "narrative": "Swerved to miss a deer just after midnight and hit a fence post.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000102",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0102",
+      "display_name": "Synthetic Insured 0102"
+    },
+    "repair_estimate": "1500.00",
+    "legacy_fraud_score": 0.1,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0103",
+    "policy_id": "POL-1103",
+    "loss_datetime": "2026-09-01T00:00:00",
+    "loss_type": "collision",
+    "narrative": "Bumped a bollard pulling out of a garage at midnight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000103",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0103",
+      "display_name": "Synthetic Insured 0103"
+    },
+    "repair_estimate": "1100.00",
+    "legacy_fraud_score": 0.09,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0104",
+    "policy_id": "POL-1104",
+    "loss_datetime": "2026-08-15T00:01:00",
+    "loss_type": "collision",
+    "narrative": "Hit a curb at the end of a night shift.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000104",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0104",
+      "display_name": "Synthetic Insured 0104"
+    },
+    "repair_estimate": "1300.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-16T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0105",
+    "policy_id": "POL-1105",
+    "loss_datetime": "2026-05-15T14:00:00",
+    "loss_type": "collision",
+    "narrative": "Slid into a parked car in the rain.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000105",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0105",
+      "display_name": "Synthetic Insured 0105"
+    },
+    "repair_estimate": "2000.00",
+    "legacy_fraud_score": 0.15,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-16T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0106",
+    "policy_id": "POL-1106",
+    "loss_datetime": "2026-04-15T10:00:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended a car in a school zone.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000106",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0106",
+      "display_name": "Synthetic Insured 0106"
+    },
+    "repair_estimate": "1800.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-16T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0107",
+    "policy_id": "POL-1107",
+    "loss_datetime": "2026-07-07T08:00:00",
+    "loss_type": "collision",
+    "narrative": "Nudged a shopping cart corral.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000107",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0107",
+      "display_name": "Synthetic Insured 0107"
+    },
+    "repair_estimate": "510.00",
+    "legacy_fraud_score": 0.06,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-08T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0108",
+    "policy_id": "POL-1108",
+    "loss_datetime": "2026-06-18T13:20:00",
+    "loss_type": "collision",
+    "narrative": "Hit a concrete planter avoiding a cyclist.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000108",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0108",
+      "display_name": "Synthetic Insured 0108"
+    },
+    "repair_estimate": "11235.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-19T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0109",
+    "policy_id": "POL-1109",
+    "loss_datetime": "2026-05-02T16:10:00",
+    "loss_type": "collision",
+    "narrative": "T-boned at an intersection by a driver who ran a stop sign.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000109",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0109",
+      "display_name": "Synthetic Insured 0109"
+    },
+    "repair_estimate": "9750.00",
+    "legacy_fraud_score": 0.11,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-03T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0110",
+    "policy_id": "POL-1110",
+    "loss_datetime": "2026-03-14T20:30:00",
+    "loss_type": "collision",
+    "narrative": "Hit a guardrail at highway speed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000110",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0110",
+      "display_name": "Synthetic Insured 0110"
+    },
+    "repair_estimate": "9600.00",
+    "legacy_fraud_score": 0.16,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0111",
+    "policy_id": "POL-1111",
+    "loss_datetime": "2026-08-06T09:15:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a red light by a distracted driver.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000111",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0111",
+      "display_name": "Synthetic Insured 0111"
+    },
+    "repair_estimate": "3300.00",
+    "legacy_fraud_score": 0.5,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-07T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0112",
+    "policy_id": "POL-1112",
+    "loss_datetime": "2026-07-24T22:30:00",
+    "loss_type": "collision",
+    "narrative": "Someone hit my parked car outside my apartment.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000112",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0112",
+      "display_name": "Synthetic Insured 0112"
+    },
+    "repair_estimate": "4100.00",
+    "legacy_fraud_score": 0.49,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-25T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0113",
+    "policy_id": "POL-1113",
+    "loss_datetime": "2026-04-03T11:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "Hail damaged the hood two days after I bought the policy.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000113",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0113",
+      "display_name": "Synthetic Insured 0113"
+    },
+    "repair_estimate": "2600.00",
+    "legacy_fraud_score": 0.22,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0114",
+    "policy_id": "POL-1114",
+    "loss_datetime": "2026-05-01T09:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "A storm dropped twigs and scratched the roof the morning the policy started.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000114",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0114",
+      "display_name": "Synthetic Insured 0114"
+    },
+    "repair_estimate": "900.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0115",
+    "policy_id": "POL-1115",
+    "loss_datetime": "2026-07-01T23:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a pothole on the drive home on the first night of my policy.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000115",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0115",
+      "display_name": "Synthetic Insured 0115"
+    },
+    "repair_estimate": "1200.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-02T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0116",
+    "policy_id": "POL-1116",
+    "loss_datetime": "2026-09-30T23:59:00",
+    "loss_type": "collision",
+    "narrative": "Scraped a wall leaving a parking ramp.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000116",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0116",
+      "display_name": "Synthetic Insured 0116"
+    },
+    "repair_estimate": "800.00",
+    "legacy_fraud_score": 0.08,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-10-01T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0117",
+    "policy_id": "POL-1117",
+    "loss_datetime": "2026-06-12T12:30:00",
+    "loss_type": "comprehensive",
+    "narrative": "A rock chipped and cracked the windshield.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000117",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0117",
+      "display_name": "Synthetic Insured 0117"
+    },
+    "repair_estimate": "600.00",
+    "legacy_fraud_score": 0.07,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-13T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0118",
+    "policy_id": "POL-1118",
+    "loss_datetime": "2026-05-28T18:40:00",
+    "loss_type": "collision",
+    "narrative": "Hit by a truck at an intersection; my passenger bruised her shoulder.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000118",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0118",
+      "display_name": "Synthetic Insured 0118"
+    },
+    "repair_estimate": "12600.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-29T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0119",
+    "policy_id": "POL-1119",
+    "loss_datetime": "2026-08-10T21:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a pole on the way home.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000119",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0119",
+      "display_name": "Synthetic Insured 0119"
+    },
+    "repair_estimate": "5200.00",
+    "legacy_fraud_score": 0.55,
+    "prior_claims_24m": 2,
+    "reported_at": "2026-08-11T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0120",
+    "policy_id": "POL-1120",
+    "loss_datetime": "2026-04-21T17:15:00",
+    "loss_type": "collision",
+    "narrative": "My wife was driving when a car backed into us.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000120",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0120",
+      "display_name": "Synthetic Insured 0120"
+    },
+    "repair_estimate": "2700.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0121",
+    "policy_id": "POL-1121",
+    "loss_datetime": "2026-05-19T07:40:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended in morning traffic.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000121",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0121",
+      "display_name": "Synthetic Insured 0121"
+    },
+    "repair_estimate": "2900.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-20T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0122",
+    "policy_id": "POL-1122",
+    "loss_datetime": "2026-06-04T16:00:00",
+    "loss_type": "collision",
+    "narrative": "Scraped a parked truck in a lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000122",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0122",
+      "display_name": "Synthetic Insured 0122"
+    },
+    "repair_estimate": "3100.00",
+    "legacy_fraud_score": 0.25,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-05T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0123",
+    "policy_id": "POL-1123",
+    "loss_datetime": "2026-07-14T12:20:00",
+    "loss_type": "collision",
+    "narrative": "Collided with a car turning left; the other driver was hurt.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000123",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0123",
+      "display_name": "Synthetic Insured 0123"
+    },
+    "repair_estimate": "3800.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-15T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0124",
+    "policy_id": "POL-1124",
+    "loss_datetime": "2026-09-14T09:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a delivery van backing out.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000124",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0124",
+      "display_name": "Synthetic Insured 0124"
+    },
+    "repair_estimate": "2600.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0125",
+    "policy_id": "POL-1125",
+    "loss_datetime": "2026-04-26T15:30:00",
+    "loss_type": "collision",
+    "narrative": "Hit a deer that jumped onto the road.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000125",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0125",
+      "display_name": "Synthetic Insured 0125"
+    },
+    "repair_estimate": "11400.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-27T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0126",
+    "policy_id": "POL-1126",
+    "loss_datetime": "2026-03-31T13:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "A falling sign dented the hood in high wind.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000126",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0126",
+      "display_name": "Synthetic Insured 0126"
+    },
+    "repair_estimate": "1500.00",
+    "legacy_fraud_score": 0.09,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-01T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0127",
+    "policy_id": "POL-1127",
+    "loss_datetime": "2026-08-18T10:45:00",
+    "loss_type": "collision",
+    "narrative": "A car backed into my door in a parking lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000127",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0127",
+      "display_name": "Synthetic Insured 0127"
+    },
+    "repair_estimate": "4200.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-19T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0128",
+    "policy_id": "POL-1128",
+    "loss_datetime": "2026-05-09T19:30:00",
+    "loss_type": "collision",
+    "narrative": "Slid off the road and hit an embankment.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000128",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0128",
+      "display_name": "Synthetic Insured 0128"
+    },
+    "repair_estimate": "12750.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-10T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0129",
+    "policy_id": "POL-1129",
+    "loss_datetime": "2026-06-27T22:15:00",
+    "loss_type": "collision",
+    "narrative": "My car hit a light pole.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000129",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0129",
+      "display_name": "Synthetic Insured 0129"
+    },
+    "repair_estimate": "4300.00",
+    "legacy_fraud_score": 0.24,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-28T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0130",
+    "policy_id": "POL-1130",
+    "loss_datetime": "2026-07-06T14:30:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended while stopped in traffic.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000130",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0130",
+      "display_name": "Synthetic Insured 0130"
+    },
+    "repair_estimate": "6300.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-07T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0131",
+    "policy_id": "POL-1131",
+    "loss_datetime": "2026-04-09T11:50:00",
+    "loss_type": "collision",
+    "narrative": "Bumped a parked car while parallel parking.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000131",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0131",
+      "display_name": "Synthetic Insured 0131"
+    },
+    "repair_estimate": "1300.00",
+    "legacy_fraud_score": 0.1,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-10T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0132",
+    "policy_id": "POL-1132",
+    "loss_datetime": "2026-05-25T20:40:00",
+    "loss_type": "collision",
+    "narrative": "Spun out on a wet ramp and hit the barrier.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000132",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0132",
+      "display_name": "Synthetic Insured 0132"
+    },
+    "repair_estimate": "4400.00",
+    "legacy_fraud_score": 0.16,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-26T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0133",
+    "policy_id": "POL-1133",
+    "loss_datetime": "2026-06-16T13:10:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a crosswalk.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000133",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0133",
+      "display_name": "Synthetic Insured 0133"
+    },
+    "repair_estimate": "2400.00",
+    "legacy_fraud_score": 0.13,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-17T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0134",
+    "policy_id": "POL-1134",
+    "loss_datetime": "2026-03-28T17:30:00",
+    "loss_type": "collision",
+    "narrative": "Two-car crash at an intersection.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000134",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0134",
+      "display_name": "Synthetic Insured 0134"
+    },
+    "repair_estimate": "10200.00",
+    "legacy_fraud_score": 0.15,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-03-29T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0135",
+    "policy_id": "POL-1135",
+    "loss_datetime": "2026-08-21T08:15:00",
+    "loss_type": "collision",
+    "narrative": "A car ran a stop sign and hit my front quarter.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000135",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0135",
+      "display_name": "Synthetic Insured 0135"
+    },
+    "repair_estimate": "3300.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0136",
+    "policy_id": "POL-1136",
+    "loss_datetime": "2026-07-20T18:50:00",
+    "loss_type": "collision",
+    "narrative": "Hit from behind; my passenger hurt her neck.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000136",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0136",
+      "display_name": "Synthetic Insured 0136"
+    },
+    "repair_estimate": "2600.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-21T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0137",
+    "policy_id": "POL-1137",
+    "loss_datetime": "2026-06-29T03:20:00",
+    "loss_type": "collision",
+    "narrative": "Hit a tree on a back road, alone, not hurt.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000137",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0137",
+      "display_name": "Synthetic Insured 0137"
+    },
+    "repair_estimate": "7100.00",
+    "legacy_fraud_score": 0.19,
+    "prior_claims_24m": 1,
+    "reported_at": "2026-06-30T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0138",
+    "policy_id": "POL-1138",
+    "loss_datetime": "2026-05-13T16:45:00",
+    "loss_type": "comprehensive",
+    "narrative": "Hail cracked the rear window.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000138",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0138",
+      "display_name": "Synthetic Insured 0138"
+    },
+    "repair_estimate": "700.00",
+    "legacy_fraud_score": 0.08,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-14T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0143",
+    "policy_id": "POL-1143",
+    "loss_datetime": "2026-06-23T09:10:00",
+    "loss_type": "collision",
+    "narrative": "Turned into a car I didn't see; its driver went to hospital.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000143",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0143",
+      "display_name": "Synthetic Insured 0143"
+    },
+    "repair_estimate": "3500.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-24T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0144",
+    "policy_id": "POL-1144",
+    "loss_datetime": "2026-07-11T15:20:00",
+    "loss_type": "collision",
+    "narrative": "Backed into a bollard at a gas station.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000144",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0144",
+      "display_name": "Synthetic Insured 0144"
+    },
+    "repair_estimate": "3800.00",
+    "legacy_fraud_score": 0.2,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-12T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0145",
+    "policy_id": "POL-1145",
+    "loss_datetime": "2026-04-16T10:30:00",
+    "loss_type": "collision",
+    "narrative": "Hit a median at highway speed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000145",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0145",
+      "display_name": "Synthetic Insured 0145"
+    },
+    "repair_estimate": "9400.00",
+    "legacy_fraud_score": 0.17,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-17T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0146",
+    "policy_id": "POL-1146",
+    "loss_datetime": "2026-05-06T12:00:00",
+    "loss_type": "comprehensive",
+    "narrative": "A shopping bag of tools fell and cracked the rear glass at home.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000146",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0146",
+      "display_name": "Synthetic Insured 0146"
+    },
+    "repair_estimate": "650.00",
+    "legacy_fraud_score": 0.06,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-07T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0147",
+    "policy_id": "POL-1147",
+    "loss_datetime": "2026-08-27T07:30:00",
+    "loss_type": "collision",
+    "narrative": "Rear-ended at a stoplight.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000147",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0147",
+      "display_name": "Synthetic Insured 0147"
+    },
+    "repair_estimate": "2800.00",
+    "legacy_fraud_score": 0.11,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-08-28T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0148",
+    "policy_id": "POL-1148",
+    "loss_datetime": "2026-09-07T17:40:00",
+    "loss_type": "collision",
+    "narrative": "Hit a car pulling out of a driveway; its passenger was hurt.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000148",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0148",
+      "display_name": "Synthetic Insured 0148"
+    },
+    "repair_estimate": "2400.00",
+    "legacy_fraud_score": 0.15,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-09-08T09:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0149",
+    "policy_id": "POL-1149",
+    "loss_datetime": "2026-10-20T14:00:00",
+    "loss_type": "collision",
+    "narrative": "Hit a parked car in a narrow street.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000149",
+      "year": 2020,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0149",
+      "display_name": "Synthetic Insured 0149"
+    },
+    "repair_estimate": "1900.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-10-21T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0150",
+    "policy_id": "POL-1150",
+    "loss_datetime": "2026-06-11T11:30:00",
+    "loss_type": "collision",
+    "narrative": "Slid on gravel into a ditch.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000150",
+      "year": 2021,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0150",
+      "display_name": "Synthetic Insured 0150"
+    },
+    "repair_estimate": "8800.00",
+    "legacy_fraud_score": 0.14,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-12T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
   }
 ]

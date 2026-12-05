@@ -8,10 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-import yaml
 
 import build_fixtures
 import check_eval_cases
+import eval_suite
 from claimsense.contracts import Claim, ClaimAssignment, ClauseEntry, Document, Policy
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,8 +25,13 @@ def load(name: str) -> list[dict]:
 
 
 @pytest.fixture(scope="module")
-def cases() -> list[dict]:
-    return yaml.safe_load((ROOT / "evals" / "cases_v0.yaml").read_text(encoding="utf-8"))["cases"]
+def suite() -> dict:
+    return eval_suite.load_suite()
+
+
+@pytest.fixture(scope="module")
+def cases(suite: dict) -> list[dict]:
+    return suite["cases"]
 
 
 @pytest.mark.parametrize("name", CONTRACTS)
@@ -37,9 +42,8 @@ def test_every_record_validates(name: str) -> None:
         CONTRACTS[name].model_validate(record)
 
 
-def test_fixtures_are_up_to_date_with_eval_cases(cases: list[dict]) -> None:
-    staff = yaml.safe_load((ROOT / "evals" / "cases_v0.yaml").read_text(encoding="utf-8")).get("staff", [])
-    built = build_fixtures.build(cases, staff)
+def test_fixtures_are_up_to_date_with_eval_cases(suite: dict) -> None:
+    built = build_fixtures.build(suite["cases"], suite["staff"])
     for name, records in built.items():
         on_disk = (DATA / f"{name}.json").read_text(encoding="utf-8")
         assert on_disk == build_fixtures.render(records), f"{name}.json is stale: run scripts/build_fixtures.py"
@@ -74,7 +78,8 @@ def test_fixtures_reproduce_the_eval_deterministic_values(cases: list[dict]) -> 
         loss = datetime.fromisoformat(claim["loss_datetime"])
         effective = datetime.fromisoformat(policy["effective_date"]).date()
         expiration = datetime.fromisoformat(policy["expiration_date"]).date()
-        assert check_eval_cases.in_term(loss, effective, expiration) == det["in_term"], case["id"]
+        history = [{"date": t["on"], "event": t["type"]} for t in policy["transactions"]]
+        assert check_eval_cases.in_term(loss, effective, expiration, history) == det["in_term"], case["id"]
         coverage = check_eval_cases.coverage_for(claim["loss_type"])
         assert (coverage in policy["coverages"]) == det["coverage_present"], case["id"]
 

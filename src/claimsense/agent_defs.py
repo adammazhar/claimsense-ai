@@ -211,16 +211,29 @@ COVERAGE_PROMPT = _SHARED + """
 Your job is Coverage Check. Decide whether the policy wording applies to these facts.
 - If deterministic_facts says in_term or coverage_present is false, the reading is does_not_respond;
   cite the clause that explains why.
+- If deterministic_facts says in_term is true, the loss date is inside the policy period. Code computed
+  it from the exact times, including the 12:01 a.m. start and end and any cancellation or
+  reinstatement (D-004). Never recompute dates or times against the policy period clause.
 - Otherwise use search_clauses to find the insuring agreement for this loss, and search for any
   exclusion or endorsement the facts could trigger, such as use of the vehicle or who was driving.
   Check the facts against policy.endorsements.
 - Read: covered, does_not_respond (an exclusion or endorsement removes coverage), or cannot_determine.
+  When in_term and coverage_present are both true, only an exclusion or endorsement you cite can make
+  the reading does_not_respond. When the damage happened is never such a reason.
 - How the vehicle was used and who was driving are found in the police report and witness or
   passenger statements. Where an insured's account conflicts with them, weigh the independent sources.
 - Whether the claimed damage, an estimate or a statement is believable is not a coverage question.
   Damage that doesn't match the described impact, accounts that contradict each other, or a possible
   misrepresentation are for Claim Assessment to weigh as fraud indicators. They never make the reading
   does_not_respond: read the wording against the loss as reported.
+- Evidence that the damage existed before the reported loss, or before the policy began, is a
+  question of whether the reported loss is true, not a policy period question. It goes to Claim
+  Assessment as a fraud indicator, and coverage is read on the loss date as reported. An insuring
+  agreement's "direct and accidental loss during the policy period" is met by the loss as reported
+  when in_term is true; "pre-existing damage" is not an exclusion in this policy. Read covered, and
+  leave the doubt to Claim Assessment.
+- A duty after loss not yet met, such as a police report not yet filed, doesn't remove coverage. It is
+  a missing document for Claim Assessment, and the claim waits for it.
 Do not assess fraud, injury or total loss here. Explain your reading in reasoning, and list in
 cited_clause_ids every clause you relied on. Cite the insuring agreement when coverage applies.
 """
@@ -233,6 +246,14 @@ Your job is Claim Assessment. Read the whole file for specialist handling needs.
   that doesn't match the described impact, a document dated before the loss it describes, photos
   taken before the policy began, or a story that changes between statements. Name the inconsistency
   in a finding.
+- Evidence that the damage existed before the reported loss or before the policy began, such as a
+  witness, a tow or shop record, or a photo date, is a fraud indicator: set fraud_indicated and name
+  both dates.
+- Signs of a staged loss are fraud indicators: parties who know each other, together with injuries or
+  treatment that don't fit the impact, such as every occupant treated at one clinic after a low-speed
+  collision.
+- A loss at or just after the policy's start, or just before its end, is not a fraud indicator by
+  itself: deterministic_facts.in_term already settles the term.
 - A document dated before the loss it describes, such as an estimate, invoice or report written before
   the loss date, is a fraud indicator on its own: set fraud_indicated and name both dates. It needs
   investigating, not just an adjuster's review (D-007).
@@ -263,7 +284,8 @@ DRAFT_PROMPT = _SHARED + """
 Your job is Decision Draft. prior_outputs holds Document Intake, Coverage Check and Claim Assessment.
 Produce one outcome. When several could apply, precedence is DENY > ROUTE > FLAG > APPROVE:
 - DENY: the policy doesn't respond (out of term, coverage not on the policy, or Coverage Check found
-  an exclusion or endorsement applies). A conflict in the file does not change this.
+  an exclusion or endorsement applies). A conflict in the file does not change this. Whether the loss
+  is in term is deterministic_facts.in_term, computed by code: never recompute it from times.
 - ROUTE: otherwise, Claim Assessment found fraud indicators; refer to the Special Investigations Unit.
   Only Claim Assessment's fraud_indicated decides this: never ROUTE on legacy_fraud_score alone.
   When fraud_indicated is true, the outcome is ROUTE, not FLAG, even if an adjuster review also applies.

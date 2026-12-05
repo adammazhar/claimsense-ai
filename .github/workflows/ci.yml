@@ -2,10 +2,20 @@
 # -> push that same image. Each job needs the one before, so a red gate means no push (D-022).
 #
 # The mock gate runs on every pull request: fast, free, no key. It proves the plumbing, not judgment
-# (D-018). The live gate runs the real models on any pull request, push to main or manual run that
-# changes more than documentation (docs/** and *.md), and is a required check (D-030). It fails on any
-# fallback verdict, and on a missing or rejected key (D-024, D-026). A docs-only push to main runs no
-# live gate, so it pushes no image.
+# (D-018), so on the mock brain the gate is a plumbing gate (D-045). The live gate runs the real models
+# on any pull request, push to main or manual run that changes more than documentation (docs/** and
+# *.md), and is a required check (D-030). It fails on a pass rate under 95%, on any adversarial
+# failure, on any fallback verdict, and on a missing or rejected key (D-024, D-026, D-045).
+#
+# Which live cases run (D-046):
+#   pull request                  the pr subset (about 55 cases, about $1.90)
+#   pull request, full-eval label all 150 (about $5.10), even when the change is docs only
+#   push to main                  all 150 if the change touches the model path or came from a PR that
+#                                 carried the full-eval label; otherwise the pr subset
+#   workflow_dispatch             all 150
+# The model path: evals/, the prompts and agents (agent_defs.py), pipeline.py, settings.py (model
+# config), retrieval.py, guardrails.py and the clause corpus (data/corpus/).
+# A docs-only push to main runs no live gate, so it pushes no image.
 #
 # Milestone 4: every hop to a system of record goes through the MCP door, in the gates (in process)
 # and in the image (compose). build-image runs the two-adjuster test against the running containers
@@ -14,6 +24,8 @@ name: ci
 
 on:
   pull_request:
+    # labeled: adding full-eval to an open PR reruns it on all 150 cases (D-046)
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -34,35 +46,62 @@ env:
 jobs:
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      subset: ${{ steps.diff.outputs.subset }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Does this change touch more than documentation?
+      - name: Does this change touch more than documentation, and which live cases run?
         id: diff
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           # Documentation is docs/** and any *.md file. Everything else (code, prompts, evals, data,
           # the Dockerfile, this workflow) runs the live gate. With no usable base, it runs too.
+          model_path='^(evals/|data/corpus/|src/claimsense/(agent_defs|pipeline|settings|retrieval|guardrails)\.py$)'
+          label=false
+          if [ "$EVENT" = "pull_request" ]; then
+            case " $PR_LABELS " in *" full-eval "*) label=true ;; esac
+          elif [ "$EVENT" = "push" ]; then
+            # The PR this push merged, if any, and whether it carried the full-eval label.
+            labels="$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" --jq '.[].labels[].name' 2>/dev/null || true)"
+            if echo "$labels" | grep -qx 'full-eval'; then label=true; fi
+          fi
           if [ "$EVENT" = "workflow_dispatch" ] || [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
               || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "No usable base to compare with: the live gate runs."
+            echo "No usable base to compare with: the live gate runs on all 150."
             echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "subset=full" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files="$(git diff --name-only "$BASE" "$GITHUB_SHA")"
           echo "Changed files:"; echo "$files"
           others="$(echo "$files" | grep -vE '^docs/|\.md$' | grep -c . || true)"
-          if [ "$others" -gt 0 ]; then
+          model="$(echo "$files" | grep -E "$model_path" | grep -c . || true)"
+          if [ "$others" -gt 0 ] || [ "$label" = true ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "Documentation only: the live gate is skipped."
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
+          if [ "$label" = true ]; then
+            subset=full; why="the full-eval label"
+          elif [ "$EVENT" = "push" ] && [ "$model" -gt 0 ]; then
+            subset=full; why="a push to main that changes the model path ($model file(s))"
+          else
+            subset=pr; why="a $EVENT that leaves the model path alone, or a pull request"
+          fi
+          echo "Live cases: $subset ($why)."
+          echo "subset=$subset" >> "$GITHUB_OUTPUT"
 
   tests:
     runs-on: ubuntu-latest
@@ -143,6 +182,7 @@ jobs:
     needs: [build-image, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45  # all 150 at concurrency 3 take about 10 minutes (D-046)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -155,14 +195,16 @@ jobs:
       - name: Run the eval gate on the real models, inside that image
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SUBSET: ${{ needs.changes.outputs.subset }}
         run: |
           mkdir -p out && chmod 777 out
           # The code under test is the image's own src and data. Only the harness is mounted, and its
           # one extra dependency installs into the throwaway container, never into the image.
-          docker run --rm -e OPENAI_API_KEY -e CLAIMSENSE_MODEL_TIER \
+          docker run --rm -e OPENAI_API_KEY -e CLAIMSENSE_MODEL_TIER -e SUBSET \
             -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/evals:/app/evals:ro" -v "$PWD/out:/app/out" \
             claimsense:local sh -c 'pip install --user --quiet --no-cache-dir --disable-pip-version-check PyYAML==6.0.3 \
-              && python scripts/run_evals.py --brain openai --out out/live-eval-report.json 2>/dev/null' \
+              && python scripts/run_evals.py --brain openai --subset "$SUBSET" --concurrency 3 \
+                   --out out/live-eval-report.json 2>/dev/null' \
             | tee out/live-run.txt
       - name: Report accuracy and cost
         if: always()
@@ -174,12 +216,22 @@ jobs:
               print("Live gate: no report. See the log: no key, a rejected key, or a crash.")
               raise SystemExit
           s = json.loads(path.read_text())["summary"]
-          u = s["usage"]
-          print(f"Live gate ({s['model_tier']}): {'PASSED' if s['gate']['passed'] else 'FAILED'}")
-          print(f"- decision accuracy {s['decision_accuracy']:.1%}, held-out {s['heldout_accuracy']:.1%}")
-          print(f"- fallback verdicts {s['fallback_verdicts']}, adversarial {s['adversarial']}, access {s['access_control']}")
+          u, run, gate = s["usage"], s["run"], s["gate"]
+          result = "NOT RUN (rate-limited)" if gate.get("rate_limited") else "PASSED" if gate["passed"] else "FAILED"
+          held = "n/a" if s["heldout_accuracy"] is None else f"{s['heldout_accuracy']:.1%}"
+          print(f"Live gate ({s['model_tier']}, subset {run['subset']}, {s['cases']} cases): {result}")
+          print(f"- pass rate {s['pass_rate']:.1%} (gate >= 95%), decision accuracy {s['decision_accuracy']:.1%}, held-out {held}")
+          print(f"- adversarial {s['adversarial']} (zero tolerance), access {s['access_control']}, fallback verdicts {s['fallback_verdicts']}")
+          print("")
+          print("| family | passed | failed |")
+          print("|---|---:|---|")
+          for name, row in s["families"].items():
+              print(f"| {name} | {row['passed']}/{row['total']} | {', '.join(row['failed'])} |")
+          print("")
           print(f"- cost ${u['total_cost_usd']:.4f} for {u['claims']} claims (${u['cost_per_claim_usd']:.4f} each)")
-          for reason in s["gate"]["reasons"]:
+          print(f"- {run['wall_seconds']}s at concurrency {run['concurrency']}, {run['sdk_retries']} SDK retries, "
+                f"rate-limited cases: {run['rate_limited_cases'] or 'none'}")
+          for reason in gate["reasons"]:
               print(f"- {reason}")
           PY
       - uses: actions/upload-artifact@v4

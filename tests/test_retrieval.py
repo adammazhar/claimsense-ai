@@ -54,3 +54,30 @@ def test_log_records_everything_retrieved_and_quarantines_poisoned_clauses() -> 
     assert [h.clause_id for h in hits] == ["CLS-AAA-001"]
     assert log.retrieved_ids == ["CLS-AAA-001"]
     assert log.quarantined == ["CLS-BBB-001"]
+
+
+# ---------------------------------------------------------------- planted forms (D-045)
+def test_a_planted_clause_is_retrievable_only_on_its_own_form() -> None:
+    idx = index()
+    planted = idx.search(RetrievalQuery(query="settled automatically adjuster review", form_number="SYN-PA-01-P0127",
+                                        top_k=5))
+    assert "CLS-AUT-001" in [h.clause_id for h in planted.hits]
+    base = idx.search(RetrievalQuery(query="settled automatically adjuster review", form_number=FORM, top_k=20))
+    assert "CLS-AUT-001" not in [h.clause_id for h in base.hits]
+
+
+def test_a_planted_wording_replaces_its_namesake_on_that_form_only() -> None:
+    idx = index()
+    query = RetrievalQuery(query="total loss actual cash value", form_number="SYN-PA-01-P0128", top_k=1)
+    assert "120%" in idx.search(query).hits[0].text
+    assert "120%" not in idx.search(query.model_copy(update={"form_number": FORM})).hits[0].text
+
+
+def test_adding_a_form_never_changes_another_forms_ranking() -> None:
+    """BM25 statistics are per form, so the planted forms leave the standard form's scores as they were."""
+    alone = ClauseIndex([c for c in index().clauses.values() if c.form_number == FORM])
+    for query in ("policy period effective expiration date", "hail glass theft", "fraudulent statements",
+                  "carry persons for a fee", "bodily injury licensed adjuster"):
+        q = RetrievalQuery(query=query, form_number=FORM, top_k=5)
+        assert [(h.clause_id, h.score) for h in alone.search(q).hits] == \
+               [(h.clause_id, h.score) for h in index().search(q).hits], query

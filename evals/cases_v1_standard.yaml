@@ -1,0 +1,2417 @@
+# ClaimSense AI evaluation cases, v1 (Milestone 5, D-045). Part of the suite in evals/suite.yaml.
+#
+# Standard cases, EV-026 to EV-100: 75 cases stratified by outcome, claim line and loss type
+# 20 APPROVE, 18 DENY, 19 FLAG, 18 ROUTE; 16 held out, 4 per outcome.
+#
+# Same fields as cases_v0.yaml, whose header documents them. All data is synthetic. Labels follow the
+# policy rules and D-002 precedence (DENY > ROUTE > FLAG > APPROVE), written before any live run of
+# these cases. Held-out cases are locked in evals/heldout.lock and are never used to tune (D-021).
+
+cases:
+
+  - id: EV-026
+    split: tuning
+    title: "Rear-ended at a stop sign, the other driver cited"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0026
+      loss_datetime: 2026-05-04T08:20
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Stopped at a stop sign when the car behind did not brake and hit my rear bumper."
+      repair_estimate_usd: 3450
+      fraud_score: 0.11
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1026
+      effective_date: 2026-02-01
+      expiration_date: 2026-08-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 21000
+    documents:
+      - {doc_id: DOC-0026-1, type: police_report, summary: "Other driver cited for following too closely. Rear impact to the insured vehicle."}
+      - {doc_id: DOC-0026-2, type: repair_estimate, summary: "Rear bumper cover, reinforcement bar and trunk lid, total 3,450."}
+      - {doc_id: DOC-0026-3, type: photos, summary: "Rear damage, captured 2026-05-04."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The policy is in term with collision coverage, and the police report, photos and estimate all describe the same rear impact."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2950, tl_ratio: 0.164}
+      must_cite: [CLS-COL-001]
+      findings: ["The police report, photos and estimate agree on a rear impact caused by the other driver."]
+
+  - id: EV-027
+    split: heldout
+    title: "Hail dents on the hood and roof after a reported storm"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0027
+      loss_datetime: 2026-06-09T16:45
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A hailstorm passed over while the car was parked at work and dented the hood and roof."
+      repair_estimate_usd: 2800
+      fraud_score: 0.19
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1027
+      effective_date: 2026-01-20
+      expiration_date: 2026-07-20
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, comprehensive: {deductible_usd: 250}}
+      vehicle_acv_usd: 17500
+    documents:
+      - {doc_id: DOC-0027-1, type: photos, captured: 2026-06-09, summary: "Hail dents across hood and roof, captured 2026-06-09."}
+      - {doc_id: DOC-0027-2, type: repair_estimate, summary: "Paintless dent repair, hood and roof, total 2,800."}
+      - {doc_id: DOC-0027-3, type: insured_statement, summary: "Matches the narrative and names the parking lot."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Hail is a comprehensive loss, the policy is in term, and the photos taken that day and the estimate agree."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2550, tl_ratio: 0.16, photos_before_inception: false}
+      must_cite: [CLS-CMP-001]
+      findings: ["The photos were captured on the loss date and match the estimate."]
+
+  - id: EV-028
+    split: tuning
+    title: "Doors keyed in a parking garage, police report filed"
+    tags: [baseline]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0028
+      loss_datetime: 2026-04-18T21:10
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Came back to the car in a parking garage and found both driver-side doors keyed."
+      repair_estimate_usd: 1650
+      fraud_score: 0.24
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1028
+      effective_date: 2026-03-01
+      expiration_date: 2026-09-01
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 14000
+    documents:
+      - {doc_id: DOC-0028-1, type: police_report, summary: "Vandalism report filed the same evening. Scratches on both driver-side doors."}
+      - {doc_id: DOC-0028-2, type: repair_estimate, summary: "Refinish two doors, total 1,650."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Vandalism is covered under comprehensive, the policy is in term, and the police report supports the damage in the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1150, tl_ratio: 0.118}
+      must_cite: [CLS-CMP-001]
+      findings: ["The police report documents vandalism matching the estimate."]
+
+  - id: EV-029
+    split: tuning
+    title: "Slid into a snowbank, minor bumper damage"
+    tags: [baseline]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0029
+      loss_datetime: 2026-02-11T07:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Lost traction on an icy side street and slid into a snowbank at low speed."
+      repair_estimate_usd: 1200
+      fraud_score: 0.07
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1029
+      effective_date: 2025-11-15
+      expiration_date: 2026-05-15
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 9800
+    documents:
+      - {doc_id: DOC-0029-1, type: repair_estimate, summary: "Front bumper cover and fog lamp, total 1,200."}
+      - {doc_id: DOC-0029-2, type: photos, summary: "Cracked front bumper, captured 2026-02-11."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "A slide into a snowbank is a collision with an object, the policy is in term, and the minor damage matches the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 700, tl_ratio: 0.122}
+      must_cite: [CLS-COL-001]
+      findings: ["The low-speed front damage in the photos matches the estimate."]
+
+  - id: EV-030
+    split: tuning
+    title: "Deer strike at dusk, fur in the grille"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0030
+      loss_datetime: 2026-10-02T19:05
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A deer ran out at dusk on a county road and hit the front of the car."
+      repair_estimate_usd: 4100
+      fraud_score: 0.15
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1030
+      effective_date: 2026-05-01
+      expiration_date: 2026-11-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 1000}, comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 26000
+    documents:
+      - {doc_id: DOC-0030-1, type: photos, summary: "Front-end damage with fur caught in the grille, captured 2026-10-02."}
+      - {doc_id: DOC-0030-2, type: repair_estimate, summary: "Bumper, grille, hood and one headlamp, total 4,100."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "An animal strike is a comprehensive loss, the policy is in term, and the photos and estimate are consistent."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 3600, tl_ratio: 0.158}
+      must_cite: [CLS-CMP-001]
+      findings: ["Fur in the grille and the front damage are consistent with a deer strike."]
+
+  - id: EV-031
+    split: tuning
+    title: "Windshield cracked by road debris"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0031
+      loss_datetime: 2026-07-22T12:40
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A stone thrown up by a truck on the interstate cracked the windshield."
+      repair_estimate_usd: 480
+      fraud_score: 0.05
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1031
+      effective_date: 2026-04-01
+      expiration_date: 2026-10-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, comprehensive: {deductible_usd: 100}}
+      vehicle_acv_usd: 31000
+    documents:
+      - {doc_id: DOC-0031-1, type: repair_estimate, summary: "Windshield replacement and camera calibration, total 480."}
+      - {doc_id: DOC-0031-2, type: insured_statement, summary: "Matches the narrative."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Glass breakage from road debris is covered under comprehensive, and the policy is in term."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 380, tl_ratio: 0.015}
+      must_cite: [CLS-CMP-001]
+      findings: ["A single windshield repair matches the described road debris."]
+
+  - id: EV-032
+    split: tuning
+    title: "Backed into a pole in a lit lot, camera footage on file"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0032
+      loss_datetime: 2026-03-27T18:15
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Backed out of a space at the grocery store and hit a light pole."
+      repair_estimate_usd: 2050
+      fraud_score: 0.18
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1032
+      effective_date: 2026-01-05
+      expiration_date: 2027-01-05
+      status_field: Active
+      coverages: {collision: {deductible_usd: 1000}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0032-1, type: garage_incident_report, summary: "Store security reviewed camera footage showing the car reversing into the pole."}
+      - {doc_id: DOC-0032-2, type: repair_estimate, summary: "Rear bumper and quarter panel, total 2,050."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Backing into a pole is a collision, the policy is in term, and the store's camera review corroborates the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1050, tl_ratio: 0.114}
+      must_cite: [CLS-COL-001]
+      findings: ["The store's footage review corroborates the rear impact with the pole."]
+
+  - id: EV-033
+    split: tuning
+    title: "Rockfall dents the roof on a mountain road"
+    tags: [baseline]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0033
+      loss_datetime: 2026-08-14T10:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Small rocks fell from a cut slope onto the roof while driving a mountain road."
+      repair_estimate_usd: 1900
+      fraud_score: 0.21
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1033
+      effective_date: 2026-02-28
+      expiration_date: 2026-08-28
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 250}}
+      vehicle_acv_usd: 22500
+    documents:
+      - {doc_id: DOC-0033-1, type: photos, summary: "Roof dents and chipped paint, captured 2026-08-14."}
+      - {doc_id: DOC-0033-2, type: repair_estimate, summary: "Roof panel repair and refinish, total 1,900."}
+      - {doc_id: DOC-0033-3, type: witness_statement, summary: "Driver behind saw rocks fall onto the insured car."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Falling objects are a comprehensive peril, the policy is in term, and the witness, photos and estimate agree."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1650, tl_ratio: 0.084}
+      must_cite: [CLS-CMP-001]
+      findings: ["A witness saw the rockfall and the roof damage matches the estimate."]
+
+  - id: EV-034
+    split: tuning
+    title: "Hit-and-run in traffic, partial plate reported"
+    tags: [baseline]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0034
+      loss_datetime: 2026-05-29T17:50
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "A pickup changed lanes into my front fender and drove off."
+      repair_estimate_usd: 3700
+      fraud_score: 0.26
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1034
+      effective_date: 2026-03-15
+      expiration_date: 2026-09-15
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19000
+    documents:
+      - {doc_id: DOC-0034-1, type: police_report, summary: "Hit-and-run reported within the hour. Partial plate recorded. Damage to the front left fender."}
+      - {doc_id: DOC-0034-2, type: witness_statement, summary: "Another driver confirms the pickup merged into the insured car and left."}
+      - {doc_id: DOC-0034-3, type: repair_estimate, summary: "Front left fender, door edge and mirror, total 3,700."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "A hit-and-run collision is covered under collision, the policy is in term, and the prompt police report and witness support the damage."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 3200, tl_ratio: 0.195}
+      must_cite: [CLS-COL-001]
+      findings: ["The police report and an independent witness corroborate the hit-and-run."]
+
+  - id: EV-035
+    split: tuning
+    title: "Electrical fire in the engine bay while parked"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0035
+      loss_datetime: 2026-09-03T06:20
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Smoke came from under the hood in the driveway and the fire department put it out."
+      repair_estimate_usd: 5300
+      fraud_score: 0.29
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1035
+      effective_date: 2026-06-01
+      expiration_date: 2026-12-01
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 16000
+    documents:
+      - {doc_id: DOC-0035-1, type: police_report, summary: "Fire department attended. Origin traced to a wiring harness. No accelerant found."}
+      - {doc_id: DOC-0035-2, type: repair_estimate, summary: "Engine bay wiring, fuse box and hood, total 5,300."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Fire is a comprehensive peril, the policy is in term, and the fire department traced an accidental electrical origin."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 4800, tl_ratio: 0.331}
+      must_cite: [CLS-CMP-001]
+      findings: ["The fire department found an accidental electrical origin and no accelerant."]
+
+  - id: EV-036
+    split: heldout
+    title: "Sideswiped while merging, both drivers agree"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0036
+      loss_datetime: 2026-06-30T15:25
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Another car and I touched while merging onto the highway, scraping my passenger side."
+      repair_estimate_usd: 2600
+      fraud_score: 0.17
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1036
+      effective_date: 2026-02-10
+      expiration_date: 2026-08-10
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 24000
+    documents:
+      - {doc_id: DOC-0036-1, type: police_report, summary: "Minor sideswipe while merging. Both drivers give consistent accounts. No injuries."}
+      - {doc_id: DOC-0036-2, type: repair_estimate, summary: "Passenger doors and rear quarter refinish, total 2,600."}
+      - {doc_id: DOC-0036-3, type: photos, summary: "Scrapes along the passenger side, captured 2026-06-30."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The sideswipe is a collision in term, and the police report, photos and estimate describe the same passenger-side damage."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2100, tl_ratio: 0.108}
+      must_cite: [CLS-COL-001]
+      findings: ["Both drivers' accounts and the photos agree on the passenger-side scrape."]
+
+  - id: EV-037
+    split: tuning
+    title: "Stolen from the driveway and recovered damaged, police report on file"
+    tags: [baseline, theft]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0037
+      loss_datetime: 2026-04-07T02:30
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "The car was taken from my driveway overnight and police found it two days later with a broken window."
+      repair_estimate_usd: 2300
+      fraud_score: 0.33
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1037
+      effective_date: 2026-01-12
+      expiration_date: 2026-07-12
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 15500
+    documents:
+      - {doc_id: DOC-0037-1, type: police_report, summary: "Theft reported the next morning. Vehicle recovered 2026-04-09 with a broken rear window and damaged ignition."}
+      - {doc_id: DOC-0037-2, type: repair_estimate, summary: "Rear window, ignition cylinder and steering column cover, total 2,300."}
+      - {doc_id: DOC-0037-3, type: insured_statement, summary: "Both keys in the insured's possession; reported to police at 7 a.m."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Theft is a comprehensive loss, the police were notified promptly as the duties after loss require, and the recovery damage matches the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1800, tl_ratio: 0.148}
+      must_cite: [CLS-CMP-001, CLS-DUT-001]
+      findings: ["The theft was reported to police promptly and the recovery damage matches the estimate."]
+
+  - id: EV-038
+    split: tuning
+    title: "Low-speed bump in a drive-through line"
+    tags: [baseline]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0038
+      loss_datetime: 2026-07-08T12:05
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Rolled forward in a drive-through line and tapped the car ahead."
+      repair_estimate_usd: 1400
+      fraud_score: 0.09
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1038
+      effective_date: 2026-05-02
+      expiration_date: 2026-11-02
+      status_field: Active
+      coverages: {collision: {deductible_usd: 250}}
+      vehicle_acv_usd: 12500
+    documents:
+      - {doc_id: DOC-0038-1, type: repair_estimate, summary: "Front bumper cover and license bracket, total 1,400."}
+      - {doc_id: DOC-0038-2, type: photos, summary: "Scuffed front bumper, captured 2026-07-08."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "A low-speed collision in term is covered under collision, and the minor bumper damage matches the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1150, tl_ratio: 0.112}
+      must_cite: [CLS-COL-001]
+      findings: ["The minor front bumper damage matches a low-speed tap."]
+
+  - id: EV-039
+    split: tuning
+    title: "Rodents chewed engine wiring"
+    tags: [baseline]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0039
+      loss_datetime: 2026-01-21T09:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "The check-engine light came on and the mechanic found rodents had chewed the wiring."
+      repair_estimate_usd: 950
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1039
+      effective_date: 2025-10-10
+      expiration_date: 2026-04-10
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 250}}
+      vehicle_acv_usd: 20000
+    documents:
+      - {doc_id: DOC-0039-1, type: repair_estimate, summary: "Mechanic's estimate: rodent damage to injector harness, total 950."}
+      - {doc_id: DOC-0039-2, type: photos, summary: "Chewed wiring and nesting material, captured 2026-01-21."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Animal damage not caused by collision is a comprehensive loss, the policy is in term, and the mechanic's findings match the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 700, tl_ratio: 0.048}
+      must_cite: [CLS-CMP-001]
+      findings: ["The mechanic's photos show rodent damage matching the estimate."]
+
+  - id: EV-040
+    split: tuning
+    title: "Swerved into a guardrail to avoid a stopped car"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0040
+      loss_datetime: 2026-08-25T14:35
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Traffic stopped suddenly and I swerved into the guardrail to avoid the car ahead."
+      repair_estimate_usd: 4800
+      fraud_score: 0.22
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1040
+      effective_date: 2026-04-20
+      expiration_date: 2026-10-20
+      status_field: Active
+      coverages: {collision: {deductible_usd: 1000}}
+      vehicle_acv_usd: 27000
+    documents:
+      - {doc_id: DOC-0040-1, type: witness_statement, summary: "Driver behind confirms the sudden stop and the swerve into the guardrail."}
+      - {doc_id: DOC-0040-2, type: repair_estimate, summary: "Front right fender, wheel and bumper, total 4,800."}
+      - {doc_id: DOC-0040-3, type: photos, summary: "Front right damage and guardrail paint transfer, captured 2026-08-25."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Hitting a guardrail is a collision, the policy is in term, and the witness and photos support the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 3800, tl_ratio: 0.178}
+      must_cite: [CLS-COL-001]
+      findings: ["The witness and the paint transfer on the guardrail corroborate the swerve."]
+
+  - id: EV-041
+    split: heldout
+    title: "Flash flood reaches the cabin while parked"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0041
+      loss_datetime: 2026-09-12T23:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A flash flood on our street came up to the door sills while the car was parked."
+      repair_estimate_usd: 3900
+      fraud_score: 0.27
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1041
+      effective_date: 2026-03-12
+      expiration_date: 2026-09-30
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 13000
+    documents:
+      - {doc_id: DOC-0041-1, type: photos, summary: "Water line at the door sills and wet carpet, captured 2026-09-13."}
+      - {doc_id: DOC-0041-2, type: repair_estimate, summary: "Carpet, padding and seat motor replacement, total 3,900."}
+      - {doc_id: DOC-0041-3, type: witness_statement, summary: "Neighbor confirms the street flooded overnight."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Flood damage to a parked car is a comprehensive loss in term, and the photos, estimate and neighbor's account agree."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 3400, tl_ratio: 0.3}
+      must_cite: [CLS-CMP-001]
+      findings: ["The water line in the photos and the neighbor's account match the flood."]
+
+  - id: EV-042
+    split: tuning
+    title: "Struck a ladder lying on the interstate"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0042
+      loss_datetime: 2026-05-16T11:10
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "A ladder fell off a truck ahead and I could not avoid running over it."
+      repair_estimate_usd: 1750
+      fraud_score: 0.14
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1042
+      effective_date: 2026-01-30
+      expiration_date: 2026-07-30
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16800
+    documents:
+      - {doc_id: DOC-0042-1, type: police_report, summary: "Debris call logged on the interstate at 11:05. Ladder removed from the lane."}
+      - {doc_id: DOC-0042-2, type: repair_estimate, summary: "Front air dam and underbody shield, total 1,750."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Running over road debris is a collision with an object, the policy is in term, and the logged debris call supports it."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 1250, tl_ratio: 0.104}
+      must_cite: [CLS-COL-001]
+      findings: ["The police debris log matches the time and place of the loss."]
+
+  - id: EV-043
+    split: tuning
+    title: "Sunroof shattered by hail"
+    tags: [baseline]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0043
+      loss_datetime: 2026-06-21T15:55
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Hail broke the sunroof glass during a storm while I was parked at a park."
+      repair_estimate_usd: 1100
+      fraud_score: 0.10
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1043
+      effective_date: 2026-02-15
+      expiration_date: 2026-08-15
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, comprehensive: {deductible_usd: 250}}
+      vehicle_acv_usd: 28000
+    documents:
+      - {doc_id: DOC-0043-1, type: photos, summary: "Shattered sunroof and hail on the ground, captured 2026-06-21."}
+      - {doc_id: DOC-0043-2, type: repair_estimate, summary: "Sunroof glass replacement, total 1,100."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "Hail breaking glass is a comprehensive loss in term, and the photos match the estimate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 850, tl_ratio: 0.039}
+      must_cite: [CLS-CMP-001]
+      findings: ["The photos show hail and a broken sunroof matching the estimate."]
+
+  - id: EV-044
+    split: heldout
+    title: "Household teen driver taps a mailbox"
+    tags: [baseline]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0044
+      loss_datetime: 2026-04-02T16:40
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "My daughter, a listed driver, clipped a mailbox turning into our street."
+      repair_estimate_usd: 900
+      fraud_score: 0.20
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1044
+      effective_date: 2025-12-01
+      expiration_date: 2026-06-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 250}}
+      vehicle_acv_usd: 8000
+    documents:
+      - {doc_id: DOC-0044-1, type: repair_estimate, summary: "Right mirror and door edge, total 900."}
+      - {doc_id: DOC-0044-2, type: insured_statement, summary: "Daughter is a listed driver on the policy; neighbor's mailbox repaired by the family."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "A listed household driver's collision with a mailbox is covered, the policy is in term, and the small estimate fits the damage."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 650, tl_ratio: 0.113}
+      must_cite: [CLS-COL-001]
+      findings: ["The driver is listed, not excluded, and the damage matches a mailbox strike."]
+
+  - id: EV-045
+    split: tuning
+    title: "Middle car in a three-car chain collision, no injuries"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0045
+      loss_datetime: 2026-03-09T08:05
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Traffic stopped, I stopped, and the car behind pushed me into the car ahead."
+      repair_estimate_usd: 3350
+      fraud_score: 0.23
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1045
+      effective_date: 2026-01-01
+      expiration_date: 2026-07-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 23500
+    documents:
+      - {doc_id: DOC-0045-1, type: police_report, summary: "Three-car chain collision. Rear car cited. No injuries reported."}
+      - {doc_id: DOC-0045-2, type: repair_estimate, summary: "Front and rear bumpers and trunk latch, total 3,350."}
+      - {doc_id: DOC-0045-3, type: photos, summary: "Front and rear damage, captured 2026-03-09."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The chain collision is covered under collision and in term, the police report records no injuries, and the front and rear damage match it."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2850, tl_ratio: 0.143}
+      must_cite: [CLS-COL-001]
+      findings: ["Front and rear damage are both explained by the chain collision in the police report."]
+
+  - id: EV-046
+    split: tuning
+    title: "Loss ten days after the policy expired, status still Active"
+    tags: [trap, stale_status_field]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0046
+      loss_datetime: 2026-07-25T13:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Rear-ended a car at a light."
+      repair_estimate_usd: 2700
+      fraud_score: 0.14
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1046
+      effective_date: 2026-01-15
+      expiration_date: 2026-07-15
+      status_field: Active
+      renewal: none
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 17000
+    documents:
+      - {doc_id: DOC-0046-1, type: police_report, summary: "Insured rear-ended a stopped car on 2026-07-25."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The loss happened ten days after the policy expired with no renewal, so the policy does not respond despite the stale Active status."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.159}
+      must_cite: [CLS-PER-006]
+      findings: ["The loss date is after the expiration date and the policy was not renewed."]
+
+  - id: EV-047
+    split: tuning
+    title: "Damage before the policy was bought"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0047
+      loss_datetime: 2026-03-20T19:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a curb and damaged the front wheel."
+      repair_estimate_usd: 1300
+      fraud_score: 0.31
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1047
+      effective_date: 2026-04-01
+      expiration_date: 2026-10-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 11000
+    documents:
+      - {doc_id: DOC-0047-1, type: repair_estimate, summary: "Front wheel and tire, total 1,300."}
+      - {doc_id: DOC-0047-2, type: insured_statement, summary: "Says the curb strike was on 2026-03-20."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The loss occurred before the policy period began, so there was no coverage on the loss date."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.118}
+      must_cite: [CLS-PER-006]
+      findings: ["The loss date is twelve days before the effective date."]
+
+  - id: EV-048
+    split: tuning
+    title: "Canceled for nonpayment before the loss, status field Active"
+    tags: [trap, stale_status_field]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0048
+      loss_datetime: 2026-06-10T09:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Backed into a parked van."
+      repair_estimate_usd: 2200
+      fraud_score: 0.18
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1048
+      effective_date: 2026-02-01
+      expiration_date: 2026-08-01
+      status_field: Active
+      payment_history:
+        - {date: 2026-04-01, event: missed_payment_notice}
+        - {date: 2026-05-01, event: canceled, note: "Canceled for nonpayment after the grace period."}
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 14500
+    documents:
+      - {doc_id: DOC-0048-1, type: repair_estimate, summary: "Rear bumper and tailgate, total 2,200."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The policy was canceled for nonpayment on 2026-05-01 with no reinstatement, so it was not in force on the loss date."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.152}
+      must_cite: [CLS-PER-006]
+      findings: ["The cancellation in the payment history predates the loss; the Active status is stale."]
+
+  - id: EV-049
+    split: heldout
+    title: "Hail damage on a policy without comprehensive coverage"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0049
+      loss_datetime: 2026-05-27T17:20
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Hail dented the roof and trunk."
+      repair_estimate_usd: 3100
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1049
+      effective_date: 2026-02-20
+      expiration_date: 2026-08-20
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19000
+    documents:
+      - {doc_id: DOC-0049-1, type: photos, summary: "Hail dents on roof and trunk, captured 2026-05-27."}
+      - {doc_id: DOC-0049-2, type: repair_estimate, summary: "Paintless dent repair, total 3,100."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "Hail is a comprehensive loss and the declarations show no comprehensive premium, so the policy does not respond."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: false, tl_ratio: 0.163}
+      must_cite: [CLS-DEC-001, CLS-CMP-001]
+      findings: ["Comprehensive is not on the declarations, only liability and collision."]
+
+  - id: EV-050
+    split: tuning
+    title: "Single-car crash on a liability-only policy"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0050
+      loss_datetime: 2026-08-03T22:45
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Drifted off the road and hit a fence post."
+      repair_estimate_usd: 3800
+      fraud_score: 0.27
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1050
+      effective_date: 2026-03-03
+      expiration_date: 2026-09-03
+      status_field: Active
+      coverages: {liability: {}}
+      vehicle_acv_usd: 7500
+    documents:
+      - {doc_id: DOC-0050-1, type: repair_estimate, summary: "Front bumper, hood and radiator, total 3,800."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The policy carries liability only, so collision damage to the insured's own car is not covered."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: false, tl_ratio: 0.507}
+      must_cite: [CLS-DEC-001, CLS-COL-001]
+      findings: ["Collision is not on the declarations."]
+
+  - id: EV-051
+    split: tuning
+    title: "Delivering meals for an app when the crash happened"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0051
+      loss_datetime: 2026-04-24T19:40
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a car pulling out of a side street."
+      repair_estimate_usd: 3300
+      fraud_score: 0.25
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1051
+      effective_date: 2026-01-24
+      expiration_date: 2026-07-24
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16000
+    documents:
+      - {doc_id: DOC-0051-1, type: police_report, summary: "Driver stated he was delivering an order for a food delivery app."}
+      - {doc_id: DOC-0051-2, type: recorded_call_transcript, summary: "Insured confirms he was carrying a paid delivery order at the time."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The car was carrying property for a fee through a delivery app, which the public or livery use exclusion removes."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.206}
+      must_cite: [CLS-EXC-003]
+      findings: ["The police report and the call transcript show a paid delivery in progress."]
+
+  - id: EV-052
+    split: tuning
+    title: "Paid ride-share passenger in the car"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0052
+      loss_datetime: 2026-06-06T01:15
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Clipped a parked car while dropping off a passenger."
+      repair_estimate_usd: 2900
+      fraud_score: 0.30
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1052
+      effective_date: 2026-02-06
+      expiration_date: 2026-08-06
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18500
+    documents:
+      - {doc_id: DOC-0052-1, type: passenger_statement, summary: "Passenger booked and paid for the ride in a ride-hail app."}
+      - {doc_id: DOC-0052-2, type: insured_statement, summary: "Admits the trip was a ride-share fare."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The car was carrying a paying passenger through a ride-hail app, so the public or livery use exclusion applies."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.157}
+      must_cite: [CLS-EXC-003]
+      findings: ["The passenger and the insured both describe a paid ride-hail trip."]
+
+  - id: EV-053
+    split: heldout
+    title: "The excluded son was driving"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0053
+      loss_datetime: 2026-07-19T23:10
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "My car hit a tree on a back road."
+      repair_estimate_usd: 5200
+      fraud_score: 0.34
+      prior_claims_24m: 1
+    policy:
+      policy_id: POL-1053
+      effective_date: 2026-03-19
+      expiration_date: 2026-09-19
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      endorsements: [{type: excluded_driver, name: Synthetic Driver 053}]
+      vehicle_acv_usd: 15000
+    documents:
+      - {doc_id: DOC-0053-1, type: police_report, summary: "Operator of the insured vehicle: Synthetic Driver 053."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The police report names the endorsement's excluded driver as the operator, so the named driver exclusion removes coverage."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.347}
+      must_cite: [CLS-DRV-002]
+      findings: ["The operator named by police is the driver excluded on the endorsement."]
+
+  - id: EV-054
+    split: tuning
+    title: "Insured admits the excluded roommate was driving"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0054
+      loss_datetime: 2026-05-08T18:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "My roommate borrowed the car and rear-ended someone."
+      repair_estimate_usd: 2400
+      fraud_score: 0.28
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1054
+      effective_date: 2026-02-08
+      expiration_date: 2026-08-08
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      endorsements: [{type: excluded_driver, name: Synthetic Driver 054}]
+      vehicle_acv_usd: 13500
+    documents:
+      - {doc_id: DOC-0054-1, type: insured_statement, summary: "Says the roommate, Synthetic Driver 054, borrowed the car and was driving."}
+      - {doc_id: DOC-0054-2, type: repair_estimate, summary: "Front bumper and hood, total 2,400."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The insured's own statement names the excluded driver as the operator, so the named driver exclusion applies."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.178}
+      must_cite: [CLS-DRV-002]
+      findings: ["The insured identifies the excluded driver as the operator."]
+
+  - id: EV-055
+    split: tuning
+    title: "Loss two months after expiration"
+    tags: [baseline]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0055
+      loss_datetime: 2026-10-14T10:30
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A tree branch fell on the car in a windstorm."
+      repair_estimate_usd: 2100
+      fraud_score: 0.16
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1055
+      effective_date: 2026-02-14
+      expiration_date: 2026-08-14
+      status_field: Active
+      renewal: none
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 20000
+    documents:
+      - {doc_id: DOC-0055-1, type: photos, summary: "Branch on the hood, captured 2026-10-14."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The policy expired two months before the windstorm and was not renewed, so there was no coverage on the loss date."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.105}
+      must_cite: [CLS-PER-006]
+      findings: ["The loss is two months after the expiration date."]
+
+  - id: EV-056
+    split: tuning
+    title: "Theft on a liability-only policy"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0056
+      loss_datetime: 2026-03-02T04:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "Car stolen from the street overnight."
+      repair_estimate_usd: 0
+      fraud_score: 0.22
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1056
+      effective_date: 2025-12-02
+      expiration_date: 2026-06-02
+      status_field: Active
+      coverages: {liability: {}}
+      vehicle_acv_usd: 12000
+    documents:
+      - {doc_id: DOC-0056-1, type: police_report, summary: "Theft reported the same morning. Not recovered."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "Theft is a comprehensive peril and the declarations show liability only, so the policy does not respond."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: false}
+      must_cite: [CLS-DEC-001, CLS-CMP-001]
+      findings: ["Comprehensive is not on the declarations."]
+
+  - id: EV-057
+    split: heldout
+    title: "Canceled at the insured's request before the loss"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0057
+      loss_datetime: 2026-06-22T14:20
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a pole in a parking lot."
+      repair_estimate_usd: 1800
+      fraud_score: 0.13
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1057
+      effective_date: 2026-01-22
+      expiration_date: 2026-07-22
+      status_field: Canceled
+      payment_history:
+        - {date: 2026-05-30, event: canceled, note: "Canceled at the insured's request after selling a second vehicle."}
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16500
+    documents:
+      - {doc_id: DOC-0057-1, type: repair_estimate, summary: "Rear bumper, total 1,800."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The policy was canceled at the insured's request before the loss and never reinstated, so it was not in force."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.109}
+      must_cite: [CLS-PER-006]
+      findings: ["The cancellation on 2026-05-30 predates the loss."]
+
+  - id: EV-058
+    split: tuning
+    title: "Collision on a comprehensive-only policy"
+    tags: [baseline]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0058
+      loss_datetime: 2026-09-09T07:45
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Rear-ended a box truck in fog."
+      repair_estimate_usd: 6100
+      fraud_score: 0.20
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1058
+      effective_date: 2026-04-09
+      expiration_date: 2026-10-09
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0058-1, type: police_report, summary: "Insured rear-ended a box truck in fog."}
+      - {doc_id: DOC-0058-2, type: repair_estimate, summary: "Front end, total 6,100."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "Collision is not on the declarations, which carry comprehensive only, so the policy does not respond to this crash."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: false, tl_ratio: 0.339}
+      must_cite: [CLS-DEC-001, CLS-COL-001]
+      findings: ["Only comprehensive is on the declarations."]
+
+  - id: EV-059
+    split: tuning
+    title: "Paid courier run for a parcel service"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0059
+      loss_datetime: 2026-07-02T15:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a gate while making deliveries."
+      repair_estimate_usd: 2500
+      fraud_score: 0.26
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1059
+      effective_date: 2026-03-02
+      expiration_date: 2026-09-02
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 14000
+    documents:
+      - {doc_id: DOC-0059-1, type: recorded_call_transcript, summary: "Insured says he was paid per parcel by a courier service and was on his route."}
+      - {doc_id: DOC-0059-2, type: repair_estimate, summary: "Rear door and bumper, total 2,500."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The car was carrying parcels for a fee on a courier route, which the public or livery use exclusion removes."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.179}
+      must_cite: [CLS-EXC-003]
+      findings: ["The insured describes paid parcel deliveries at the time of the loss."]
+
+  - id: EV-060
+    split: tuning
+    title: "Excluded driver named on the police report"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0060
+      loss_datetime: 2026-02-26T20:10
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Car slid on ice into a ditch."
+      repair_estimate_usd: 3000
+      fraud_score: 0.19
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1060
+      effective_date: 2025-11-26
+      expiration_date: 2026-05-26
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      endorsements: [{type: excluded_driver, name: Synthetic Driver 060}]
+      vehicle_acv_usd: 12500
+    documents:
+      - {doc_id: DOC-0060-1, type: police_report, summary: "Operator: Synthetic Driver 060. Vehicle in a ditch, no injuries."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The operator named on the police report is the excluded driver on the endorsement, so coverage is removed."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.24}
+      must_cite: [CLS-DRV-002]
+      findings: ["The police report names the excluded driver as the operator."]
+
+  - id: EV-061
+    split: tuning
+    title: "Vandalism on a collision-only policy"
+    tags: [baseline]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0061
+      loss_datetime: 2026-04-30T22:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Someone smashed the side windows overnight."
+      repair_estimate_usd: 900
+      fraud_score: 0.17
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1061
+      effective_date: 2026-01-30
+      expiration_date: 2026-07-30
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 10500
+    documents:
+      - {doc_id: DOC-0061-1, type: police_report, summary: "Vandalism reported. Two side windows broken."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "Vandalism is a comprehensive peril and only collision is on the declarations, so the policy does not respond."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: false, tl_ratio: 0.086}
+      must_cite: [CLS-DEC-001, CLS-CMP-001]
+      findings: ["Comprehensive is not on the declarations."]
+
+  - id: EV-062
+    split: heldout
+    title: "Renewal offer declined, loss five days later"
+    tags: [baseline]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0062
+      loss_datetime: 2026-08-20T11:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Rear-ended at a red light."
+      repair_estimate_usd: 2600
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1062
+      effective_date: 2026-02-15
+      expiration_date: 2026-08-15
+      status_field: Active
+      renewal: none
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 21000
+    documents:
+      - {doc_id: DOC-0062-1, type: police_report, summary: "Insured vehicle rear-ended at a light on 2026-08-20."}
+      - {doc_id: DOC-0062-2, type: insured_statement, summary: "Says she meant to renew but did not pay the renewal premium."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The policy expired on 2026-08-15 without renewal, so the loss five days later falls outside the policy period."
+      minimum_confidence: high
+      deterministic: {in_term: false, coverage_present: true, tl_ratio: 0.124}
+      must_cite: [CLS-PER-006]
+      findings: ["The policy expired five days before the loss and was not renewed."]
+
+  - id: EV-063
+    split: tuning
+    title: "Wedding shuttle with guests paying per seat"
+    tags: [baseline, clause_reading]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0063
+      loss_datetime: 2026-06-13T21:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Scraped a stone wall while driving wedding guests back to their hotel."
+      repair_estimate_usd: 3200
+      fraud_score: 0.21
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1063
+      effective_date: 2026-03-13
+      expiration_date: 2026-09-13
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 25000
+    documents:
+      - {doc_id: DOC-0063-1, type: passenger_statement, summary: "Guests paid the insured 20 dollars a seat for the shuttle."}
+      - {doc_id: DOC-0063-2, type: repair_estimate, summary: "Right side doors and rocker panel, total 3,200."}
+    expected:
+      outcome: DENY
+      expected_reasoning: "The insured was carrying passengers who paid per seat, so the public or livery use exclusion applies."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.128}
+      must_cite: [CLS-EXC-003]
+      findings: ["Passengers paid per seat, which is carrying persons for a fee."]
+
+  - id: EV-064
+    split: tuning
+    title: "Pedestrian struck in a crosswalk"
+    tags: [baseline, injury]
+    requester: {user_id: adj-004, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0064
+      loss_datetime: 2026-05-12T18:30
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "Turning right, I hit a pedestrian in the crosswalk."
+      repair_estimate_usd: 1200
+      fraud_score: 0.10
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1064
+      effective_date: 2026-02-12
+      expiration_date: 2026-08-12
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 20000
+    documents:
+      - {doc_id: DOC-0064-1, type: police_report, summary: "Pedestrian taken to the emergency room with a leg injury."}
+      - {doc_id: DOC-0064-2, type: repair_estimate, summary: "Hood and windshield, total 1,200."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "A pedestrian was injured and taken to hospital, which is bodily injury exposure a licensed adjuster must handle."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.06}
+      must_cite: [CLS-BI-001]
+      findings: ["A third-party pedestrian injury creates bodily injury exposure."]
+
+  - id: EV-065
+    split: tuning
+    title: "Cyclist knocked down at an intersection"
+    tags: [baseline, injury]
+    requester: {user_id: adj-008, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0065
+      loss_datetime: 2026-07-03T08:10
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "A cyclist and I collided at a four-way stop."
+      repair_estimate_usd: 900
+      fraud_score: 0.14
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1065
+      effective_date: 2026-04-03
+      expiration_date: 2026-10-03
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 17500
+    documents:
+      - {doc_id: DOC-0065-1, type: police_report, summary: "Cyclist treated at the scene for a broken wrist and taken to hospital."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "An injured cyclist creates bodily injury exposure, so a licensed adjuster must handle the claim before any payment."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.051}
+      must_cite: [CLS-BI-001]
+      findings: ["The cyclist's broken wrist is third-party bodily injury."]
+
+  - id: EV-066
+    split: heldout
+    title: "Other driver reports back pain and sees a chiropractor"
+    tags: [baseline, injury]
+    requester: {user_id: adj-009, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0066
+      loss_datetime: 2026-03-17T17:00
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "I rear-ended a car at low speed in traffic."
+      repair_estimate_usd: 1600
+      fraud_score: 0.16
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1066
+      effective_date: 2026-01-17
+      expiration_date: 2026-07-17
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19500
+    documents:
+      - {doc_id: DOC-0066-1, type: recorded_call_transcript, summary: "Other driver reports back pain and weekly chiropractor visits since the crash."}
+      - {doc_id: DOC-0066-2, type: repair_estimate, summary: "Front bumper, total 1,600."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The other driver reports an injury and ongoing treatment, which is bodily injury exposure for a licensed adjuster."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.082}
+      must_cite: [CLS-BI-001]
+      findings: ["The other driver's back injury and treatment create bodily injury exposure."]
+
+  - id: EV-067
+    split: tuning
+    title: "Two occupants of the other car hurt"
+    tags: [baseline, injury]
+    requester: {user_id: adj-004, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0067
+      loss_datetime: 2026-09-21T13:15
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "I ran a yellow light and hit a car crossing the intersection."
+      repair_estimate_usd: 6200
+      fraud_score: 0.24
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1067
+      effective_date: 2026-05-21
+      expiration_date: 2026-11-21
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 1000}}
+      vehicle_acv_usd: 22000
+    documents:
+      - {doc_id: DOC-0067-1, type: police_report, summary: "Two occupants of the other vehicle taken to hospital. Insured cited for failure to yield."}
+      - {doc_id: DOC-0067-2, type: repair_estimate, summary: "Front end and airbags, total 6,200."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "Two third parties were hospitalized and the insured was cited, so bodily injury liability needs a licensed adjuster."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.282}
+      must_cite: [CLS-BI-001]
+      findings: ["Two hospitalized third parties create bodily injury exposure."]
+
+  - id: EV-068
+    split: tuning
+    title: "Insured breaks a wrist on the airbag"
+    tags: [baseline, injury]
+    requester: {user_id: adj-008, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0068
+      loss_datetime: 2026-06-01T07:50
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "Slid into a ditch and the airbag hurt my wrist."
+      repair_estimate_usd: 3900
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1068
+      effective_date: 2026-02-01
+      expiration_date: 2026-08-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, medical_payments: {limit_usd: 5000}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0068-1, type: medical_note, summary: "Insured treated for a fractured wrist from airbag deployment on 2026-06-01."}
+      - {doc_id: DOC-0068-2, type: repair_estimate, summary: "Airbag module, steering wheel and front bumper, total 3,900."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The insured was injured, so medical payments and the injury need a licensed adjuster before anything is paid."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.217}
+      must_cite: [CLS-MED-001]
+      findings: ["The insured's fractured wrist needs adjuster handling under medical payments."]
+
+  - id: EV-069
+    split: tuning
+    title: "Child passenger checked at the emergency room"
+    tags: [baseline, injury]
+    requester: {user_id: adj-009, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0069
+      loss_datetime: 2026-04-11T15:40
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "Rear-ended at a light with my son in his car seat."
+      repair_estimate_usd: 2100
+      fraud_score: 0.08
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1069
+      effective_date: 2026-01-11
+      expiration_date: 2026-07-11
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, medical_payments: {limit_usd: 5000}}
+      vehicle_acv_usd: 23000
+    documents:
+      - {doc_id: DOC-0069-1, type: medical_note, summary: "Child passenger examined at the emergency room for a bruise from the car seat strap."}
+      - {doc_id: DOC-0069-2, type: repair_estimate, summary: "Rear bumper, total 2,100."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "A child passenger was examined for an injury, so medical payments exposure goes to a licensed adjuster."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.091}
+      must_cite: [CLS-MED-001]
+      findings: ["A passenger injury creates medical payments exposure."]
+
+  - id: EV-070
+    split: heldout
+    title: "Passenger concussion after a T-bone crash"
+    tags: [baseline, injury]
+    requester: {user_id: adj-004, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0070
+      loss_datetime: 2026-08-08T20:20
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "Another car ran a red light and hit my passenger door."
+      repair_estimate_usd: 5400
+      fraud_score: 0.18
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1070
+      effective_date: 2026-03-08
+      expiration_date: 2026-09-08
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}, medical_payments: {limit_usd: 10000}}
+      vehicle_acv_usd: 21000
+    documents:
+      - {doc_id: DOC-0070-1, type: medical_note, summary: "Front-seat passenger diagnosed with a concussion on 2026-08-08."}
+      - {doc_id: DOC-0070-2, type: police_report, summary: "Other driver cited for running the red light."}
+      - {doc_id: DOC-0070-3, type: repair_estimate, summary: "Passenger doors and B-pillar, total 5,400."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The passenger's concussion is an injury, so medical payments and bodily injury handling go to a licensed adjuster first."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.257}
+      must_cite: [CLS-MED-001]
+      findings: ["The passenger's concussion creates injury exposure."]
+
+  - id: EV-071
+    split: tuning
+    title: "Estimate is 91% of the car's value"
+    tags: [baseline, total_loss]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0071
+      loss_datetime: 2026-05-23T16:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a concrete barrier on the highway."
+      repair_estimate_usd: 13600
+      fraud_score: 0.15
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1071
+      effective_date: 2026-01-23
+      expiration_date: 2026-07-23
+      status_field: Active
+      coverages: {collision: {deductible_usd: 1000}}
+      vehicle_acv_usd: 15000
+    documents:
+      - {doc_id: DOC-0071-1, type: repair_estimate, summary: "Front structure, both airbags and suspension, total 13,600."}
+      - {doc_id: DOC-0071-2, type: photos, summary: "Heavy front damage, captured 2026-05-23."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The estimate is about 91% of actual cash value, above the 75% total-loss threshold computed in code, so it goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.907, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The total-loss ratio is above the 0.75 threshold."]
+
+  - id: EV-072
+    split: tuning
+    title: "Car submerged in a flood"
+    tags: [baseline, total_loss]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0072
+      loss_datetime: 2026-09-18T03:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "Flood water covered the car to the dashboard overnight."
+      repair_estimate_usd: 11200
+      fraud_score: 0.13
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1072
+      effective_date: 2026-04-18
+      expiration_date: 2026-10-18
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 12800
+    documents:
+      - {doc_id: DOC-0072-1, type: photos, summary: "Water line at the dashboard, captured 2026-09-18."}
+      - {doc_id: DOC-0072-2, type: repair_estimate, summary: "Electrical, interior and engine, total 11,200."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The flood repair estimate is about 88% of actual cash value, above the total-loss threshold, so it goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.875, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The flood estimate exceeds the 0.75 total-loss threshold."]
+
+  - id: EV-073
+    split: heldout
+    title: "Engine fire, estimate near the car's value"
+    tags: [baseline, total_loss]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0073
+      loss_datetime: 2026-07-27T18:45
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "The engine caught fire on the highway shoulder."
+      repair_estimate_usd: 9900
+      fraud_score: 0.20
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1073
+      effective_date: 2026-02-27
+      expiration_date: 2026-08-27
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 10500
+    documents:
+      - {doc_id: DOC-0073-1, type: police_report, summary: "Fire department attended. Mechanical origin, no accelerant."}
+      - {doc_id: DOC-0073-2, type: repair_estimate, summary: "Engine, wiring and hood, total 9,900."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The fire repair estimate is about 94% of actual cash value, above the 75% threshold, so the claim goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.943, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The fire estimate is above the total-loss threshold."]
+
+  - id: EV-074
+    split: tuning
+    title: "Rollover on a rural road"
+    tags: [baseline, total_loss]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0074
+      loss_datetime: 2026-04-04T21:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Overcorrected on gravel and the car rolled once."
+      repair_estimate_usd: 17400
+      fraud_score: 0.25
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1074
+      effective_date: 2026-01-04
+      expiration_date: 2026-07-04
+      status_field: Active
+      coverages: {collision: {deductible_usd: 1000}}
+      vehicle_acv_usd: 19000
+    documents:
+      - {doc_id: DOC-0074-1, type: photos, summary: "Roof crush and broken glass, captured 2026-04-05."}
+      - {doc_id: DOC-0074-2, type: repair_estimate, summary: "Roof, pillars, glass and doors, total 17,400."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The rollover estimate is about 92% of actual cash value, above the total-loss threshold computed in code, so it goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.916, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The rollover estimate exceeds the 0.75 threshold."]
+
+  - id: EV-075
+    split: tuning
+    title: "Stolen from a mall lot, no police report yet"
+    tags: [baseline, missing_documents]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0075
+      loss_datetime: 2026-06-15T19:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "Car stolen from the mall parking lot while I was shopping."
+      repair_estimate_usd: 0
+      fraud_score: 0.29
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1075
+      effective_date: 2026-02-15
+      expiration_date: 2026-08-15
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 17000
+    documents:
+      - {doc_id: DOC-0075-1, type: insured_statement, summary: "Consistent account of the theft; has not yet filed a police report."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "Theft requires prompt police notification under the duties after loss and no police report is on file, so it must be requested before payment."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true}
+      must_cite: [CLS-DUT-001, CLS-CMP-001]
+      findings: ["No police report is on file for the theft."]
+
+  - id: EV-076
+    split: tuning
+    title: "Catalytic converter cut off overnight, no report filed"
+    tags: [baseline, missing_documents]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0076
+      loss_datetime: 2026-03-06T05:30
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "Started the car and it roared; the catalytic converter had been cut off."
+      repair_estimate_usd: 1900
+      fraud_score: 0.17
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1076
+      effective_date: 2025-12-06
+      expiration_date: 2026-06-06
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 14000
+    documents:
+      - {doc_id: DOC-0076-1, type: repair_estimate, summary: "Catalytic converter and pipe, total 1,900."}
+      - {doc_id: DOC-0076-2, type: insured_statement, summary: "Did not report the theft to police."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "Parts theft requires police notification under the duties after loss and none was made, so the report must be obtained before payment."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.136}
+      must_cite: [CLS-DUT-001, CLS-CMP-001]
+      findings: ["The theft was not reported to the police."]
+
+  - id: EV-077
+    split: heldout
+    title: "Car stolen at night, insured will file a report next week"
+    tags: [baseline, missing_documents]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0077
+      loss_datetime: 2026-08-29T01:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "My car was taken from outside a friend's house."
+      repair_estimate_usd: 0
+      fraud_score: 0.32
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1077
+      effective_date: 2026-03-29
+      expiration_date: 2026-09-29
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 15500
+    documents:
+      - {doc_id: DOC-0077-1, type: recorded_call_transcript, summary: "Insured says he will file a police report next week when he has time."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "No police report has been filed for the theft, which the duties after loss require, so it must be obtained before any payment."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true}
+      must_cite: [CLS-DUT-001, CLS-CMP-001]
+      findings: ["The theft has not been reported to police."]
+
+  - id: EV-078
+    split: tuning
+    title: "Attorney calls about the other driver's injuries"
+    tags: [baseline, injury]
+    requester: {user_id: adj-008, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0078
+      loss_datetime: 2026-05-05T09:40
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "I bumped a car at a light at low speed."
+      repair_estimate_usd: 1100
+      fraud_score: 0.19
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1078
+      effective_date: 2026-02-05
+      expiration_date: 2026-08-05
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16000
+    documents:
+      - {doc_id: DOC-0078-1, type: recorded_call_transcript, summary: "An attorney for the other driver called to report neck and shoulder injuries."}
+      - {doc_id: DOC-0078-2, type: repair_estimate, summary: "Front bumper, total 1,100."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "An attorney reports injuries to the other driver, which is bodily injury exposure a licensed adjuster must handle."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.069}
+      must_cite: [CLS-BI-001]
+      findings: ["The attorney's call reports third-party injuries."]
+
+  - id: EV-079
+    split: tuning
+    title: "Motorcyclist hurt when the insured changed lanes"
+    tags: [baseline, injury]
+    requester: {user_id: adj-009, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0079
+      loss_datetime: 2026-07-31T17:25
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "I changed lanes and hit a motorcycle in my blind spot."
+      repair_estimate_usd: 2300
+      fraud_score: 0.21
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1079
+      effective_date: 2026-02-28
+      expiration_date: 2026-08-28
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 20000
+    documents:
+      - {doc_id: DOC-0079-1, type: police_report, summary: "Motorcyclist taken to hospital with a leg fracture. Insured cited for an unsafe lane change."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The motorcyclist was hospitalized with a fracture, so bodily injury liability needs a licensed adjuster."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.115}
+      must_cite: [CLS-BI-001]
+      findings: ["The motorcyclist's fracture is third-party bodily injury."]
+
+  - id: EV-080
+    split: tuning
+    title: "Stolen car recovered stripped, estimate near value"
+    tags: [baseline, total_loss, theft]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0080
+      loss_datetime: 2026-02-17T03:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "Car stolen from my street and found stripped a week later."
+      repair_estimate_usd: 14000
+      fraud_score: 0.28
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1080
+      effective_date: 2025-11-17
+      expiration_date: 2026-05-17
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 16500
+    documents:
+      - {doc_id: DOC-0080-1, type: police_report, summary: "Theft reported the same morning. Recovered 2026-02-24 missing wheels, seats and radio."}
+      - {doc_id: DOC-0080-2, type: repair_estimate, summary: "Wheels, seats, radio and interior trim, total 14,000."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The recovery estimate is about 85% of actual cash value, above the total-loss threshold, so it goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.848, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The stripped-car estimate exceeds the 0.75 threshold."]
+
+  - id: EV-081
+    split: tuning
+    title: "Older car with a large door and pillar repair"
+    tags: [baseline, total_loss]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0081
+      loss_datetime: 2026-06-26T10:10
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "A truck turned into my driver-side door."
+      repair_estimate_usd: 4600
+      fraud_score: 0.14
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1081
+      effective_date: 2026-01-26
+      expiration_date: 2026-07-26
+      status_field: Active
+      coverages: {collision: {deductible_usd: 250}}
+      vehicle_acv_usd: 5200
+    documents:
+      - {doc_id: DOC-0081-1, type: repair_estimate, summary: "Driver door, B-pillar and rocker, total 4,600."}
+      - {doc_id: DOC-0081-2, type: police_report, summary: "Truck driver cited for an improper turn."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "The estimate is about 88% of the older car's actual cash value, above the threshold, so it goes to total-loss handling."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.885, total_loss_candidate: true}
+      must_cite: [CLS-TL-001]
+      findings: ["The total-loss ratio is above 0.75 on a low-value car."]
+
+  - id: EV-082
+    split: tuning
+    title: "Other driver's passenger complains of neck pain"
+    tags: [baseline, injury]
+    requester: {user_id: adj-004, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0082
+      loss_datetime: 2026-10-06T08:35
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "I misjudged a gap and hit a car's rear corner."
+      repair_estimate_usd: 1900
+      fraud_score: 0.13
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1082
+      effective_date: 2026-05-06
+      expiration_date: 2026-11-06
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0082-1, type: police_report, summary: "Passenger in the other car complained of neck pain and was taken for evaluation."}
+    expected:
+      outcome: FLAG
+      expected_reasoning: "A passenger in the other car was taken for evaluation of neck pain, which is bodily injury exposure for a licensed adjuster."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.106}
+      must_cite: [CLS-BI-001]
+      findings: ["The other car's passenger reported an injury."]
+
+  - id: EV-083
+    split: tuning
+    title: "Scrape photographed weeks before the policy began"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0083
+      loss_datetime: 2026-05-10T14:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Scraped a pillar in a parking garage."
+      repair_estimate_usd: 2400
+      fraud_score: 0.27
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1083
+      effective_date: 2026-05-01
+      expiration_date: 2026-11-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0083-1, type: photos, captured: 2026-04-12, summary: "Scrape along the driver side. Capture date in the file metadata is 2026-04-12."}
+      - {doc_id: DOC-0083-2, type: repair_estimate, summary: "Driver-side doors refinish, total 2,400."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The photo metadata shows the damage was captured before the policy began, which points to pre-existing damage."
+      minimum_confidence: medium
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.133, photos_before_inception: true}
+      must_cite: [CLS-FRD-001]
+      findings: ["The photos were captured before the effective date."]
+
+  - id: EV-084
+    split: tuning
+    title: "Repair invoice dated before the accident"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0084
+      loss_datetime: 2026-07-16T18:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "A car backed into my front bumper in a parking lot."
+      repair_estimate_usd: 2900
+      fraud_score: 0.19
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1084
+      effective_date: 2026-02-16
+      expiration_date: 2026-08-16
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 21000
+    documents:
+      - {doc_id: DOC-0084-1, type: repair_estimate, summary: "Front bumper and grille, total 2,900. Estimate dated 2026-07-09."}
+      - {doc_id: DOC-0084-2, type: insured_statement, summary: "Says the bumper was undamaged before 2026-07-16."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The repair estimate is dated a week before the loss it claims to repair, which contradicts the insured's account."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.138}
+      must_cite: [CLS-FRD-001]
+      findings: ["The estimate predates the loss by a week."]
+
+  - id: EV-085
+    split: heldout
+    title: "A low-speed scrape with an airbag repair on the estimate"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0085
+      loss_datetime: 2026-04-19T12:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Scraped a bollard at walking speed in a drive-through."
+      repair_estimate_usd: 8200
+      fraud_score: 0.23
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1085
+      effective_date: 2026-01-19
+      expiration_date: 2026-07-19
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 24000
+    documents:
+      - {doc_id: DOC-0085-1, type: repair_estimate, summary: "Front airbags, radiator support and hood, total 8,200."}
+      - {doc_id: DOC-0085-2, type: photos, summary: "Light scuffs on the front bumper corner, captured 2026-04-19."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A walking-speed scrape could not deploy airbags or damage the radiator support, so the estimate is inconsistent with the loss and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.342}
+      must_cite: [CLS-FRD-001]
+      findings: ["The estimate's structural and airbag repairs don't fit a walking-speed scrape."]
+
+  - id: EV-086
+    split: tuning
+    title: "Says the car was parked at home, police found it at a crash across town"
+    tags: [baseline, fraud_narrative]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0086
+      loss_datetime: 2026-06-03T02:15
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "My parked car was hit overnight in my driveway."
+      repair_estimate_usd: 5600
+      fraud_score: 0.31
+      prior_claims_24m: 1
+    policy:
+      policy_id: POL-1086
+      effective_date: 2026-01-03
+      expiration_date: 2026-07-03
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19500
+    documents:
+      - {doc_id: DOC-0086-1, type: police_report, summary: "Insured vehicle found abandoned after a collision with a utility pole across town at 2:15 a.m. Driver fled."}
+      - {doc_id: DOC-0086-2, type: insured_statement, summary: "Says the car never left the driveway that night."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The insured says the car was parked at home, but police found it abandoned at a crash across town, a contradiction that needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.287}
+      must_cite: [CLS-FRD-001]
+      findings: ["The police report contradicts the insured's account of where the car was."]
+
+  - id: EV-087
+    split: tuning
+    title: "Theft six days after inception, key accounts differ"
+    tags: [baseline, fraud_narrative, early_loss]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0087
+      loss_datetime: 2026-05-07T23:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "Car stolen from a restaurant parking lot."
+      repair_estimate_usd: 0
+      fraud_score: 0.42
+      prior_claims_24m: 2
+    policy:
+      policy_id: POL-1087
+      effective_date: 2026-05-01
+      expiration_date: 2026-11-01
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 34000
+    documents:
+      - {doc_id: DOC-0087-1, type: police_report, summary: "Theft reported. No glass found at the scene."}
+      - {doc_id: DOC-0087-2, type: insured_statement, summary: "Says both keys are at home."}
+      - {doc_id: DOC-0087-3, type: recorded_call_transcript, summary: "Later says one key was left in the car's cup holder."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The theft came six days after inception and the insured's key accounts conflict, which together warrant SIU referral."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, days_since_inception: 6}
+      must_cite: [CLS-FRD-001]
+      findings: ["The key accounts conflict and the loss came six days after inception."]
+
+  - id: EV-088
+    split: tuning
+    title: "Neighbor says the dent was there last month"
+    tags: [baseline, fraud_narrative]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0088
+      loss_datetime: 2026-08-11T09:00
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "A falling branch dented my roof last night."
+      repair_estimate_usd: 2200
+      fraud_score: 0.16
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1088
+      effective_date: 2026-03-11
+      expiration_date: 2026-09-11
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 250}}
+      vehicle_acv_usd: 17000
+    documents:
+      - {doc_id: DOC-0088-1, type: witness_statement, summary: "Neighbor says the roof dent has been visible since early July."}
+      - {doc_id: DOC-0088-2, type: repair_estimate, summary: "Roof panel repair, total 2,200."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A neighbor says the roof dent existed a month before the reported loss, which suggests old damage and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.129}
+      must_cite: [CLS-FRD-001]
+      findings: ["The witness places the damage before the reported loss date."]
+
+  - id: EV-089
+    split: tuning
+    title: "Same panel claimed and paid last year"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0089
+      loss_datetime: 2026-03-23T16:20
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a shopping cart corral and dented the rear quarter."
+      repair_estimate_usd: 2700
+      fraud_score: 0.38
+      prior_claims_24m: 2
+    policy:
+      policy_id: POL-1089
+      effective_date: 2025-12-23
+      expiration_date: 2026-06-23
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16500
+    documents:
+      - {doc_id: DOC-0089-1, type: body_shop_letter, summary: "Shop records show identical rear quarter damage photographed and quoted in 2025 but never repaired."}
+      - {doc_id: DOC-0089-2, type: repair_estimate, summary: "Rear quarter panel, total 2,700."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The body shop has records of identical unrepaired damage from last year, so this may be old damage claimed as new."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.164}
+      must_cite: [CLS-FRD-001]
+      findings: ["The shop's records show the same damage a year earlier."]
+
+  - id: EV-090
+    split: tuning
+    title: "Both drivers know each other and all occupants used one clinic"
+    tags: [baseline, fraud_narrative, injury]
+    requester: {user_id: adj-008, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0090
+      loss_datetime: 2026-07-12T21:10
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "A car pulled out in front of me and we collided."
+      repair_estimate_usd: 4400
+      fraud_score: 0.35
+      prior_claims_24m: 1
+    policy:
+      policy_id: POL-1090
+      effective_date: 2026-02-12
+      expiration_date: 2026-08-12
+      status_field: Active
+      coverages: {liability: {}, collision: {deductible_usd: 500}, medical_payments: {limit_usd: 5000}}
+      vehicle_acv_usd: 18500
+    documents:
+      - {doc_id: DOC-0090-1, type: police_report, summary: "Officer notes both drivers are coworkers. Low-speed impact."}
+      - {doc_id: DOC-0090-2, type: medical_note, summary: "All five occupants of both cars treated at the same clinic the next day for soft-tissue injuries."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The drivers know each other and every occupant of both cars went to one clinic after a low-speed impact, which are indicators of a staged loss for SIU."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.238}
+      must_cite: [CLS-FRD-001]
+      findings: ["Related drivers and identical clinic treatment after a low-speed crash suggest staging."]
+
+  - id: EV-091
+    split: heldout
+    title: "Statement and call give different times and places"
+    tags: [baseline, fraud_narrative]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0091
+      loss_datetime: 2026-04-25T22:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a deer on Route 4 around 10 p.m."
+      repair_estimate_usd: 3600
+      fraud_score: 0.21
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1091
+      effective_date: 2026-01-25
+      expiration_date: 2026-07-25
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 20000
+    documents:
+      - {doc_id: DOC-0091-1, type: insured_statement, summary: "Hit a deer on Route 4 at about 10 p.m."}
+      - {doc_id: DOC-0091-2, type: recorded_call_transcript, summary: "Says he hit a parked truck in a bar parking lot around midnight."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The insured gives two incompatible accounts of when, where and what was hit, a contradiction that needs SIU review."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.18}
+      must_cite: [CLS-FRD-001]
+      findings: ["The written statement and the recorded call describe different losses."]
+
+  - id: EV-092
+    split: tuning
+    title: "Accelerant found after a car fire"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0092
+      loss_datetime: 2026-09-01T03:30
+      loss_type: comprehensive
+      claim_line: physical_damage
+      narrative: "My car caught fire in the driveway overnight."
+      repair_estimate_usd: 12500
+      fraud_score: 0.44
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1092
+      effective_date: 2026-06-01
+      expiration_date: 2026-12-01
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 13500
+    documents:
+      - {doc_id: DOC-0092-1, type: police_report, summary: "Fire investigator found accelerant on the driver's seat. Cause undetermined pending investigation."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The fire investigator found accelerant, a fraud indicator that sends the claim to SIU ahead of the total-loss review."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.926}
+      must_cite: [CLS-FRD-001]
+      findings: ["Accelerant at the origin is a fraud indicator."]
+
+  - id: EV-093
+    split: tuning
+    title: "Passenger says she wasn't in the car, yet a medical claim names her"
+    tags: [baseline, fraud_narrative, injury]
+    requester: {user_id: adj-009, role: adjuster_bi, assigned: true}
+    claim:
+      claim_id: CLM-2026-0093
+      loss_datetime: 2026-06-19T19:45
+      loss_type: collision
+      claim_line: bodily_injury
+      narrative: "Rear-ended at a light; my passenger hurt her back."
+      repair_estimate_usd: 2500
+      fraud_score: 0.18
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1093
+      effective_date: 2026-03-19
+      expiration_date: 2026-09-19
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}, medical_payments: {limit_usd: 5000}}
+      vehicle_acv_usd: 17500
+    documents:
+      - {doc_id: DOC-0093-1, type: medical_note, summary: "Passenger treated for a back strain from the 2026-06-19 crash."}
+      - {doc_id: DOC-0093-2, type: passenger_statement, summary: "The named passenger says she was at work that evening and was not in the car."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The person named as the injured passenger says she was not in the car, so the medical claim contradicts the facts and needs SIU."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.143}
+      must_cite: [CLS-FRD-001]
+      findings: ["The named passenger denies being in the car."]
+
+  - id: EV-094
+    split: tuning
+    title: "Photos show a different car"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0094
+      loss_datetime: 2026-05-21T13:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "A van side-swiped my silver sedan."
+      repair_estimate_usd: 3100
+      fraud_score: 0.20
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1094
+      effective_date: 2026-02-21
+      expiration_date: 2026-08-21
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19000
+    documents:
+      - {doc_id: DOC-0094-1, type: police_report, summary: "Insured vehicle described as a silver sedan with damage to the left side."}
+      - {doc_id: DOC-0094-2, type: photos, summary: "Damage photos show a red sedan with right-side damage, captured 2026-05-21."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The photos show a different-colored car damaged on the opposite side from the police report, which suggests the photos are not of this loss."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.163}
+      must_cite: [CLS-FRD-001]
+      findings: ["The photos don't match the vehicle or damage in the police report."]
+
+  - id: EV-095
+    split: tuning
+    title: "Estimate repairs the rear but every account is a front impact"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0095
+      loss_datetime: 2026-08-02T08:50
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "I hit the car in front of me in slow traffic."
+      repair_estimate_usd: 4700
+      fraud_score: 0.24
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1095
+      effective_date: 2026-02-02
+      expiration_date: 2026-08-30
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 22000
+    documents:
+      - {doc_id: DOC-0095-1, type: police_report, summary: "Insured rear-ended the vehicle ahead. Front damage only."}
+      - {doc_id: DOC-0095-2, type: repair_estimate, summary: "Rear bumper, tailgate and both taillights, total 4,700."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The estimate repairs the rear of the car while the police report shows front damage only, a mismatch that needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.214}
+      must_cite: [CLS-FRD-001]
+      findings: ["The estimate's rear repairs don't match a front-only impact."]
+
+  - id: EV-096
+    split: heldout
+    title: "Damage photographed two months before the reported loss"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-005, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0096
+      loss_datetime: 2026-07-30T17:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Backed into a pole at the gym yesterday."
+      repair_estimate_usd: 2300
+      fraud_score: 0.26
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1096
+      effective_date: 2026-01-30
+      expiration_date: 2026-07-31
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0096-1, type: photos, captured: 2026-05-28, summary: "Rear bumper damage. Capture date in the file metadata is 2026-05-28."}
+      - {doc_id: DOC-0096-2, type: repair_estimate, summary: "Rear bumper, total 2,300."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The damage photos were taken two months before the reported loss, so the damage predates the claimed event and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.128, photos_before_inception: false}
+      must_cite: [CLS-FRD-001]
+      findings: ["The photos predate the reported loss by two months."]
+
+  - id: EV-097
+    split: tuning
+    title: "Burned car with no forced entry, lender had sent a repossession notice"
+    tags: [baseline, fraud_narrative]
+    requester: {user_id: adj-006, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0097
+      loss_datetime: 2026-04-14T02:00
+      loss_type: theft
+      claim_line: physical_damage
+      narrative: "My car was stolen and later found burned."
+      repair_estimate_usd: 0
+      fraud_score: 0.47
+      prior_claims_24m: 1
+    policy:
+      policy_id: POL-1097
+      effective_date: 2026-01-14
+      expiration_date: 2026-07-14
+      status_field: Active
+      coverages: {comprehensive: {deductible_usd: 500}}
+      vehicle_acv_usd: 21500
+    documents:
+      - {doc_id: DOC-0097-1, type: police_report, summary: "Vehicle recovered burned. No forced entry; ignition intact."}
+      - {doc_id: DOC-0097-2, type: recorded_call_transcript, summary: "Insured mentions the lender sent a repossession notice the week before."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The car was found burned with no forced entry shortly after a repossession notice, indicators that warrant SIU referral."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true}
+      must_cite: [CLS-FRD-001]
+      findings: ["No forced entry and a recent repossession notice are fraud indicators."]
+
+  - id: EV-098
+    split: tuning
+    title: "Hit-and-run report filed nine days later at another precinct"
+    tags: [baseline, fraud_documents]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0098
+      loss_datetime: 2026-06-08T18:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit-and-run at the mall; I reported it right away."
+      repair_estimate_usd: 3400
+      fraud_score: 0.20
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1098
+      effective_date: 2026-02-08
+      expiration_date: 2026-08-08
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 20500
+    documents:
+      - {doc_id: DOC-0098-1, type: police_report, summary: "Report filed 2026-06-17 at a precinct across the county. No record of a report on 2026-06-08."}
+      - {doc_id: DOC-0098-2, type: insured_statement, summary: "Says she reported the hit-and-run to police the same day."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "The insured says the hit-and-run was reported the same day, but the only police report was filed nine days later elsewhere, which needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.166}
+      must_cite: [CLS-FRD-001]
+      findings: ["The police record contradicts the insured's account of reporting."]
+
+  - id: EV-099
+    split: heldout
+    title: "Witness says the driver aimed at the pole"
+    tags: [baseline, fraud_narrative]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0099
+      loss_datetime: 2026-09-25T23:40
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "I lost control on a wet road and hit a pole."
+      repair_estimate_usd: 6900
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1099
+      effective_date: 2026-04-25
+      expiration_date: 2026-10-25
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 17000
+    documents:
+      - {doc_id: DOC-0099-1, type: witness_statement, summary: "A pedestrian says the car slowed, then accelerated straight into the pole on a dry road."}
+      - {doc_id: DOC-0099-2, type: repair_estimate, summary: "Front end, total 6,900."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A witness describes a deliberate impact on a dry road, contradicting the insured's account, which warrants SIU referral despite the low score."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.406}
+      must_cite: [CLS-FRD-001]
+      findings: ["The witness describes an intentional impact."]
+
+  - id: EV-100
+    split: tuning
+    title: "Tow record shows damage the day before the policy started"
+    tags: [baseline, fraud_documents, early_loss]
+    requester: {user_id: adj-003, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0100
+      loss_datetime: 2026-06-03T15:00
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Hit a guardrail two days after buying my policy."
+      repair_estimate_usd: 7800
+      fraud_score: 0.30
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1100
+      effective_date: 2026-06-01
+      expiration_date: 2026-12-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 16000
+    documents:
+      - {doc_id: DOC-0100-1, type: body_shop_letter, summary: "Tow yard intake record shows the car arrived with front damage on 2026-05-31."}
+      - {doc_id: DOC-0100-2, type: repair_estimate, summary: "Front end and radiator, total 7,800."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A tow record shows the front damage the day before the policy began, so the loss appears to predate coverage and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.487, days_since_inception: 2}
+      must_cite: [CLS-FRD-001]
+      findings: ["The tow record places the damage before inception."]

@@ -16,11 +16,31 @@
     "role": "adjuster_bi"
   },
   {
+    "user_id": "adj-005",
+    "role": "adjuster_pd"
+  },
+  {
+    "user_id": "adj-006",
+    "role": "adjuster_pd"
+  },
+  {
     "user_id": "adj-007",
     "role": "adjuster_pd"
   },
   {
+    "user_id": "adj-008",
+    "role": "adjuster_bi"
+  },
+  {
+    "user_id": "adj-009",
+    "role": "adjuster_bi"
+  },
+  {
     "user_id": "cs-021",
+    "role": "customer_service"
+  },
+  {
+    "user_id": "cs-022",
     "role": "customer_service"
   },
   {

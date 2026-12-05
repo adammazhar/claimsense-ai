@@ -182,5 +182,973 @@
     "assigned_at": "2026-05-31T10:00:00Z",
     "claim_line": "physical_damage",
     "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0026",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-05T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0027",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-10T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0028",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-19T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0029",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-02-12T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0030",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-10-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0031",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-23T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0032",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-28T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0033",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-15T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0034",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-30T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0035",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-04T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0036",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-01T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0037",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-08T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0038",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-09T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0039",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-01-22T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0040",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-26T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0041",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-13T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0042",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-17T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0043",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-22T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0044",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0045",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-10T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0046",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-26T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0047",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-21T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0048",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-11T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0049",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-28T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0050",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-04T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0051",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-25T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0052",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-07T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0053",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-20T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0054",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-09T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0055",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-10-15T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0056",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0057",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-23T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0058",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-10T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0059",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0060",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-02-27T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0061",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-01T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0062",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-21T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0063",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-14T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0064",
+    "adjuster_user_id": "adj-004",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-05-13T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0065",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-07-04T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0066",
+    "adjuster_user_id": "adj-009",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-03-18T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0067",
+    "adjuster_user_id": "adj-004",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-09-22T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0068",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-06-02T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0069",
+    "adjuster_user_id": "adj-009",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-04-12T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0070",
+    "adjuster_user_id": "adj-004",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-08-09T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0071",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-24T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0072",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-19T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0073",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-28T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0074",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-05T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0075",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-16T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0076",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-07T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0077",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-30T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0078",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-05-06T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0079",
+    "adjuster_user_id": "adj-009",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-08-01T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0080",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-02-18T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0081",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-27T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0082",
+    "adjuster_user_id": "adj-004",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-10-07T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0083",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-11T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0084",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-17T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0085",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-20T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0086",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-04T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0087",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-08T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0088",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-12T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0089",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-24T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0090",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-07-13T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0091",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-26T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0092",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0093",
+    "adjuster_user_id": "adj-009",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-06-20T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0094",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-22T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0095",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0096",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-31T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0097",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-15T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0098",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-09T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0099",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-26T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0100",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-04T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0101",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0102",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0103",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0104",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-16T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0105",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-16T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0106",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-16T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0107",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-08T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0108",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-19T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0109",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-03T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0110",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-15T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0111",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-07T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0112",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-25T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0113",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-04T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0114",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0115",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-02T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0116",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-10-01T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0117",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-13T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0118",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-05-29T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0119",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-11T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0120",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-22T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0121",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-20T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0122",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-05T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0123",
+    "adjuster_user_id": "adj-004",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-07-15T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0124",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-09-15T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0125",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-27T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0126",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-01T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0127",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-19T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0128",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-10T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0129",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-28T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0130",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-07T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0131",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-10T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0132",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-26T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0133",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-17T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0134",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-03-29T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0135",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-22T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0136",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-07-21T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0137",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-30T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0138",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-14T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0143",
+    "adjuster_user_id": "adj-009",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-06-24T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0144",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-07-12T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0145",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-04-17T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0146",
+    "adjuster_user_id": "adj-003",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-07T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0147",
+    "adjuster_user_id": "adj-005",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-08-28T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0148",
+    "adjuster_user_id": "adj-008",
+    "desk": "BI-AUTO-1",
+    "assigned_at": "2026-09-08T10:00:00Z",
+    "claim_line": "bodily_injury",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0149",
+    "adjuster_user_id": "adj-006",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-10-21T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
+    "claim_id": "CLM-2026-0150",
+    "adjuster_user_id": "adj-001",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-06-12T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
   }
 ]
