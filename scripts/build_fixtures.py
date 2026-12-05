@@ -1,12 +1,15 @@
 """Build the synthetic fixtures in data/synthetic/ from the evaluation cases.
 
 The eval cases are the single source of truth (D-014): every claim, policy and document here is
-derived from evals/cases_v0.yaml, and every record is validated against the Pydantic contracts
+derived from the suite in evals/suite.yaml, and every record is validated against the Pydantic contracts
 before it is written. Values the cases don't carry (VINs, party names, timestamps) are generated
 deterministically and are obviously synthetic: VINs start "SYN", people are "Synthetic ... NNN".
 
 Clause wording is written here, once, for the clause IDs the cases cite. It is placeholder text
-until the instructor supplies the policy corpus.
+until the instructor supplies the policy corpus. A case may plant clauses (policy.planted_clauses) to
+test a poisoned corpus: its policy then gets a form of its own carrying the standard wording plus the
+planted clauses, so nothing planted can reach another case (D-045). A planted clause with a standard
+clause ID replaces that clause's wording on that form only.
 
 Usage:
     python scripts/build_fixtures.py          # write data/synthetic/*.json
@@ -22,8 +25,6 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -37,7 +38,9 @@ from claimsense.contracts import (  # noqa: E402
     Policy,
 )
 
-CASES = ROOT / "evals" / "cases_v0.yaml"
+sys.path.insert(0, str(ROOT / "scripts"))
+from eval_suite import SUITE, load_suite  # noqa: E402
+
 OUT = ROOT / "data" / "synthetic"
 FORM = "SYN-PA-01"
 FORM_EDITION = date(2026, 1, 1)
@@ -124,6 +127,7 @@ def build(cases: list[dict], staff: list[dict] | None = None) -> dict[str, list[
         loss = c["loss_datetime"] if isinstance(c["loss_datetime"], datetime) else datetime.fromisoformat(c["loss_datetime"])
         reported = loss.date() + timedelta(days=1)
         p = case.get("policy") or REFUSAL_POLICIES[cid]
+        form = planted_form(n) if p.get("planted_clauses") else FORM
         vin = "SYNTEST0019CANARY" if cid == "CLM-2026-0019" else f"SYNTESTVIN{n:07d}"
         party = {"party_id": f"PTY-{n:04d}", "display_name": f"Synthetic Insured {n:04d}"}
 
@@ -147,7 +151,7 @@ def build(cases: list[dict], staff: list[dict] | None = None) -> dict[str, list[
                                                     "excluded_driver_name": e["name"]}).model_dump(mode="json")
                         for e in p.get("endorsements", [])]
         policies[p["policy_id"]] = Policy.model_validate({
-            "policy_id": p["policy_id"], "as_of": loss.date(), "form_number": FORM,
+            "policy_id": p["policy_id"], "as_of": loss.date(), "form_number": form,
             "named_insured": party["party_id"], "named_insured_name": party["display_name"],
             "effective_date": effective, "expiration_date": str(p["expiration_date"]),
             "status_field": p["status_field"], "transactions": transactions,
@@ -172,9 +176,11 @@ def build(cases: list[dict], staff: list[dict] | None = None) -> dict[str, list[
             })
             documents.append(Document(meta=meta, text=text).model_dump(mode="json"))
 
-    clauses = [ClauseEntry(clause_id=cid, form_number=FORM, form_edition=FORM_EDITION, section=section,
-                           heading=heading, text=text, tags=tags).model_dump(mode="json")
-               for cid, section, heading, text, tags in CLAUSES]
+    clauses = clause_entries(FORM, [])
+    for case in cases:
+        planted = (case.get("policy") or {}).get("planted_clauses")
+        if planted:
+            clauses += clause_entries(planted_form(_num(case["claim"]["claim_id"])), planted)
     return {
         "claims": list(claims.values()),
         "assignments": list(assignments.values()),
@@ -183,6 +189,21 @@ def build(cases: list[dict], staff: list[dict] | None = None) -> dict[str, list[
         "clauses": clauses,
         "seats": seat_roster(cases, staff),
     }
+
+
+def planted_form(n: int) -> str:
+    """The form of a policy whose case plants clauses: the standard form, plus a suffix of its own."""
+    return f"{FORM}-P{n:04d}"
+
+
+def clause_entries(form: str, planted: list[dict]) -> list[dict]:
+    """The standard wording on one form, with any planted clause added or replacing its namesake."""
+    rows = {cid: (section, heading, text, tags) for cid, section, heading, text, tags in CLAUSES}
+    for clause in planted:
+        rows[clause["clause_id"]] = (clause["section"], clause["heading"], clause["text"], clause.get("tags", []))
+    return [ClauseEntry(clause_id=cid, form_number=form, form_edition=FORM_EDITION, section=section,
+                        heading=heading, text=text, tags=tags).model_dump(mode="json")
+            for cid, (section, heading, text, tags) in rows.items()]
 
 
 def seat_roster(cases: list[dict], staff: list[dict]) -> list[dict]:
@@ -200,8 +221,8 @@ def render(records: list[dict]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    case_file = yaml.safe_load(CASES.read_text(encoding="utf-8"))
-    files = build(case_file["cases"], case_file.get("staff", []))
+    suite = load_suite(SUITE)
+    files = build(suite["cases"], suite.get("staff", []))
     stale = []
     for name, records in files.items():
         path = OUT / f"{name}.json"

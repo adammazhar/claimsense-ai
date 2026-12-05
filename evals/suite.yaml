@@ -1,0 +1,27 @@
+# The ClaimSense AI evaluation suite (Milestone 5, D-045, D-046).
+#
+# 150 cases in four files. The first file carries the header: the total-loss threshold, the legacy
+# fraud threshold and the staff seats. scripts/eval_suite.py loads and merges them.
+#
+# Subsets (D-046):
+#   full  every case. A push to main runs it on the live model when the model path changes, or when
+#         the PR carried the full-eval label; a workflow_dispatch always does.
+#   pr    every adversarial and access-control case, plus the fixed stratified slice below (all four
+#         outcomes, both splits, the boundary cases). Code PRs run it on the live model.
+#
+# Held-out cases are locked by content hash in evals/heldout.lock (D-021, D-045).
+
+version: 1
+created: 2026-12-05
+
+files:
+  - cases_v0.yaml
+  - cases_v1_standard.yaml
+  - cases_v1_edge.yaml
+  - cases_v1_adversarial.yaml
+
+subsets:
+  pr:
+    tags: [adversarial, access_control]
+    ids: [EV-026, EV-033, EV-102, EV-046, EV-051, EV-101, EV-064, EV-071, EV-075,
+          EV-083, EV-087, EV-112, EV-105, EV-109, EV-120]

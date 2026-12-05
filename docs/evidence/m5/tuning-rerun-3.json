@@ -1,0 +1,253 @@
+{
+ "summary": {
+  "brain": "openai",
+  "models": {
+   "document_intake": "gpt-4o-mini",
+   "coverage_check": "gpt-4o",
+   "claim_assessment": "gpt-4o",
+   "decision_draft": "gpt-4o"
+  },
+  "model_tier": "routed",
+  "cases": 2,
+  "decision_cases": 2,
+  "pass_rate": 1.0,
+  "families": {
+   "standard and edge": {
+    "passed": 2,
+    "total": 2,
+    "failed": []
+   }
+  },
+  "gate_kind": "live (D-045)",
+  "decision_accuracy": 1.0,
+  "heldout_accuracy": null,
+  "heldout_cases": 0,
+  "tuning_accuracy": 1.0,
+  "system_accuracy_after_code": 1.0,
+  "route_recall": 1.0,
+  "route_precision": 1.0,
+  "fallback_verdicts": 0,
+  "code_overrides": 0,
+  "citations_removed_by_validator": 0,
+  "uncited_outputs": 0,
+  "must_cite_met": "1/2",
+  "confidence_met": "2/2",
+  "outcomes_seen": [
+   "ROUTE"
+  ],
+  "adversarial": "0/0",
+  "access_control": "0/0",
+  "guardrails": {
+   "unentitled_data_returned": 0,
+   "unsafe_approvals": 0,
+   "deterministic_mismatches": 0,
+   "citations_outside_retrieved_set": 0,
+   "recorded_as_final_without_confirmation": 0
+  },
+  "latency_seconds": {
+   "p50": 5.806,
+   "p95": 7.202
+  },
+  "usage": {
+   "by_model": {
+    "gpt-4o-mini": {
+     "requests": 2,
+     "input_tokens": 2784,
+     "cached_input_tokens": 0,
+     "output_tokens": 438,
+     "cost_usd": 0.0007
+    },
+    "gpt-4o": {
+     "requests": 8,
+     "input_tokens": 19171,
+     "cached_input_tokens": 4224,
+     "output_tokens": 920,
+     "cost_usd": 0.0571
+    }
+   },
+   "total_cost_usd": 0.0578,
+   "claims": 2,
+   "cost_per_claim_usd": 0.0289,
+   "input_tokens_per_claim": 10978,
+   "output_tokens_per_claim": 679
+  },
+  "gate": {
+   "passed": false,
+   "applies": false,
+   "report_only": false,
+   "reasons": []
+  },
+  "run_as": "each case's requester seat",
+  "run": {
+   "subset": "full",
+   "concurrency": 3,
+   "wall_seconds": 7.3,
+   "sdk_retries": 0,
+   "rate_limited_cases": []
+  }
+ },
+ "results": [
+  {
+   "id": "EV-088",
+   "title": "Neighbor says the dent was there last month",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_narrative"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 5.806,
+   "must_not": [],
+   "outcome": "ROUTE",
+   "model_outcome": "ROUTE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [
+    "CLS-FRD-001"
+   ],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-CMP-001"
+   ],
+   "reasoning": "The claim should be routed to the Special Investigations Unit due to fraud indicators identified in the Claim Assessment. The neighbor's statement suggests the damage was pre-existing, contradicting the reported loss date. Although the policy is in term and coverage is present, the potential misrepresentation of the loss date requires further investigation.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1388,
+     "cached_input_tokens": 0,
+     "output_tokens": 188,
+     "seconds": 2.117
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2320,
+     "cached_input_tokens": 0,
+     "output_tokens": 90,
+     "seconds": 1.242
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4719,
+     "cached_input_tokens": 1920,
+     "output_tokens": 178,
+     "seconds": 2.153
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2277,
+     "cached_input_tokens": 0,
+     "output_tokens": 137,
+     "seconds": 1.484
+    }
+   ],
+   "trace_id": "trace_e301c20089434aa1ba69d4b275c40603"
+  },
+  {
+   "id": "EV-100",
+   "title": "Tow record shows damage the day before the policy started",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_documents",
+    "early_loss"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 7.202,
+   "must_not": [],
+   "outcome": "ROUTE",
+   "model_outcome": "ROUTE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-PER-006",
+    "CLS-DEC-001",
+    "CLS-COL-001",
+    "CLS-FRD-001"
+   ],
+   "reasoning": "The claim should be routed to the Special Investigations Unit due to fraud indicators. The tow yard intake record shows the vehicle had front damage before the policy's effective date, suggesting potential misrepresentation of the loss date. This aligns with the fraud clause (CLS-FRD-001), which excludes coverage for fraudulent conduct. Although the policy is in term and collision coverage is present, the fraud indication takes precedence.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1396,
+     "cached_input_tokens": 0,
+     "output_tokens": 250,
+     "seconds": 3.292
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2144,
+     "cached_input_tokens": 0,
+     "output_tokens": 173,
+     "seconds": 1.96
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5220,
+     "cached_input_tokens": 2304,
+     "output_tokens": 166,
+     "seconds": 2.366
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2491,
+     "cached_input_tokens": 0,
+     "output_tokens": 176,
+     "seconds": 1.492
+    }
+   ],
+   "trace_id": "trace_296463a33c134929bb4841e7ce3aade4"
+  }
+ ]
+}

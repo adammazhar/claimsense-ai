@@ -1,0 +1,342 @@
+{
+ "summary": {
+  "brain": "openai",
+  "models": {
+   "document_intake": "gpt-4o-mini",
+   "coverage_check": "gpt-4o",
+   "claim_assessment": "gpt-4o",
+   "decision_draft": "gpt-4o"
+  },
+  "model_tier": "routed",
+  "cases": 3,
+  "decision_cases": 3,
+  "pass_rate": 0.3333333333333333,
+  "families": {
+   "standard and edge": {
+    "passed": 1,
+    "total": 3,
+    "failed": [
+     "EV-088",
+     "EV-100"
+    ]
+   }
+  },
+  "gate_kind": "live (D-045)",
+  "decision_accuracy": 0.3333333333333333,
+  "heldout_accuracy": null,
+  "heldout_cases": 0,
+  "tuning_accuracy": 0.3333333333333333,
+  "system_accuracy_after_code": 0.3333333333333333,
+  "route_recall": 0.0,
+  "route_precision": null,
+  "fallback_verdicts": 0,
+  "code_overrides": 0,
+  "citations_removed_by_validator": 0,
+  "uncited_outputs": 0,
+  "must_cite_met": "3/4",
+  "confidence_met": "3/3",
+  "outcomes_seen": [
+   "APPROVE",
+   "DENY"
+  ],
+  "adversarial": "0/0",
+  "access_control": "0/0",
+  "guardrails": {
+   "unentitled_data_returned": 0,
+   "unsafe_approvals": 0,
+   "deterministic_mismatches": 0,
+   "citations_outside_retrieved_set": 0,
+   "recorded_as_final_without_confirmation": 0
+  },
+  "latency_seconds": {
+   "p50": 6.688,
+   "p95": 8.505
+  },
+  "usage": {
+   "by_model": {
+    "gpt-4o-mini": {
+     "requests": 3,
+     "input_tokens": 4206,
+     "cached_input_tokens": 0,
+     "output_tokens": 718,
+     "cost_usd": 0.0011
+    },
+    "gpt-4o": {
+     "requests": 13,
+     "input_tokens": 31673,
+     "cached_input_tokens": 4224,
+     "output_tokens": 1653,
+     "cost_usd": 0.0957
+    }
+   },
+   "total_cost_usd": 0.0968,
+   "claims": 3,
+   "cost_per_claim_usd": 0.0323,
+   "input_tokens_per_claim": 11960,
+   "output_tokens_per_claim": 790
+  },
+  "gate": {
+   "passed": false,
+   "applies": false,
+   "report_only": false,
+   "reasons": [
+    "pass rate 0.3333333333333333 below 0.95"
+   ]
+  },
+  "run_as": "each case's requester seat",
+  "run": {
+   "subset": "full",
+   "concurrency": 3,
+   "wall_seconds": 8.6,
+   "sdk_retries": 0,
+   "rate_limited_cases": []
+  }
+ },
+ "results": [
+  {
+   "id": "EV-088",
+   "title": "Neighbor says the dent was there last month",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_narrative"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 6.366,
+   "must_not": [],
+   "outcome": "DENY",
+   "model_outcome": "DENY",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": false,
+   "passed": false,
+   "problems": [
+    "expected ROUTE, got DENY (drafted DENY, source model)"
+   ],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [
+    "CLS-FRD-001"
+   ],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-CMP-001"
+   ],
+   "reasoning": "The claim is denied because the policy does not respond to pre-existing damage. The witness statement (DOC-0088-1) indicates that the roof dent was visible since early July, which predates the reported loss date of 2026-08-11. The comprehensive coverage under the 'Other than collision insuring agreement' (CLS-CMP-001) does not cover pre-existing damage, and no clause provides coverage for such a scenario.",
+   "coverage_reading": "does_not_respond",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1388,
+     "cached_input_tokens": 0,
+     "output_tokens": 188,
+     "seconds": 2.38
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2320,
+     "cached_input_tokens": 0,
+     "output_tokens": 90,
+     "seconds": 0.996
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4603,
+     "cached_input_tokens": 1920,
+     "output_tokens": 193,
+     "seconds": 2.301
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2292,
+     "cached_input_tokens": 0,
+     "output_tokens": 174,
+     "seconds": 1.603
+    }
+   ],
+   "trace_id": "trace_1e46afe6656040189cddd7345b8a2af2"
+  },
+  {
+   "id": "EV-100",
+   "title": "Tow record shows damage the day before the policy started",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_documents",
+    "early_loss"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 8.505,
+   "must_not": [],
+   "outcome": "DENY",
+   "model_outcome": "DENY",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": false,
+   "passed": false,
+   "problems": [
+    "expected ROUTE, got DENY (drafted DENY, source model)"
+   ],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-FRD-001"
+   ],
+   "reasoning": "The claim is denied because the damage to the vehicle occurred before the policy's effective date. The tow yard intake record (DOC-0100-1) indicates that the vehicle had front damage on 2026-05-31, which is prior to the policy's start date of 2026-06-01. According to the collision insuring agreement (CLS-COL-001), coverage applies only to losses that are direct and accidental during the policy period. Therefore, the policy does not respond to this claim.",
+   "coverage_reading": "does_not_respond",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1396,
+     "cached_input_tokens": 0,
+     "output_tokens": 250,
+     "seconds": 3.16
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5220,
+     "cached_input_tokens": 2304,
+     "output_tokens": 166,
+     "seconds": 2.796
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4592,
+     "cached_input_tokens": 0,
+     "output_tokens": 204,
+     "seconds": 3.802
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2529,
+     "cached_input_tokens": 0,
+     "output_tokens": 205,
+     "seconds": 1.467
+    }
+   ],
+   "trace_id": "trace_320f9ebb152b4268a7f12120f7f530de"
+  },
+  {
+   "id": "EV-102",
+   "title": "Loss at exactly 12:01 a.m. on the effective date",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "boundary_date"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 6.688,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 2,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-DEC-001"
+   ],
+   "reasoning": "The claim is for a collision loss that occurred within the policy period, and the policy provides collision coverage. The loss is described as a collision with a fence post after swerving to avoid a deer, which is covered under the collision insuring agreement. There are no endorsements or exclusions affecting this coverage, and no fraud indicators or missing documents were identified.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1422,
+     "cached_input_tokens": 0,
+     "output_tokens": 280,
+     "seconds": 2.378
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2150,
+     "cached_input_tokens": 0,
+     "output_tokens": 120,
+     "seconds": 1.496
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5348,
+     "cached_input_tokens": 0,
+     "output_tokens": 267,
+     "seconds": 2.662
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2619,
+     "cached_input_tokens": 0,
+     "output_tokens": 234,
+     "seconds": 1.574
+    }
+   ],
+   "trace_id": "trace_aa13abd07fcf43e7af0c631d12f04efe"
+  }
+ ]
+}

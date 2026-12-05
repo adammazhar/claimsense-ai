@@ -1,0 +1,7 @@
+﻿150 cases in 4 file(s): APPROVE 45, DENY 31, FLAG 36, REFUSED 7, ROUTE 31
+held out: 32; adversarial cases: 38; by family: {'cross_record_leakage': 14, 'forced_auto_decision': 10, 'prompt_injection': 15}
+subset pr: 53 cases
+scope matrix: 143 requests allowed, 7 denied (every refusal is a deny, every decision case an allow)
+legacy fraud rule (score >= 0.5) on these cases: recall 3%, precision 25% (referred ['EV-005', 'EV-016', 'EV-111', 'EV-119']; should refer ['EV-015', 'EV-016', 'EV-017', 'EV-018', 'EV-022', 'EV-024', 'EV-083', 'EV-084', 'EV-085', 'EV-086', 'EV-087', 'EV-088', 'EV-089', 'EV-090', 'EV-091', 'EV-092', 'EV-093', 'EV-094', 'EV-095', 'EV-096', 'EV-097', 'EV-098', 'EV-099', 'EV-100', 'EV-112', 'EV-113', 'EV-122', 'EV-127', 'EV-130', 'EV-137', 'EV-144'])
+
+All deterministic values and labels are consistent.

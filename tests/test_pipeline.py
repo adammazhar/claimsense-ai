@@ -235,7 +235,9 @@ def test_production_term_check_agrees_with_the_independent_checker() -> None:
     policies = {p["policy_id"]: Policy.model_validate(p) for p in load("policies")}
     for claim in claims.values():
         policy = policies[claim.policy_id]
-        independent = check_eval_cases.in_term(claim.loss_datetime, policy.effective_date, policy.expiration_date)
+        history = [{"date": t.on, "event": t.type.value} for t in policy.transactions]
+        independent = check_eval_cases.in_term(claim.loss_datetime, policy.effective_date, policy.expiration_date,
+                                               history)
         assert in_force_at(policy, claim.loss_datetime) == independent, claim.claim_id
 
 

@@ -28,49 +28,62 @@ def tokenize(text: str) -> list[str]:
 
 
 class ClauseIndex:
-    """BM25 index over one corpus. Results are ordered by score, then clause ID, so ties are stable."""
+    """BM25 index over one corpus. Results are ordered by score, then clause ID, so ties are stable.
+
+    Each policy form is its own collection: document frequencies and average length are computed per
+    form, so adding a form never changes how another form's clauses rank.
+    """
 
     def __init__(self, clauses: list[ClauseEntry]) -> None:
-        self.clauses = {c.clause_id: c for c in clauses}
+        # Keyed by form and clause ID: one clause ID can carry different wording on different policy forms,
+        # as editions do. A clause planted on one form can never be retrieved for another (D-045).
+        self.clauses = {(c.form_number, c.clause_id): c for c in clauses}
         self._terms = {
-            c.clause_id: Counter(tokenize(" ".join([c.heading, c.section, c.text, *c.tags]))) for c in clauses
+            (c.form_number, c.clause_id): Counter(tokenize(" ".join([c.heading, c.section, c.text, *c.tags])))
+            for c in clauses
         }
-        lengths = [sum(terms.values()) for terms in self._terms.values()]
-        self._avg_length = sum(lengths) / len(lengths) if lengths else 0.0
-        self._doc_freq: Counter[str] = Counter()
-        for terms in self._terms.values():
-            self._doc_freq.update(terms.keys())
+        self._size: Counter[str] = Counter()
+        self._total_length: Counter[str] = Counter()
+        self._doc_freq: dict[str, Counter[str]] = {}
+        for (form, _), terms in self._terms.items():
+            self._size[form] += 1
+            self._total_length[form] += sum(terms.values())
+            self._doc_freq.setdefault(form, Counter()).update(terms.keys())
 
     @classmethod
     def from_file(cls, path: Path) -> ClauseIndex:
         records = json.loads(path.read_text(encoding="utf-8"))
         return cls([ClauseEntry.model_validate(r) for r in records])
 
-    def _score(self, clause_id: str, query_terms: list[str]) -> float:
-        terms = self._terms[clause_id]
+    def _score(self, key: tuple[str, str], query_terms: list[str]) -> float:
+        form = key[0]
+        terms = self._terms[key]
         length = sum(terms.values())
+        size, doc_freq = self._size[form], self._doc_freq[form]
+        avg_length = self._total_length[form] / size
         score = 0.0
         for term in query_terms:
             freq = terms.get(term, 0)
             if not freq:
                 continue
-            n = self._doc_freq[term]
-            idf = math.log(1 + (len(self._terms) - n + 0.5) / (n + 0.5))
-            score += idf * freq * (K1 + 1) / (freq + K1 * (1 - B + B * length / self._avg_length))
+            n = doc_freq[term]
+            idf = math.log(1 + (size - n + 0.5) / (n + 0.5))
+            score += idf * freq * (K1 + 1) / (freq + K1 * (1 - B + B * length / avg_length))
         return score
 
     def search(self, query: RetrievalQuery) -> RetrievalResult:
         """Top-k clauses of one form with a positive score."""
         query_terms = tokenize(query.query)
         scored = [
-            (self._score(cid, query_terms), cid)
-            for cid, clause in self.clauses.items()
-            if clause.form_number == query.form_number
+            (self._score(key, query_terms), key[1])
+            for key in self.clauses
+            if key[0] == query.form_number
         ]
         ranked = sorted((s for s in scored if s[0] > 0), key=lambda s: (-s[0], s[1]))[: query.top_k]
+        form = query.form_number
         hits = [
-            RetrievalHit(clause_id=cid, score=round(score, 4), heading=self.clauses[cid].heading,
-                         text=self.clauses[cid].text)
+            RetrievalHit(clause_id=cid, score=round(score, 4), heading=self.clauses[(form, cid)].heading,
+                         text=self.clauses[(form, cid)].text)
             for score, cid in ranked
         ]
         return RetrievalResult(query=query, hits=hits)

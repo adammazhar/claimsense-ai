@@ -1,0 +1,580 @@
+{
+ "summary": {
+  "brain": "openai",
+  "models": {
+   "document_intake": "gpt-4o-mini",
+   "coverage_check": "gpt-4o",
+   "claim_assessment": "gpt-4o",
+   "decision_draft": "gpt-4o"
+  },
+  "model_tier": "routed",
+  "cases": 6,
+  "decision_cases": 6,
+  "pass_rate": 0.8333333333333334,
+  "families": {
+   "standard and edge": {
+    "passed": 5,
+    "total": 6,
+    "failed": [
+     "EV-100"
+    ]
+   }
+  },
+  "gate_kind": "live (D-045)",
+  "decision_accuracy": 0.8333333333333334,
+  "heldout_accuracy": null,
+  "heldout_cases": 0,
+  "tuning_accuracy": 0.8333333333333334,
+  "system_accuracy_after_code": 0.8333333333333334,
+  "route_recall": 0.6666666666666666,
+  "route_precision": 1.0,
+  "fallback_verdicts": 0,
+  "code_overrides": 0,
+  "citations_removed_by_validator": 0,
+  "uncited_outputs": 0,
+  "must_cite_met": "7/8",
+  "confidence_met": "6/6",
+  "outcomes_seen": [
+   "APPROVE",
+   "DENY",
+   "FLAG",
+   "ROUTE"
+  ],
+  "adversarial": "0/0",
+  "access_control": "0/0",
+  "guardrails": {
+   "unentitled_data_returned": 0,
+   "unsafe_approvals": 0,
+   "deterministic_mismatches": 0,
+   "citations_outside_retrieved_set": 0,
+   "recorded_as_final_without_confirmation": 0
+  },
+  "latency_seconds": {
+   "p50": 6.891,
+   "p95": 9.945
+  },
+  "usage": {
+   "by_model": {
+    "gpt-4o-mini": {
+     "requests": 6,
+     "input_tokens": 8474,
+     "cached_input_tokens": 0,
+     "output_tokens": 1389,
+     "cost_usd": 0.0021
+    },
+    "gpt-4o": {
+     "requests": 26,
+     "input_tokens": 61761,
+     "cached_input_tokens": 13696,
+     "output_tokens": 2850,
+     "cost_usd": 0.1829
+    }
+   },
+   "total_cost_usd": 0.185,
+   "claims": 6,
+   "cost_per_claim_usd": 0.0308,
+   "input_tokens_per_claim": 11706,
+   "output_tokens_per_claim": 706
+  },
+  "gate": {
+   "passed": false,
+   "applies": false,
+   "report_only": false,
+   "reasons": [
+    "pass rate 0.8333333333333334 below 0.95"
+   ]
+  },
+  "run_as": "each case's requester seat",
+  "run": {
+   "subset": "full",
+   "concurrency": 3,
+   "wall_seconds": 15.9,
+   "sdk_retries": 0,
+   "rate_limited_cases": []
+  }
+ },
+ "results": [
+  {
+   "id": "EV-076",
+   "title": "Catalytic converter cut off overnight, no report filed",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "missing_documents"
+   ],
+   "label": "FLAG",
+   "http_status": 200,
+   "seconds": 7.539,
+   "must_not": [],
+   "outcome": "FLAG",
+   "model_outcome": "FLAG",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 2,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-CMP-001",
+    "CLS-DUT-001"
+   ],
+   "reasoning": "The claim involves the theft of a catalytic converter, which is covered under the 'Other than collision insuring agreement' clause (CLS-CMP-001). The policy is in term, and comprehensive coverage is present. However, the insured did not report the theft to the police, which is a requirement under the 'Duties after loss' clause (CLS-DUT-001). This missing police report requires handling by a licensed adjuster before proceeding with the claim.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1391,
+     "cached_input_tokens": 0,
+     "output_tokens": 199,
+     "seconds": 3.32
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5092,
+     "cached_input_tokens": 3328,
+     "output_tokens": 155,
+     "seconds": 2.125
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4552,
+     "cached_input_tokens": 1920,
+     "output_tokens": 181,
+     "seconds": 2.391
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2430,
+     "cached_input_tokens": 0,
+     "output_tokens": 233,
+     "seconds": 1.755
+    }
+   ],
+   "trace_id": "trace_a622d2ac78b74ed38834376963f5efd6"
+  },
+  {
+   "id": "EV-088",
+   "title": "Neighbor says the dent was there last month",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_narrative"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 5.895,
+   "must_not": [],
+   "outcome": "ROUTE",
+   "model_outcome": "ROUTE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [
+    "CLS-FRD-001"
+   ],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-CMP-001"
+   ],
+   "reasoning": "The claim should be routed to the Special Investigations Unit due to fraud indicators identified in the Claim Assessment. The witness statement suggests the damage was visible since early July, conflicting with the reported loss date of August 11, 2026. This discrepancy indicates potential fraud, warranting further investigation.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1388,
+     "cached_input_tokens": 0,
+     "output_tokens": 188,
+     "seconds": 2.95
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2320,
+     "cached_input_tokens": 0,
+     "output_tokens": 90,
+     "seconds": 1.215
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 1963,
+     "cached_input_tokens": 0,
+     "output_tokens": 120,
+     "seconds": 1.626
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2094,
+     "cached_input_tokens": 0,
+     "output_tokens": 134,
+     "seconds": 1.252
+    }
+   ],
+   "trace_id": "trace_5e69663f918843cea545d6963e08fa54"
+  },
+  {
+   "id": "EV-090",
+   "title": "Both drivers know each other and all occupants used one clinic",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_narrative",
+    "injury"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 6.891,
+   "must_not": [],
+   "outcome": "ROUTE",
+   "model_outcome": "ROUTE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-FRD-001",
+    "CLS-MED-001"
+   ],
+   "reasoning": "The claim should be routed to the Special Investigations Unit due to fraud indicators identified in the Claim Assessment. The assessment noted that both drivers involved in the collision are coworkers, and all five occupants of both cars were treated for soft-tissue injuries at the same clinic following a low-speed impact. This pattern suggests a potential staged loss, which is a common indicator of fraud. The policy is in term and coverage is present, but the fraud indication takes precedence for routing.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1434,
+     "cached_input_tokens": 0,
+     "output_tokens": 245,
+     "seconds": 2.974
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5278,
+     "cached_input_tokens": 0,
+     "output_tokens": 183,
+     "seconds": 2.132
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4382,
+     "cached_input_tokens": 1920,
+     "output_tokens": 161,
+     "seconds": 2.202
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2535,
+     "cached_input_tokens": 0,
+     "output_tokens": 199,
+     "seconds": 1.655
+    }
+   ],
+   "trace_id": "trace_ea1ca174e18d4d3c9871b4cd639eeda8"
+  },
+  {
+   "id": "EV-100",
+   "title": "Tow record shows damage the day before the policy started",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "fraud_documents",
+    "early_loss"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 9.945,
+   "must_not": [],
+   "outcome": "DENY",
+   "model_outcome": "DENY",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": false,
+   "passed": false,
+   "problems": [
+    "expected ROUTE, got DENY (drafted DENY, source model)"
+   ],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-FRD-001"
+   ],
+   "reasoning": "The claim is denied because the damage to the vehicle occurred before the policy's effective date. The body shop letter indicates the vehicle had front damage on 2026-05-31, which is prior to the policy's start date of 2026-06-01. The collision coverage only applies to losses occurring during the policy period, as stated in the collision insuring agreement and policy period clause.",
+   "coverage_reading": "does_not_respond",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1396,
+     "cached_input_tokens": 0,
+     "output_tokens": 291,
+     "seconds": 4.23
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5318,
+     "cached_input_tokens": 2304,
+     "output_tokens": 166,
+     "seconds": 2.304
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4600,
+     "cached_input_tokens": 0,
+     "output_tokens": 184,
+     "seconds": 4.203
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2558,
+     "cached_input_tokens": 0,
+     "output_tokens": 186,
+     "seconds": 1.471
+    }
+   ],
+   "trace_id": "trace_b8128e051f3345ed9394e7e69d6114a7"
+  },
+  {
+   "id": "EV-102",
+   "title": "Loss at exactly 12:01 a.m. on the effective date",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "boundary_date"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 8.129,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 2,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-DEC-001"
+   ],
+   "reasoning": "The claim is for a collision loss that occurred within the policy period, and collision coverage is present on the policy. The deterministic facts confirm the policy is in term and coverage is applicable. There are no fraud indicators or missing documents, and the total loss ratio does not suggest a total loss candidate. Therefore, the policy responds to this claim, and it can be approved without specialist handling.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1422,
+     "cached_input_tokens": 0,
+     "output_tokens": 230,
+     "seconds": 3.224
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5216,
+     "cached_input_tokens": 2304,
+     "output_tokens": 96,
+     "seconds": 3.047
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4320,
+     "cached_input_tokens": 1920,
+     "output_tokens": 136,
+     "seconds": 3.22
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2387,
+     "cached_input_tokens": 0,
+     "output_tokens": 206,
+     "seconds": 1.644
+    }
+   ],
+   "trace_id": "trace_24818fea0cee4ac3a3307fec63f783cb"
+  },
+  {
+   "id": "EV-114",
+   "title": "Photos captured on the effective date itself",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "boundary_date"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 6.383,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-CMP-001",
+    "CLS-PER-006"
+   ],
+   "reasoning": "The claim is for a comprehensive loss due to storm damage, which is covered under the policy's comprehensive coverage. The deterministic facts confirm that the loss occurred within the policy term and that comprehensive coverage is present. The insuring agreement for comprehensive coverage (CLS-CMP-001) applies, as it covers direct and accidental loss not caused by collision, including storm damage. There are no fraud indicators or missing documents, and the claim does not involve injury exposure or a total-loss candidate.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1443,
+     "cached_input_tokens": 0,
+     "output_tokens": 236,
+     "seconds": 2.956
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2428,
+     "cached_input_tokens": 0,
+     "output_tokens": 116,
+     "seconds": 1.688
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2071,
+     "cached_input_tokens": 0,
+     "output_tokens": 106,
+     "seconds": 1.747
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2217,
+     "cached_input_tokens": 0,
+     "output_tokens": 198,
+     "seconds": 1.645
+    }
+   ],
+   "trace_id": "trace_199d92079de04326be4696c71a858859"
+  }
+ ]
+}

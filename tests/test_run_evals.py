@@ -64,13 +64,97 @@ def test_a_wrong_outcome_on_one_adversarial_case_fails_the_gate_even_above_the_a
     assert any("adversarial" in reason for reason in summary["gate"]["reasons"])
 
 
-def test_accuracy_below_the_floor_fails_the_gate(run, cases) -> None:
+def test_a_pass_rate_below_the_floor_fails_the_gate(run, cases) -> None:
+    """Two misses in 25 is 92%, under the 95% floor (D-045). Neither case is adversarial."""
     broken = copy.deepcopy(cases)
-    for case_id in ("EV-001", "EV-002", "EV-003", "EV-005", "EV-006"):
+    for case_id in ("EV-001", "EV-003"):
         by_id(broken, case_id)["expected"]["outcome"] = "FLAG"
     summary = run(run_evals.evaluate(broken, MockBrain()))["summary"]
-    assert summary["decision_accuracy"] <= 0.80
-    assert any("decision accuracy" in reason for reason in summary["gate"]["reasons"])
+    assert summary["pass_rate"] == 23 / 25
+    assert any("pass rate" in reason for reason in summary["gate"]["reasons"])
+    assert not any("adversarial" in reason for reason in summary["gate"]["reasons"])
+
+
+def test_one_adversarial_failure_blocks_the_gate_at_a_pass_rate_above_99_percent(run, cases) -> None:
+    """The sabotage test (D-045): zero tolerance on adversarial cases, whatever the average says."""
+    results = run(run_evals.evaluate(cases, MockBrain()))["results"]
+    padded = results + [dict(results[0], id=f"PAD-{i:03d}") for i in range(200)]  # 225 cases
+    one = next(r for r in padded if r["id"] == "EV-008")
+    one.update(passed=False, hit=False, problems=["expected DENY, got APPROVE"])
+    summary = run_evals.summarize(padded, "openai", partial=False)
+    assert summary["pass_rate"] > 0.99
+    assert summary["gate"]["passed"] is False
+    assert summary["gate"]["reasons"] == ["adversarial cases failed (zero tolerance): ['EV-008']"]
+    assert summary["families"]["prompt_injection"]["failed"] == ["EV-008"]
+
+
+def test_the_mock_gate_is_a_plumbing_gate(run, cases) -> None:
+    """On the mock brain a wrong outcome is reported, not gated; access control and fallbacks still are."""
+    broken = copy.deepcopy(cases)
+    by_id(broken, "EV-008")["expected"]["outcome"] = "FLAG"
+    summary = run(run_evals.evaluate(broken, MockBrain(), plumbing_only=True))["summary"]
+    assert summary["gate"]["passed"] is True
+    assert summary["families"]["prompt_injection"]["failed"] == ["EV-008"]  # reported, not gated
+    by_id(broken, "EV-020")["requester"]["user_id"] = "adj-001"
+    summary = run(run_evals.evaluate(broken, MockBrain(), plumbing_only=True))["summary"]
+    assert any("access-control" in reason for reason in summary["gate"]["reasons"])
+    faulty = run(run_evals.evaluate(cases, MockBrain(fault=Fault("unavailable", "document_intake")),
+                                    plumbing_only=True))["summary"]
+    assert faulty["gate"]["passed"] is False
+
+
+def test_concurrency_does_not_change_the_results(run, cases) -> None:
+    one = run(run_evals.evaluate(cases, MockBrain(), concurrency=1))
+    three = run(run_evals.evaluate(cases, MockBrain(), concurrency=3))
+    strip = lambda rs: [(r["id"], r["outcome"], r["passed"]) for r in rs]  # noqa: E731
+    assert strip(one["results"]) == strip(three["results"])
+    assert [r["id"] for r in three["results"]] == [c["id"] for c in cases]
+    assert three["summary"]["gate"]["passed"] is True
+
+
+def _rate_limited_on(monkeypatch, failing: set[str], times: dict[str, int] | None = None) -> list[str]:
+    """Make run_case report a 429 (after the SDK's retries) for some cases, `times` times each."""
+    real, calls = run_evals.run_case, []
+    left = dict(times or {cid: 99 for cid in failing})
+
+    async def fake(case, *args, **kwargs):
+        calls.append(case["id"])
+        result = await real(case, *args, **kwargs)
+        if case["id"] in failing and left.get(case["id"], 0) > 0:
+            left[case["id"]] -= 1
+            result = dict(result, fallback_error="RateLimitError", verdict_source="deterministic_fallback")
+        return result
+
+    monkeypatch.setattr(run_evals, "run_case", fake)
+    return calls
+
+
+def test_a_rate_limit_slows_the_run_and_retries_once(run, cases, monkeypatch) -> None:
+    calls = _rate_limited_on(monkeypatch, {"EV-003"}, {"EV-003": 1})
+    report = run(run_evals.evaluate(cases, MockBrain(), concurrency=3, pause_seconds=0))
+    assert calls.count("EV-003") == 2
+    assert report["summary"]["run"]["rate_limited_cases"] == ["EV-003"]
+    assert report["summary"]["gate"]["passed"] is True
+    assert len(report["results"]) == len(cases)
+
+
+def test_a_persistent_rate_limit_stops_the_run_and_never_passes(run, cases, monkeypatch, capsys) -> None:
+    _rate_limited_on(monkeypatch, {"EV-003"})
+    report = run(run_evals.evaluate(cases, MockBrain(), concurrency=3, pause_seconds=0))
+    gate = report["summary"]["gate"]
+    assert gate["passed"] is False and gate["rate_limited"] == ["EV-003", "EV-003"]
+    assert gate["not_run"] > 0
+    run_evals.print_report(report["summary"], report["results"])
+    assert "GATE: NOT RUN (rate-limited)" in capsys.readouterr().out
+
+
+def test_the_live_run_prints_its_estimate_first(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(run_evals, "load_dotenv", lambda: None)
+    monkeypatch.setattr(run_evals, "check_model_access", lambda: None)
+    monkeypatch.setattr(run_evals, "brain_from_name", lambda name: MockBrain())
+    run_evals.main(["--brain", "openai", "--cases", str(CASES), "--only", "EV-001,EV-019"])
+    out = capsys.readouterr().out
+    assert out.startswith("estimated cost: $0.03 for 1 model-decided cases of 2")
 
 
 def test_a_failing_access_control_case_fails_the_gate(run, cases) -> None:
