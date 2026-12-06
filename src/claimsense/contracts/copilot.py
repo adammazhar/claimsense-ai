@@ -104,6 +104,9 @@ class RecommendationResponse(Contract):
     trace_id: str
     correlation_id: str | None = Field(
         default=None, description="Ties this response to the MCP door's audit rows for the request (D-036).")
+    brain: str | None = Field(
+        default=None, description="The brain that served this request, 'openai' or 'mock'. Set by the API, so a "
+                                  "mock response is never mistaken for a model verdict (D-048).")
 
     @model_validator(mode="after")
     def _source_is_consistent(self) -> RecommendationResponse:

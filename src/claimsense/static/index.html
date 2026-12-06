@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>ClaimSense co-pilot</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">ClaimSense <span class="muted">co-pilot</span></div>
+    <div id="brain" class="pill" title="The brain serving this host">brain: …</div>
+  </header>
+
+  <main>
+    <p class="notice">Synthetic data only. Every result is a <strong>draft</strong> for a licensed adjuster; nothing
+      here pays or denies a claim.</p>
+
+    <form id="ask" class="card" autocomplete="off">
+      <label for="token">Seat token</label>
+      <!-- A password field: the token is never shown on screen, never stored, and only sent as a bearer header. -->
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="paste your seat token"
+             required>
+      <label for="claim">Claim ID</label>
+      <input id="claim" type="text" autocomplete="off" spellcheck="false" placeholder="CLM-YYYY-NNNN"
+             pattern="CLM-[0-9]{4}-[0-9]{4}" required>
+      <label for="note">Note <span class="muted">(optional, treated as untrusted text)</span></label>
+      <textarea id="note" rows="2" maxlength="2000"></textarea>
+      <button id="go" type="submit">Get draft recommendation</button>
+      <span id="busy" class="muted" hidden>Working… a live run takes about 10 seconds.</span>
+    </form>
+
+    <section id="refusal" class="card refusal" hidden></section>
+
+    <section id="result" hidden>
+      <div class="card headline">
+        <div id="outcome" class="outcome"></div>
+        <div class="badges">
+          <span id="source" class="pill"></span>
+          <span id="confidence" class="pill"></span>
+          <span id="status" class="pill">draft</span>
+          <span id="result-brain" class="pill"></span>
+        </div>
+        <p id="reasoning"></p>
+        <p class="muted small">Correlation ID <code id="correlation"></code> ties this result to the door's audit
+          rows.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2><span class="tag code">code</span> Deterministic facts</h2>
+          <p class="muted small">Computed in code, never by a model.</p>
+          <table id="facts"></table>
+          <div id="overrides"></div>
+        </div>
+        <div class="card">
+          <h2><span class="tag model">model</span> Model judgment</h2>
+          <div id="judgment"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cited policy wording</h2>
+        <div id="clauses"></div>
+      </div>
+
+      <div class="card" id="flags-card" hidden>
+        <h2>Instruction-like text found in untrusted input</h2>
+        <p class="muted small">Shown as evidence. It was never followed.</p>
+        <ul id="flags"></ul>
+      </div>
+
+      <form id="escalate" class="card" autocomplete="off">
+        <h2>Escalate</h2>
+        <p class="muted small">Sends the claim to SIU or a supervisor. It decides nothing and calls no model.</p>
+        <label for="target">To</label>
+        <select id="target">
+          <option value="supervisor">Supervisor</option>
+          <option value="siu">SIU</option>
+        </select>
+        <label for="reason">Reason</label>
+        <textarea id="reason" rows="2" maxlength="1000" required></textarea>
+        <button type="submit">Escalate</button>
+        <span id="escalated" class="muted"></span>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

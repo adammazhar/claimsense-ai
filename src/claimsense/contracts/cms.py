@@ -3,7 +3,9 @@
 Reads:  GET  /claims/{claim_id}                    -> Claim
         GET  /claims/{claim_id}/assignment         -> ClaimAssignment (source of truth for entitlement)
 Write:  POST /claims/{claim_id}/recommendations    -> DraftRecommendationResponse
-        (the only write; idempotent on claim_id + run_id, see idempotency.py and D-009)
+        (the draft write; idempotent on claim_id + run_id, see idempotency.py and D-009)
+        POST /claims/{claim_id}/escalations        -> Escalation
+        (the only other write; carries no outcome, idempotent on claim_id + run_id + target, D-049)
 Event:  AdjusterDecisionEvent, emitted by the CMS when an adjuster confirms or overrides. It is
         what success criterion 3 and the pricing outcome bonus are counted from (D-011).
 """
@@ -11,6 +13,7 @@ Event:  AdjusterDecisionEvent, emitted by the CMS when an adjuster confirms or o
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, NaiveDatetime, model_validator
@@ -193,6 +196,37 @@ class DraftRecommendationResponse(Contract):
     claim_id: ClaimId
     run_id: UUID
     status: RecommendationStatus
+    created_at: AwareDatetime
+
+
+class EscalationTarget(StrEnum):
+    """Who a claim is escalated to (D-049)."""
+
+    SIU = "siu"  # the special investigations unit
+    SUPERVISOR = "supervisor"
+
+
+class EscalationRequest(Contract):
+    """An adjuster's request to escalate a claim. It carries no outcome: escalation decides nothing (D-049).
+
+    Idempotent on claim_id + run_id + target: a replay returns the original escalation.
+    """
+
+    target: EscalationTarget
+    reason: str = Field(min_length=1, max_length=1000, description="Why, in the adjuster's words.")
+    run_id: UUID = Field(description="The recommendation run the escalation follows, or a fresh UUID.")
+
+
+class Escalation(Contract):
+    """The escalation as the CMS recorded it. requested_by is the seat the door resolved, never an argument."""
+
+    escalation_id: UUID
+    claim_id: ClaimId
+    target: EscalationTarget
+    reason: str = Field(min_length=1, max_length=1000)
+    run_id: UUID
+    requested_by: UserId
+    status: Literal["open"] = "open"
     created_at: AwareDatetime
 
 

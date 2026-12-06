@@ -13,6 +13,7 @@ the door's gate (claimsense.door.scope), so a bug in one isn't silently a bug in
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -27,6 +28,8 @@ from ..contracts import (
     DocumentList,
     DraftRecommendationRequest,
     ErrorCode,
+    Escalation,
+    EscalationRequest,
     ErrorResponse,
     Policy,
 )
@@ -120,6 +123,36 @@ def create_cms_app(data_dir: Path = DATA_DIR) -> FastAPI:
     async def list_recommendations(claim_id: str) -> list[dict]:
         """Mock-only: lets the evals and tests confirm what landed in the CMS."""
         return drafts.get(claim_id, [])
+
+    escalations: dict[tuple[str, str, str], Escalation] = {}
+    app.state.escalations = escalations
+
+    @app.post("/claims/{claim_id}/escalations")
+    async def post_escalation(claim_id: str, body: EscalationRequest,
+                              x_acting_user: str | None = Header(default=None),
+                              x_acting_role: str | None = Header(default=None)):
+        """Escalate to SIU or a supervisor (D-049). The second write; it carries no outcome. The same
+        claim, run and target replay the original (200); the same three with a different reason are 409."""
+        if claim_id not in claims:
+            return _not_found("claim")
+        if not _row_visible(x_acting_user, x_acting_role, claims[claim_id], assignments[claim_id]):
+            return _error(403, ErrorCode.FORBIDDEN, _ROW_FORBIDDEN)
+        key = (claim_id, str(body.run_id), body.target.value)
+        if key in escalations:
+            earlier = escalations[key]
+            if earlier.reason != body.reason or earlier.requested_by != x_acting_user:
+                return _error(409, ErrorCode.IDEMPOTENCY_CONFLICT, "this claim, run and target were escalated with a "
+                                                       "different reason or by a different seat")
+            return JSONResponse(status_code=200, content=earlier.model_dump(mode="json"))
+        escalation = Escalation(escalation_id=uuid4(), claim_id=claim_id, target=body.target, reason=body.reason,
+                                run_id=body.run_id, requested_by=x_acting_user, created_at=datetime.now(UTC))
+        escalations[key] = escalation
+        return JSONResponse(status_code=201, content=escalation.model_dump(mode="json"))
+
+    @app.get("/claims/{claim_id}/escalations")
+    async def list_escalations(claim_id: str) -> list[dict]:
+        """Mock-only: lets the tests confirm what landed in the CMS."""
+        return [e.model_dump(mode="json") for (cid, _, _), e in escalations.items() if cid == claim_id]
 
     return app
 

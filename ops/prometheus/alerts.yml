@@ -1,0 +1,26 @@
+# The one alarm (D-047). Error rate = (5xx recommendation responses + deterministic-fallback verdicts)
+# / recommendation requests, over 5 minutes. It fires when that is above 5% for 2 minutes.
+# The CloudWatch alarm on the pilot host uses the same expression (deploy/aws/host/cw_publish.py, D-048).
+# With no traffic the ratio has no value, so the alert can't fire and a firing one resolves.
+groups:
+  - name: claimsense
+    rules:
+      - record: claimsense:recommendation_requests:rate5m
+        expr: sum(rate(http_requests_total{job="copilot",route="/v1/claims/{claim_id}/recommendation"}[5m]))
+      - record: claimsense:recommendation_errors:rate5m
+        expr: >
+          (sum(rate(http_requests_total{job="copilot",route="/v1/claims/{claim_id}/recommendation",status=~"5.."}[5m])) or vector(0))
+          + (sum(rate(verdicts_total{job="copilot",source="deterministic_fallback"}[5m])) or vector(0))
+      - record: claimsense:error_ratio:rate5m
+        expr: claimsense:recommendation_errors:rate5m / claimsense:recommendation_requests:rate5m
+      - alert: ClaimSenseErrorRateHigh
+        expr: claimsense:error_ratio:rate5m > 0.05
+        for: 2m
+        labels:
+          severity: page
+          service: claimsense-copilot
+        annotations:
+          summary: "ClaimSense error rate is {{ $value | humanizePercentage }} over 5 minutes (threshold 5%)"
+          description: >
+            5xx responses plus deterministic-fallback verdicts, as a share of recommendation requests.
+            Runbook: docs/operations/runbook.md, procedure 2 (roll back).

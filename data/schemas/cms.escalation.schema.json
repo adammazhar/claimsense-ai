@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "EscalationTarget": {
+      "description": "Who a claim is escalated to (D-049).",
+      "enum": [
+        "siu",
+        "supervisor"
+      ],
+      "title": "EscalationTarget",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The escalation as the CMS recorded it. requested_by is the seat the door resolved, never an argument.",
+  "properties": {
+    "escalation_id": {
+      "format": "uuid",
+      "title": "Escalation Id",
+      "type": "string"
+    },
+    "claim_id": {
+      "pattern": "^CLM-\\d{4}-\\d{4}$",
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/EscalationTarget"
+    },
+    "reason": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "requested_by": {
+      "pattern": "^[a-z]{2,3}-\\d{3}$",
+      "title": "Requested By",
+      "type": "string"
+    },
+    "status": {
+      "const": "open",
+      "default": "open",
+      "title": "Status",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "escalation_id",
+    "claim_id",
+    "target",
+    "reason",
+    "run_id",
+    "requested_by",
+    "created_at"
+  ],
+  "title": "Escalation",
+  "type": "object"
+}

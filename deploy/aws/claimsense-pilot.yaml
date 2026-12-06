@@ -1,0 +1,193 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  ClaimSense pilot host (D-048, amends D-012): one Amazon Linux 2023 instance running the compose stack
+  behind Caddy on <eip>.sslip.io. Ports 80 and 443 only, no SSH (SSM Session Manager), secrets from SSM
+  Parameter Store, and one CloudWatch alarm on the error rate, emailed through SNS. Synthetic data only.
+  Deploy with deploy/aws/aws_up.ps1; remove with deploy/aws/aws_down.ps1.
+
+Parameters:
+  AlarmEmail:
+    Type: String
+    NoEcho: true
+    Description: Where the CloudWatch alarm sends its email. Given at deploy time; never committed or shown.
+    AllowedPattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    ConstraintDescription: an email address
+  InstanceType:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.small, t3.medium]
+    Description: t3.small (2 GiB) if the measured stack plus the ops profile stays under about 1.4 GiB.
+  GitRef:
+    Type: String
+    Default: main
+    Description: The branch or commit of the repo the host takes its compose and ops config from.
+  RepoUrl:
+    Type: String
+    Default: https://github.com/adammazhar/claimsense-ai.git
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  # ------------------------------------------------------------------ network
+  PublicIp:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags: [{Key: Name, Value: claimsense-pilot}]
+
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ClaimSense pilot - HTTP (redirect and certificate challenge) and HTTPS only. No SSH.
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: "HTTP to HTTPS redirect and ACME"}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS}
+      Tags: [{Key: Name, Value: claimsense-pilot}]
+
+  # ------------------------------------------------------------------ identity: SSM, its parameters, CloudWatch
+  HostRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore  # Session Manager and Run Command: no SSH
+      Policies:
+        - PolicyName: claimsense-pilot
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadOwnParameters
+                Effect: Allow
+                Action: [ssm:GetParameter, ssm:GetParameters]
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/claimsense/*
+              - Sid: PublishErrorRate
+                Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringEquals: {cloudwatch:namespace: ClaimSense}
+
+  HostProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref HostRole]
+
+  # ------------------------------------------------------------------ the host
+  HostTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        MetadataOptions:
+          HttpTokens: required       # IMDSv2 only
+          HttpPutResponseHopLimit: 1 # containers (one hop further) can't reach the instance's credentials
+          HttpEndpoint: enabled
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs: {VolumeSize: 16, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+
+  Host:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref HostProfile
+      SecurityGroupIds: [!GetAtt WebSecurityGroup.GroupId]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref HostTemplate
+        Version: !GetAtt HostTemplate.LatestVersionNumber
+      Tags: [{Key: Name, Value: claimsense-pilot}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > >(tee -a /var/log/claimsense-bootstrap.log) 2>&1
+          signal() { /opt/aws/bin/cfn-signal -e "$1" -r "bootstrap exit $1" '${BootstrapHandle}' || true; }
+          trap 'signal 1' ERR
+          dnf install -y aws-cfn-bootstrap git
+          # Start nothing until the Elastic IP is attached, so Caddy's first certificate request is for the
+          # address it will keep (a failed ACME validation counts against Let's Encrypt's limits).
+          for _ in $(seq 1 120); do
+            imds=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+            ip=$(curl -fsS -H "X-aws-ec2-metadata-token: $imds" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+            [ "$ip" = '${PublicIp}' ] && break
+            sleep 5
+          done
+          [ "$ip" = '${PublicIp}' ]
+          install -d -m 0755 /etc/claimsense
+          printf 'AWS_DEFAULT_REGION=%s\nPUBLIC_IP=%s\n' '${AWS::Region}' '${PublicIp}' > /etc/claimsense/host.env
+          chmod 0644 /etc/claimsense/host.env
+          git clone --quiet '${RepoUrl}' /opt/claimsense/repo
+          git -C /opt/claimsense/repo checkout --quiet --detach 'origin/${GitRef}' || git -C /opt/claimsense/repo checkout --quiet --detach '${GitRef}'
+          bash /opt/claimsense/repo/deploy/aws/host/bootstrap.sh
+          signal 0
+
+  PublicIpAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt PublicIp.AllocationId
+      InstanceId: !Ref Host
+
+  # The stack is complete only when the host has bootstrapped and its stack is healthy.
+  BootstrapHandle:
+    Type: AWS::CloudFormation::WaitConditionHandle
+
+  BootstrapDone:
+    Type: AWS::CloudFormation::WaitCondition
+    DependsOn: PublicIpAssociation
+    Properties:
+      Handle: !Ref BootstrapHandle
+      Count: 1
+      Timeout: "1800"
+
+  # ------------------------------------------------------------------ the alarm
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: ClaimSense alarm
+      KmsMasterKeyId: alias/aws/sns
+
+  AlarmEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AlarmTopic
+      Protocol: email
+      Endpoint: !Ref AlarmEmail
+
+  ErrorRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ClaimSenseErrorRateHigh
+      AlarmDescription: >-
+        (5xx recommendation responses + deterministic-fallback verdicts) / recommendation requests over
+        5 minutes is above 5% for 2 minutes. Same expression as the Prometheus alarm (ops/prometheus/alerts.yml),
+        published each minute by deploy/aws/host/cw_publish.py. Runbook procedure 2: roll back.
+      Namespace: ClaimSense
+      MetricName: ErrorRate5m
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+      OKActions: [!Ref AlarmTopic]
+
+Outputs:
+  InstanceId:
+    Value: !Ref Host
+  PublicIp:
+    Value: !Ref PublicIp
+  Url:
+    Description: The pilot's HTTPS address
+    Value: !Sub
+      - https://${Dashed}.sslip.io
+      - Dashed: !Join ["-", !Split [".", !Ref PublicIp]]
+  AlarmName:
+    Value: !Ref ErrorRateAlarm

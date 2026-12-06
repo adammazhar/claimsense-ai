@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish the ClaimSense error rate to CloudWatch (one sample)
+After=claimsense.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/claimsense/host.env
+ExecStart=/usr/bin/python3 /opt/claimsense/repo/deploy/aws/host/cw_publish.py
