@@ -1,0 +1,22 @@
+# HTTPS for the pilot (D-048). SITE_ADDRESS is <eip-with-dashes>.sslip.io (fallback: nip.io), never a
+# client or personal domain. Caddy gets and renews the certificate itself and redirects 80 to 443.
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# Counts only, but for Prometheus and the CloudWatch publisher on the host, not the internet.
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy copilot:8000 {
+		health_uri /health
+	}
+}

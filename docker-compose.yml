@@ -11,6 +11,16 @@
 #
 # BRAIN defaults to the mock, which needs no key and costs nothing. BRAIN=openai uses OPENAI_API_KEY
 # from the environment or .env, which compose reads at startup. The key is never baked into the image.
+#
+# DOOR_DAILY_CAP: recommendations per seat per UTC day, refused with 429 past it (D-048). 0, the local
+# default, means no cap; the pilot host sets 100.
+#
+# Operations (D-047): `docker compose --profile ops up` adds Prometheus, Alertmanager and Grafana, each
+# bound to 127.0.0.1 only:
+#     Grafana       http://localhost:3000   the ClaimSense operations dashboard (anonymous viewer)
+#     Prometheus    http://localhost:9090   scrapes /metrics on the co-pilot and the door
+#     Alertmanager  http://localhost:9093   the ClaimSenseErrorRateHigh alarm
+# Drive it with scripts/traffic.py.
 
 x-service: &service
   image: claimsense:local
@@ -59,6 +69,7 @@ services:
       SEAT_REGISTRY: /app/runtime/seats.json
       AUDIT_LOG: /app/runtime/audit.jsonl
       DOOR_ALLOWED_HOSTS: door:8010
+      DOOR_DAILY_CAP: ${DOOR_DAILY_CAP:-0}
     volumes:
       - ./runtime:/app/runtime
     networks: [backend, frontend]
@@ -84,6 +95,57 @@ services:
     healthcheck:
       <<: *healthcheck
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+
+  # ------------------------------------------------------------ the ops profile (D-047)
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [ops]
+    restart: "no"
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
+              "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./ops/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [frontend]
+    depends_on: [copilot, alertmanager]
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    profiles: [ops]
+    restart: "no"
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    volumes:
+      - ./ops/alertmanager:/etc/alertmanager:ro
+    ports:
+      - "127.0.0.1:9093:9093"
+    networks: [frontend]
+
+  grafana:
+    image: grafana/grafana-oss:12.1.1
+    profiles: [ops]
+    restart: "no"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/claimsense.json
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [frontend]
+    depends_on: [prometheus]
+
+volumes:
+  prometheus-data: {}
+  grafana-data: {}
 
 networks:
   backend:

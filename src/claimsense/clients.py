@@ -22,6 +22,8 @@ from .contracts import (
     DocumentList,
     DraftRecommendationRequest,
     DraftRecommendationResponse,
+    Escalation,
+    EscalationRequest,
     Policy,
 )
 from .contracts.idempotency import HEADER, idempotency_key
@@ -116,3 +118,12 @@ class ClientSystems:
                      **acting_headers(acting)},
         )
         return DraftRecommendationResponse.model_validate(_json(response)), response.status_code == 200
+
+    async def post_escalation(self, claim_id: str, body: EscalationRequest, acting: tuple[str, str]
+                              ) -> tuple[Escalation, bool]:
+        """Escalate a claim to SIU or a supervisor (D-049). It carries no outcome. Idempotent on
+        claim_id + run_id + target; returns (result, was_replay)."""
+        response = await self.cms.post(
+            f"/claims/{claim_id}/escalations", content=body.model_dump_json(),
+            headers={"Content-Type": "application/json", **acting_headers(acting)})
+        return Escalation.model_validate(_json(response)), response.status_code == 200

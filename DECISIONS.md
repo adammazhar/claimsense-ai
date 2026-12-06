@@ -1050,3 +1050,143 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE
 - **Revisit when:** a live run hits a rate limit, the account tier changes, or the pass rate on `main`
   differs from the PR subset's often enough to suggest the slice misses something.
+
+## D-047 · 2026-12-05 · Metrics, a dashboard and one alarm, in the repo (Prometheus, Grafana, Alertmanager)
+
+- **Decision:**
+  - The co-pilot and the door serve `GET /metrics` in the Prometheus text format:
+    - `http_requests_total{service,route,status}` and the `http_request_duration_seconds` histogram,
+      by route template;
+    - `verdicts_total{source,outcome}`, counted in `api.py` from each fresh response, so `pipeline.py`
+      (the model path) is untouched;
+    - `door_calls_total{tool,decision}`, counted where the door writes its audit row.
+  - Labels are bounded. A route is its template, never the raw path. A refused caller's method name
+    becomes a label only if it is a known tool; otherwise it is counted as `other`.
+  - `/metrics` is a public route, like `/health`. It carries counts only: no claim, seat or token
+    (`test_every_route_refuses.py`, `test_metrics.py`). On the pilot host, Caddy refuses it from outside.
+  - A compose `ops` profile adds Prometheus, Alertmanager and Grafana, each bound to `127.0.0.1`. The
+    dashboard JSON, the alert rule and the provisioning are in `ops/`.
+  - **The error rate** is (5xx recommendation responses + deterministic-fallback verdicts) ÷
+    recommendation requests, over 5 minutes. A fallback answers, but it isn't the service working.
+  - **The alarm:** `ClaimSenseErrorRateHigh` fires when that rate is above 5% for 2 minutes. The same
+    expression feeds the CloudWatch alarm on the pilot host (D-048).
+  - **Dashboard panels:** the error rate with its threshold, call volume by status, p50 and p95 latency,
+    outcomes (DENY included) and fallbacks, refused door calls by tool, door calls by tool, and
+    the alarm's state.
+  - `scripts/traffic.py` drives `/v1` with real seat tokens. It refuses a live-brain server unless
+    given `--allow-live` and a `--count`, and prints the estimate first.
+- **Why:**
+  - The brief asks for error rate, call volume and p95 latency with one alarm, assessed on
+    demonstrated outcomes. A dashboard and rule in the repo can be rebuilt by anyone from a clone.
+  - Counting verdicts in the API keeps the change off the model path (D-046), so `main` runs the PR
+    subset, not all 150.
+- **Alternatives considered:**
+  - CloudWatch only. Rejected: it can't be shown or tested from a laptop, and the drill and CI need a
+    local alarm.
+  - OpenTelemetry metrics through a collector. Rejected: one more service for the same four series.
+  - Counting verdicts in `pipeline.py`. Rejected: it puts the change on the model path.
+- **Owner:** FDE
+- **Revisit when:** the service runs on ECS Fargate (D-012), where Amazon Managed Prometheus or
+  CloudWatch Container Insights would replace the local profile.
+
+## D-048 · 2026-12-05 · An EC2 pilot host, with a page, HTTPS and cost guards (amends D-012)
+
+- **Decision:**
+  - **ECS Fargate stays the production path (D-012).** The pilot runs the same compose stack on one
+    EC2 instance in the engagement lead's own AWS account, us-east-1, provisioned by CloudFormation
+    (`deploy/aws/claimsense-pilot.yaml`):
+    - Amazon Linux 2023 on t3.small. The full stack with the ops profile measured about 410 MiB
+      locally, well under the 1.4 GiB limit set for t3.small.
+    - A security group with 80 and 443 only. No SSH: access is SSM Session Manager, and Grafana,
+      Prometheus and Alertmanager are reached by SSM port forwarding.
+    - IMDSv2 only, with a hop limit of 1, so containers can't reach the instance's credentials.
+    - An Elastic IP and an encrypted gp3 volume.
+    - An instance role with SSM core, read access to `/claimsense/*` only, and `PutMetricData`
+      limited to the `ClaimSense` namespace.
+    - One CloudWatch alarm with an SNS email. The address is a stack parameter (`NoEcho`), given at
+      deploy time and never committed.
+  - **The CloudWatch alarm** watches `ErrorRate5m`, which `deploy/aws/host/cw_publish.py` puts each
+    minute from the co-pilot's `/metrics`. It uses the same expression as the Prometheus alarm, and
+    fires above 5 for 2 one-minute datapoints. Missing data is not breaching. This amends the plan,
+    which named the CloudWatch agent: on EC2 that agent ships Prometheus samples as embedded-metric
+    logs, needs a declaration per metric and can't compute a ratio over a window.
+  - **Secrets and settings live in SSM Parameter Store.** The seat registry and the OpenAI key are
+    SecureStrings. At boot and on every deploy they render to `/run/claimsense/env` (tmpfs, mode 0600,
+    root). They are never in the repo or the image. The pilot gets its own seat tokens
+    (`tmp/pilot/`, git-ignored), separate from the local ones.
+  - **HTTPS:** Caddy on `<eip>.sslip.io`, with `nip.io` as the fallback, never a client or personal
+    domain. The user data waits until the Elastic IP is attached before starting anything, so the
+    first certificate request is for the address it keeps.
+  - **The image is public on GHCR, so the host pulls it without a credential.** It holds only `src/`
+    and synthetic data. A read-only token in SSM would add a long-lived secret to rotate, for nothing.
+  - **Release pinning:** `deploy/release.env` pins the digest to fall back to, and
+    `deploy/releases.md` lists every good one. Deploys are by digest only:
+    - locally with `deploy/deploy.ps1` and `deploy/rollback.ps1`;
+    - on the host with `deploy/aws/aws_deploy.ps1`, which rolls back when given no digest.
+  - **Cost guards:**
+    - **A per-seat daily cap at the door** (`DOOR_DAILY_CAP`; 100 on the host, off locally and in tests).
+      It counts `get_claim` calls, one per recommendation. Past the cap the door returns 429
+      `rate_limited` with an audit row (`reason=daily_cap`), before the claim is read or any model
+      runs. It resets at 00:00 UTC and on a door restart.
+    - **A brain switch** (`/claimsense/brain = mock | openai`, `aws_set_brain.ps1`). It uses the
+      existing `BRAIN` setting, so `settings.py` is untouched. Every response now names its brain
+      (`"brain": "mock"`), as `/health` does.
+  - **The page:** a static page at `/`, with no build step and same-origin only, under a strict
+    Content-Security-Policy. It shows:
+    - the outcome, the model-or-fallback badge, the brain and the reasoning;
+    - the deterministic facts, marked `code`, apart from the model's judgment, marked `model`;
+    - code overrides, the cited clause wording and injection flags;
+    - or the door's refusal.
+
+    The seat token is a password field, sent only as the bearer header, and never stored or
+    displayed. The cited wording comes through a new door tool, `get_clause`, and its route
+    `GET /v1/claims/{id}/clauses/{clause_id}`. Both are scope-checked and audited, and never offered
+    to a model. A clause that carries instructions is withheld there, as `search_clauses` drops it
+    (D-019).
+  - **Scripts:** `aws_up.ps1`, `aws_deploy.ps1`, `aws_set_brain.ps1` and `aws_down.ps1` (`-Stop`,
+    `-Start`, `-Delete`). Stop the instance after grading.
+- **Why:**
+  - The final submission needs a deployed frontend URL that stays reachable until grading ends. The
+    brief's tech standard names AWS for hosting, observability and recovery.
+  - One instance with the same compose file is the smallest change from the tested stack, and the
+    drill and rollback run on it unchanged.
+  - The cap and the switch bound what a shared demo URL can spend.
+- **Alternatives considered:**
+  - ECS Fargate now. Rejected for the pilot: about a week of IaC (ALB, ECR, task roles, service
+    discovery for six services) for no grading benefit.
+  - App Runner. Rejected: one container per service, and no private network for the door's backends.
+  - Secrets Manager. Rejected for the pilot: about $0.40 a secret a month against free SecureStrings.
+  - A custom domain. Rejected: none is in scope, and sslip.io needs no DNS.
+  - Making the GHCR package private with a pull token in SSM. Rejected: see above.
+- **Owner:** FDE
+- **Revisit when:** a client account replaces the engagement lead's, the pilot needs to outlive
+  grading, or traffic needs more than one host (then D-012's Fargate design applies).
+
+## D-049 · 2026-12-05 · Escalation is the only other write, and it decides nothing
+
+- **Decision:**
+  - A door tool, `escalate_claim(claim_id, escalation)`, and its route,
+    `POST /v1/claims/{id}/escalation` with `{target: siu | supervisor, reason, run_id}`.
+  - Besides the draft, it is the only write. It carries no outcome and never calls a model; the route
+    makes one door call.
+  - **Scope-checked:** the door's gate applies as for any tool (the assigned adjuster in their line,
+    SIU on referred claims, a supervisor on any). Under it, the CMS's row filter applies too.
+  - **Audited:** one door row per call, granted or denied.
+  - **Idempotent on claim + run + target:** a replay returns the original (200). The same three with
+    a different reason, or from a different seat, are a 409 `idempotency_conflict`. Another target on
+    the same run is a second escalation.
+  - `requested_by` comes from the token, never the body; the request has no such field.
+  - The route reads its body only after the door has accepted the token, so a bad token is a 401
+    (audited) whatever it sends.
+  - It is tested with pytest in this PR. Its eval cases come in PR D, which runs all 150 anyway.
+- **Why:**
+  - The runbook's "escalate a flagged claim" procedure needs a real, audited action, not an email.
+  - A write that carries no decision keeps the rule that every outcome is a draft for a human.
+- **Alternatives considered:**
+  - Letting the Decision Draft agent escalate. Rejected: a model would then take an action, and the
+    agents' only tool is `search_clauses` (D-031).
+  - Setting the CMS's SIU referral flag. Rejected: it would change the scope gate's inputs for the
+    claim, and the referral is the CMS's own record.
+- **Owner:** FDE
+- **Revisit when:** the client's CMS exposes its own escalation or work-queue API, which this would
+  call instead.

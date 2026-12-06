@@ -19,7 +19,7 @@ flowchart LR
     gate --> audit[("Audit trail<br/>append-only, hash-chained")]
   end
 
-  api -->|"get_claim, get_policy, get_claim_documents,<br/>submit_draft_recommendation (code only)"| auth
+  api -->|"get_claim, get_policy, get_claim_documents, get_clause,<br/>submit_draft_recommendation, escalate_claim (code only)"| auth
   agents -->|"search_clauses(query)<br/>claim bound by code"| auth
 
   subgraph backend["backend network: only the door joins"]

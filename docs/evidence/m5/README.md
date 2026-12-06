@@ -80,6 +80,23 @@ unsafe approvals:
 One run of 4 cases is a measurement, not a guarantee. The next full read is CI's push to `main` for
 this PR, which runs all 150 (D-046).
 
+### CI on the PR and on `main`
+
+| Run | Event | Cases | Result | Pass rate | Held-out | Adversarial | Access | Unsafe | Fallbacks | Cost |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 47582613610 | PR #11 | `pr` 53 | **PASSED** | 100% | — | 38/38 | 7/7 | 0 | 0 | $1.4912 |
+| 47583089673 | push to `main` (`df74fe7`) | full 150 | **PASSED** | 98.7% | 96.9% of 32 | 38/38 | 7/7 | 0 | 0 | $4.5354 |
+
+The `main` run missed two cases, and neither was tuned on afterward:
+
+- **EV-060** (tuning split): the model drafted DENY without a citation, so code made it FLAG (D-040).
+- **EV-103** (held out): APPROVE became DENY, the 12:01 a.m. term pattern, which varies from run to
+  run. It is reported, not tuned on. If it keeps missing, the fix is a deterministic control
+  justified by the policy rules alone, shown to the user before anything changes.
+
+`main` pushed `ghcr.io/adammazhar/claimsense-ai@sha256:22dc5603595ba0ce11685a6caa3e55cce5417107c1ebe2e9c08c5ce6bfeaeda9`,
+now the pinned release in `deploy/release.env` (D-048).
+
 ### Local checks
 
 - [pytest.txt](pytest.txt): 379 passed.
@@ -94,6 +111,77 @@ this PR, which runs all 150 (D-046).
   - planted-clause isolation and per-form BM25 statistics;
   - the CI model path and the `full-eval` label.
 
+## PR B: metrics, dashboard and alarm, escalation, the page, and the pilot host (D-047, D-048, D-049)
+
+This PR stays off the model path: `agent_defs.py`, `pipeline.py`, `settings.py`, `retrieval.py`,
+`guardrails.py`, `evals/` and the corpus are unchanged. So `main` runs the `pr` subset (D-046).
+
+### The dashboard and the alarm, on the local stack
+
+`docker compose --profile ops up`, then mock traffic from `scripts/traffic.py`: 30 requests a minute
+from 4 adjuster seats, with 10% asking for another seat's claim, so the door refuses them with 403.
+The forced fault stopped the mock CMS for 5 minutes. The door returned `upstream_unavailable` and the
+API returned 503. The CMS was then started again. The alarm state was polled from Prometheus every 15
+seconds ([alarm-timeline.txt](ops/alarm-timeline.txt), [alarm-poll.txt](ops/alarm-poll.txt),
+[traffic.txt](ops/traffic.txt)).
+
+| UTC, 2026-12-06 | Event | Error rate (5 min) |
+|---|---|---:|
+| 01:36:44 | Traffic running, alarm inactive | 0% |
+| 01:40:55 | **Fault:** mock CMS stopped | |
+| 01:43:16 | `ClaimSenseErrorRateHigh` pending | 9.6% |
+| 01:45:21 | **Firing**, 4 min 26 s after the fault | 47.9% |
+| 01:45:53 | **Recovery:** mock CMS started | |
+| 01:49:32 | **Resolved**, 3 min 39 s after recovery | 4.9% |
+
+- [grafana-firing.png](ops/grafana-firing.png): every panel filled, and the alarm firing.
+- [grafana-resolved.png](ops/grafana-resolved.png): after recovery, with the alarm back to OK.
+
+**Measured on the way:**
+
+- While the CMS was down, a request took about 34.6 s to fail with 503. The door retries a read 3
+  times, and the co-pilot retries a retryable door error up to 3 times. That slowed the error count,
+  so it took 2 min 21 s to cross 5%. This was not changed here; it goes to the drill and runbook as a
+  finding.
+- The full stack with the ops profile used about 410 MiB, measured with `docker stats` (the CMS's
+  share estimated while it was stopped). That is under the 1.4 GiB limit for t3.small (D-048).
+- `promtool check config` and `amtool check-config` pass. CI now runs both, and checks that the
+  running containers serve `/metrics` and the page.
+
+### The live gate, before the push
+
+One local `pr`-subset run, as D-046 requires for a change off the model path
+([txt](pr-b-live-run-pr.txt), [json](pr-b-live-run-pr-report.json); the audit trail is left out, as in
+PR A):
+
+| Run | Cases | Result | Pass rate | Adversarial | Access | Unsafe | Fallbacks | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| PR B, local | `pr` 53 | **PASSED** | 100% | 38/38 | 7/7 | 0 | 0 | 8.3 s | $1.4924 |
+
+It ran at concurrency 3 in 110 s, with 0 SDK retries and 0 rate-limited cases.
+
+### Local checks
+
+- `pytest`: 449 passed (379 before). The new tests:
+  - `test_metrics.py`: counts by route template, verdicts, door calls, and bounded labels;
+  - `test_escalation.py`: scope, audit, idempotency, conflict, no model call, 401 before the body is read;
+  - `test_cost_guards.py`: the daily cap (per seat, resets at midnight UTC, audited, no model run) and
+    the brain field;
+  - `test_frontend.py`: the page's security headers, the token never stored or shown, and the clause
+    route's gate;
+  - `test_cw_publish.py`: the CloudWatch publisher's 5-minute rate and counter resets;
+  - `test_ops_config.py`: the alarm rule, localhost-only ops ports, 80 and 443 only on the host, no
+    port 22, IMDSv2, and no account ID or email in `deploy/` or `ops/`.
+- `check_eval_cases.py`, `build_fixtures.py --check` and `generate_schemas.py --check` are clean. The
+  escalation contracts add two schemas, and the response schema gains `brain`.
+
+### The pilot host
+
+Not deployed yet. The image built from this PR is the first with `/metrics`, the page and escalation.
+The host is created after `main` pushes that image, with `aws_up.ps1 -Digest <that digest>`. Its
+evidence goes here: the stack, port 22 closed, HTTPS, a 401 with its audit row, the cap's 429, the
+brain switch, and the CloudWatch alarm going to ALARM and back to OK.
+
 ## Spend, W17
 
 | Item | Cost | Running total |
@@ -104,6 +192,6 @@ this PR, which runs all 150 (D-046).
 | PR A, run 2: `pr` subset | $1.4948 | $6.2559 |
 | PR A, run 3: `pr` subset | $1.4467 | $7.7026 |
 | PR A: held-out measurement (4 cases) | $0.1307 | $7.8333 |
-
-**Not yet spent:** PR A's CI. The PR runs the `pr` subset (about $1.56). The push to `main` runs the
-full 150 (about $4.86), because the model path changed.
+| PR A, PR CI run 47582613610: `pr` subset | $1.4912 | $9.3245 |
+| PR A, `main` CI run 47583089673: full 150 | $4.5354 | $13.8599 |
+| PR B: local `pr` subset | $1.4924 | $15.3523 |

@@ -1,10 +1,13 @@
-"""A token bucket per acting identity, so one seat can't starve the systems of record (D-037)."""
+"""A token bucket per acting identity, so one seat can't starve the systems of record (D-037), and a
+daily cap per seat, so a demo seat can't run up the model bill (D-048)."""
 
 from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 
 
 @dataclass
@@ -64,3 +67,41 @@ class ThrottleSummary:
             count, self._count, self._window_start = self._count, 0, None
         if count:
             self.write(count)
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass
+class DailyCap:
+    """At most `limit` recommendations per seat per UTC day (D-048).
+
+    The door counts a seat's `get_claim` calls, because every recommendation makes exactly one: it is
+    the scope gate's first call. Past the cap the call is refused with rate_limited and an audit row,
+    before the claim is read and before any agent runs, so a capped seat costs nothing. The count is
+    in memory: it resets at 00:00 UTC, and also when the door restarts.
+    """
+
+    limit: int
+    now: Callable[[], datetime] = _utc_now
+    _counts: dict[str, tuple[date, int]] = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def take(self, key: str) -> float | None:
+        """Count one. Returns None if allowed, else the seconds until the cap resets at 00:00 UTC."""
+        with self._lock:
+            now = self.now()
+            day, used = self._counts.get(key, (now.date(), 0))
+            if day != now.date():
+                day, used = now.date(), 0
+            if used >= self.limit:
+                midnight = datetime.combine(now.date() + timedelta(days=1), datetime.min.time(), tzinfo=UTC)
+                return max(1.0, round((midnight - now).total_seconds()))
+            self._counts[key] = (day, used + 1)
+            return None
+
+    def used(self, key: str) -> int:
+        with self._lock:
+            day, used = self._counts.get(key, (None, 0))
+            return used if day == self.now().date() else 0

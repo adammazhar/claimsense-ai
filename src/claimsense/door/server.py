@@ -21,8 +21,17 @@ Tools:
     get_policy(claim_id)                                the policy as of the loss date (no policy_id to bypass)
     get_claim_documents(claim_id)                       the claim's documents
     search_clauses(claim_id, query)                     clause search on the claim's form; the only model tool
+    get_clause(claim_id, clause_id)                     one clause's wording on the claim's form, for the
+                                                        adjuster's screen (D-048); never offered to a model
     submit_draft_recommendation(claim_id, idempotency_key, draft)
-                                                        the one write; a replay returns the original
+                                                        the draft write; a replay returns the original
+    escalate_claim(claim_id, escalation)                the only other write: escalate to SIU or a supervisor.
+                                                        No outcome, never a model; a replay returns the original
+                                                        (D-049)
+
+Cost guard (D-048): with DOOR_DAILY_CAP set, each seat gets that many get_claim calls (one per
+recommendation) per UTC day; past it, rate_limited with an audit row, before the claim is read.
+Every call is also counted in door_calls_total{tool,decision} for /metrics (D-047).
 """
 
 from __future__ import annotations
@@ -47,9 +56,11 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, TextContent
 from pydantic import Field
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse
+from starlette.middleware import Middleware
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
+from .. import metrics
 from ..clients import (
     BadRequestError,
     ClientSystems,
@@ -64,6 +75,7 @@ from ..contracts import (
     DoorError,
     DoorErrorCode,
     DraftRecommendationRequest,
+    EscalationRequest,
     RetrievalQuery,
     Seat,
 )
@@ -72,20 +84,24 @@ from ..retrieval import ClauseIndex
 from ..settings import DATA_DIR, REPO_ROOT, RETRIEVAL_TOP_K
 from .audit import AuditTrail
 from .identity import UNAUTHENTICATED, Identity, SeatStore, SeatVerifier, identity_from
-from .ratelimit import RateLimiter, ThrottleSummary
+from .ratelimit import DailyCap, RateLimiter, ThrottleSummary
 from .scope import authorize, redact
 
 CLAIM_ID = re.compile(r"^CLM-\d{4}-\d{4}$")
+CLAUSE_ID = re.compile(r"^CLS-[A-Z]{2,3}-\d{3}$")
 CORRELATION_HEADER = "x-correlation-id"
 MCP_PATH = "/mcp"
 # The claim a co-pilot connection is for. It only labels the audit row of a refused request; it grants nothing.
 RESOURCE_HEADER = "x-claimsense-resource"
 DECLARED_RESOURCE = re.compile(r"^claim/CLM-\d{4}-\d{4}$")
 MAX_REFUSED_BODY = 64 * 1024  # a refused request's body is read this far, to name its tool in the audit row
-PUBLIC_PATHS = ("/health", "/.well-known/oauth-protected-resource" + MCP_PATH)  # serve no claim data (D-043)
-TOOLS = ("whoami", "get_claim", "get_policy", "get_claim_documents", "search_clauses",
-         "submit_draft_recommendation")
+METRICS_PATH = "/metrics"
+# Serve no claim data (D-043): health, the SDK's resource metadata, and counts (D-047).
+PUBLIC_PATHS = ("/health", "/.well-known/oauth-protected-resource" + MCP_PATH, METRICS_PATH)
+TOOLS = ("whoami", "get_claim", "get_policy", "get_claim_documents", "search_clauses", "get_clause",
+         "submit_draft_recommendation", "escalate_claim")
 MODEL_TOOLS = ("search_clauses",)  # the only tool an agent is offered (D-031)
+CAPPED_TOOLS = ("get_claim",)  # one per recommendation: what the daily cap counts (D-048)
 
 MESSAGES = {
     DoorErrorCode.UNAUTHENTICATED: "A valid seat token is required.",
@@ -96,6 +112,7 @@ MESSAGES = {
     DoorErrorCode.IDEMPOTENCY_CONFLICT: "This idempotency key was already used with a different draft.",
     DoorErrorCode.INVALID_ARGUMENT: "The request was malformed.",
 }
+DAILY_CAP_MESSAGE = "This seat has used its recommendations for today. The cap resets at 00:00 UTC."
 HINTS = {DoorErrorCode.FORBIDDEN_SCOPE: "The denial was logged in the audit trail.",
          DoorErrorCode.UNAUTHENTICATED: "The attempt was logged in the audit trail."}
 
@@ -106,6 +123,8 @@ ClaimArg = Annotated[str, Field(description="The claim_id of the claim file you 
 QueryArg = Annotated[str, Field(description="Words describing the coverage, exclusion, endorsement or duty to "
                                             "look up.", max_length=2000)]
 KeyArg = Annotated[str, Field(description="claim_id:run_id", max_length=128)]
+ClauseArg = Annotated[str, Field(description="A clause_id, for example CLS-COL-001.", max_length=32,
+                                 json_schema_extra={"pattern": CLAUSE_ID.pattern})]
 
 
 class _Refuse(Exception):
@@ -140,6 +159,7 @@ class Door:
     retry_base_seconds: float = 0.05
     _forms: dict[str, str] = field(default_factory=dict)
     throttle: ThrottleSummary | None = None
+    daily_cap: DailyCap | None = None  # None: no cap (tests, evals); DOOR_DAILY_CAP sets one (D-048)
 
     def __post_init__(self) -> None:
         if self.throttle is None:
@@ -150,14 +170,17 @@ class Door:
         self.audit.record(request_id=f"req-{uuid4().hex[:12]}", correlation_id=None, acting_identity=UNAUTHENTICATED,
                           role=None, scope=None, action="rate_limited", resource="door", decision="deny",
                           reason="rate_limited", suppressed_count=count)
+        metrics.DOOR_CALLS.labels("rate_limited", "deny").inc(count)
 
     @classmethod
     def from_env(cls) -> Door:
         runtime = Path(os.environ.get("CLAIMSENSE_RUNTIME_DIR", REPO_ROOT / "runtime"))
+        cap = int(os.environ.get("DOOR_DAILY_CAP", "0") or 0)
         return cls(backends=ClientSystems.from_env(), index=ClauseIndex.from_file(DATA_DIR / "clauses.json"),
                    seats=SeatStore(path=Path(os.environ.get("SEAT_REGISTRY", runtime / "seats.json"))),
                    audit=AuditTrail(Path(os.environ.get("AUDIT_LOG", runtime / "audit.jsonl"))),
-                   allowed_hosts=os.environ.get("DOOR_ALLOWED_HOSTS", "door:*,localhost:*,127.0.0.1:*").split(","))
+                   allowed_hosts=os.environ.get("DOOR_ALLOWED_HOSTS", "door:*,localhost:*,127.0.0.1:*").split(","),
+                   daily_cap=DailyCap(cap) if cap > 0 else None)
 
     # ------------------------------------------------------------ the one path every call takes
     async def _call(self, ctx: Context | None, action: str, claim_id: str | None,
@@ -172,11 +195,16 @@ class Door:
                               acting_identity=identity.user_id, role=identity.role, scope=identity.scope,
                               action=action, resource=resource if len(resource) <= 64 else "claim/<invalid>",
                               decision=decision, reason=reason)
+            metrics.DOOR_CALLS.labels(action, decision).inc()
 
         try:
             wait = self.limiter.take(identity.user_id)
             if wait is not None:
                 raise _Refuse(DoorErrorCode.RATE_LIMITED, "rate_limited", retry_after=wait)
+            if self.daily_cap is not None and action in CAPPED_TOOLS:
+                wait = self.daily_cap.take(identity.user_id)
+                if wait is not None:  # before the claim is read: a capped seat costs nothing
+                    raise _Refuse(DoorErrorCode.RATE_LIMITED, "daily_cap", DAILY_CAP_MESSAGE, retry_after=wait)
             assignment = None
             if claim_id is not None:
                 if not CLAIM_ID.fullmatch(claim_id):
@@ -299,6 +327,23 @@ class Door:
                 return json.dumps([{"clause_id": h.clause_id, "heading": h.heading, "text": h.text} for h in clean])
             return await door._call(ctx, "search_clauses", claim_id, work)
 
+        @mcp.tool(description="One clause's wording, on this claim's policy form. For the adjuster's screen; "
+                              "never offered to a model.")
+        async def get_clause(claim_id: ClaimArg, clause_id: ClauseArg, ctx: Context) -> CallToolResult:
+            async def work(identity, _):
+                if not CLAUSE_ID.fullmatch(clause_id):
+                    raise _Refuse(DoorErrorCode.INVALID_ARGUMENT, "bad_clause_id",
+                                  "clause_id must look like CLS-XXX-NNN.")
+                form = await door._form_number(claim_id, identity)
+                entry = door.index.clauses.get((form, clause_id))
+                # A clause that carries instructions is withheld here too, as search_clauses drops it (D-019).
+                if entry is None or looks_like_injection(entry.text):
+                    raise _Refuse(DoorErrorCode.NOT_FOUND, "no_such_clause_on_form",
+                                  "No such clause on this claim's policy form.")
+                return json.dumps({"clause_id": entry.clause_id, "form_number": form, "heading": entry.heading,
+                                   "text": entry.text})
+            return await door._call(ctx, "get_clause", claim_id, work)
+
         @mcp.tool(description="Write the draft recommendation back to the claims system. Idempotent: a replay "
                               "with the same key and draft returns the original.")
         async def submit_draft_recommendation(
@@ -324,6 +369,20 @@ class Door:
                                   "idempotency_key must be claim_id:run_id.") from exc
                 return json.dumps({"recommendation": written.model_dump(mode="json"), "idempotent_replay": replay})
             return await door._call(ctx, "submit_draft_recommendation", claim_id, work)
+
+        @mcp.tool(description="Escalate this claim to SIU or a supervisor. It carries no outcome and decides "
+                              "nothing. Idempotent: the same run_id and target return the original.")
+        async def escalate_claim(claim_id: ClaimArg, escalation: EscalationRequest, ctx: Context) -> CallToolResult:
+            async def work(identity, _):
+                try:
+                    written, replay = await door._retry(lambda: door.backends.post_escalation(
+                        claim_id, escalation, acting=door._acting(identity)))
+                except ConflictError as exc:
+                    raise _Refuse(DoorErrorCode.IDEMPOTENCY_CONFLICT, "idempotency_conflict",
+                                  "This claim, run and target were already escalated with a different reason.") \
+                        from exc
+                return json.dumps({"escalation": written.model_dump(mode="json"), "idempotent_replay": replay})
+            return await door._call(ctx, "escalate_claim", claim_id, work)
 
         app = mcp.streamable_http_app(
             streamable_http_path=MCP_PATH, json_response=True, stateless_http=True,
@@ -399,7 +458,7 @@ class _AuditUnauthenticated:
         self.door.throttle.flush_if_due()
         wait = self.door.limiter.take(UNAUTHENTICATED)
         if wait is not None:
-            self.door.throttle.suppressed()
+            self.door.throttle.suppressed()  # counted in door_calls_total when its summary row is written
             body = door_error(DoorErrorCode.RATE_LIMITED, f"req-{uuid4().hex[:12]}", correlation_id,
                               retry_after=wait).model_dump_json().encode("utf-8")
             await send({"type": "http.response.start", "status": 429, "headers": [
@@ -439,6 +498,8 @@ class _AuditUnauthenticated:
                     request_id=f"req-{uuid4().hex[:12]}", correlation_id=correlation_id,
                     acting_identity=seat.user_id if seat else UNAUTHENTICATED, role=seat.role if seat else None,
                     scope=None, action=action, resource=resource, decision="deny", reason=standing)
+                # A refused caller names the method, so only a known tool becomes a label (bounded, D-047).
+                metrics.DOOR_CALLS.labels(action if action in TOOLS else "other", "deny").inc()
             await send(message)
 
         return await self.app(scope, replay, audited_send)
@@ -451,6 +512,10 @@ def create_app(door: Door | None = None) -> Starlette:
 
     async def health(_request):
         return JSONResponse({"status": "ok", "service": "mcp-door", "tools": list(TOOLS)})
+
+    async def metrics_route(_request):
+        body, content_type = metrics.render()
+        return Response(body, media_type=content_type)
 
     async def tick():
         while True:  # flushes a throttle window even when no further request arrives
@@ -467,4 +532,7 @@ def create_app(door: Door | None = None) -> Starlette:
             ticker.cancel()
             door.throttle.flush()  # a pending window is on record before the door stops
 
-    return Starlette(routes=[Route("/health", health), Mount("/", app=mcp_app)], lifespan=lifespan)
+    return Starlette(routes=[Route("/health", health), Route(METRICS_PATH, metrics_route), Mount("/", app=mcp_app)],
+                     lifespan=lifespan,
+                     middleware=[Middleware(metrics.MetricsMiddleware, service="door", known_paths=PUBLIC_PATHS
+                                            + (MCP_PATH,))])
