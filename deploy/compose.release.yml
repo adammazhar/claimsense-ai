@@ -1,0 +1,13 @@
+# Run a released image by digest instead of a local build (D-048). Used with docker-compose.yml:
+#     docker compose --env-file <file with CLAIMSENSE_IMAGE> -f docker-compose.yml -f deploy/compose.release.yml up -d
+# deploy/deploy.ps1 (local) and deploy/aws/host/deploy.sh (the pilot host) do this for you.
+x-release: &release
+  image: ${CLAIMSENSE_IMAGE:?CLAIMSENSE_IMAGE must name an image by digest}
+  build: !reset null
+
+services:
+  cms: *release
+  pas: *release
+  documents: *release
+  door: *release
+  copilot: *release

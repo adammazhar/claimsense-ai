@@ -494,6 +494,19 @@
       "default": null,
       "description": "Ties this response to the MCP door's audit rows for the request (D-036).",
       "title": "Correlation Id"
+    },
+    "brain": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The brain that served this request, 'openai' or 'mock'. Set by the API, so a mock response is never mistaken for a model verdict (D-048).",
+      "title": "Brain"
     }
   },
   "required": [

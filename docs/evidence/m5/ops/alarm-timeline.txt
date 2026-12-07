@@ -1,0 +1,8 @@
+2026-12-06T01:36:44Z start: traffic running, alarm state inactive
+2026-12-06T01:36:44Z alarm ClaimSenseErrorRateHigh -> inactive (error ratio none)
+2026-12-06T01:40:55Z FAULT: mock CMS stopped
+2026-12-06T01:43:16Z alarm ClaimSenseErrorRateHigh -> pending (error ratio 0.096)
+2026-12-06T01:45:21Z alarm ClaimSenseErrorRateHigh -> firing (error ratio 0.479)
+2026-12-06T01:45:53Z RECOVERY: mock CMS started
+2026-12-06T01:49:32Z alarm ClaimSenseErrorRateHigh -> inactive (error ratio 0.049)
+2026-12-06T01:52:24Z end: alarm state inactive, error ratio 0.000

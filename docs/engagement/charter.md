@@ -28,7 +28,7 @@ adjuster's own token. The door enforces scope in code and audits every call (D-0
 | System | Owner | What the co-pilot needs | Door tool → integration point |
 |---|---|---|---|
 | **Claims management (CMS)** | Claims IT, CMS team | Claim, plus the assignment and claim line that scope access | `get_claim` → `GET /claims/{id}`, `/assignment` |
-| | | Draft recommendation, reasoning, citations | **The only write:** `submit_draft_recommendation` → `POST /claims/{id}/recommendations`, idempotent |
+| | | Draft recommendation, reasoning, citations | **Writes:** `submit_draft_recommendation` → `POST /claims/{id}/recommendations`, idempotent; `escalate_claim` (D-049) |
 | **Policy administration (PAS)** | Claims IT, policy systems | Policy as of the loss date: term, payments, coverages, endorsements | `get_policy` → `GET /policies/{id}?as_of=` |
 | **Document store** | Claims IT, content services | Police report, estimate, statements, medical notes, photos | `get_claim_documents` → `GET /claims/{id}/documents` |
 | **Clause corpus** | Compliance | Policy wording for the claim's form | `search_clauses` (the agents' only tool) |

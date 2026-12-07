@@ -1,0 +1,14 @@
+[Unit]
+Description=ClaimSense pilot stack (render secrets from SSM, then docker compose up)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash /opt/claimsense/repo/deploy/aws/host/deploy.sh --no-git
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

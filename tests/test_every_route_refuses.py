@@ -8,6 +8,7 @@ fails here until it is listed: as protected (and then tested below) or as public
 from __future__ import annotations
 
 import json
+import re
 from contextlib import asynccontextmanager
 
 import httpx2
@@ -20,8 +21,20 @@ from claimsense.door.ratelimit import RateLimiter, ThrottleSummary
 from claimsense.door.server import MCP_PATH, PUBLIC_PATHS, TOOLS
 from conftest import ADJ1, APPROVE_CLAIM, Stack
 
-API_PUBLIC = {("GET", "/health")}
-API_PROTECTED = {("POST", "/v1/claims/{claim_id}/recommendation")}
+# Public routes serve no claim data. Each is here for a reason:
+API_PUBLIC = {
+    ("GET", "/health"),   # compose and Caddy health checks
+    ("GET", "/metrics"),  # counts by route template, status, tool and outcome only (D-047); refused by Caddy on the host
+    ("GET", "/"),         # the static page: no data until a seat token is entered (D-048)
+    ("GET", "/app.js"),
+    ("GET", "/app.css"),
+}
+API_PROTECTED = {
+    ("POST", "/v1/claims/{claim_id}/recommendation"),
+    ("POST", "/v1/claims/{claim_id}/escalation"),          # D-049
+    ("GET", "/v1/claims/{claim_id}/clauses/{clause_id}"),  # D-048
+}
+CLAIM_OR_SEAT = re.compile(r"CLM-\d{4}-\d{4}|(adj|sup|siu|cs)-\d{3}|csk_")
 DOOR_PUBLIC = set(PUBLIC_PATHS)
 
 # What each credential looks like, and the acting identity and reason its refusal is audited with.
@@ -40,6 +53,9 @@ TOOL_ARGUMENTS = {
     "get_claim_documents": {"claim_id": APPROVE_CLAIM},
     "search_clauses": {"claim_id": APPROVE_CLAIM, "query": "collision"},
     "submit_draft_recommendation": {"claim_id": APPROVE_CLAIM, "idempotency_key": f"{APPROVE_CLAIM}:x", "draft": {}},
+    "get_clause": {"claim_id": APPROVE_CLAIM, "clause_id": "CLS-COL-001"},
+    "escalate_claim": {"claim_id": APPROVE_CLAIM, "escalation": {"target": "siu", "reason": "x",
+                                                                 "run_id": "6f0c4b5e-1d1a-4a57-9b7e-3d5c1e2f4a10"}},
 }
 MCP_HEADERS = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
@@ -61,9 +77,14 @@ def test_every_api_route_is_listed_as_protected_or_public() -> None:
     assert routes == API_PUBLIC | API_PROTECTED
 
 
-def test_the_public_api_route_serves_no_claim_data(run) -> None:
-    response = run(Stack().api.get("/health"))
-    assert response.status_code == 200 and set(response.json()) == {"status", "brain"}
+def test_the_public_api_routes_serve_no_claim_data(run) -> None:
+    stack = Stack()
+    assert run(stack.recommend(APPROVE_CLAIM, ADJ1)).status_code == 200  # so /metrics has counts to show
+    responses = {path: run(stack.api.get(path)) for _, path in sorted(API_PUBLIC)}
+    assert set(responses["/health"].json()) == {"status", "brain"}
+    for path, response in responses.items():
+        assert response.status_code == 200, path
+        assert not CLAIM_OR_SEAT.search(response.text), f"{path} leaks a claim, seat or token"
 
 
 @pytest.mark.parametrize("method,path", sorted(API_PROTECTED))
@@ -72,7 +93,7 @@ def test_every_protected_api_route_refuses_and_the_door_audits_it(run, method, p
     stack = Stack()
     make, acting, reason = CREDENTIALS[credential]
     cid = f"route-{credential}"
-    response = run(stack.api.request(method, path.format(claim_id=APPROVE_CLAIM),
+    response = run(stack.api.request(method, path.format(claim_id=APPROVE_CLAIM, clause_id="CLS-COL-001"),
                                      headers=_headers(make(stack), cid), json={}))
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "unauthenticated"

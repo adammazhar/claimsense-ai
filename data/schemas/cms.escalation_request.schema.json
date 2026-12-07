@@ -1,0 +1,40 @@
+{
+  "$defs": {
+    "EscalationTarget": {
+      "description": "Who a claim is escalated to (D-049).",
+      "enum": [
+        "siu",
+        "supervisor"
+      ],
+      "title": "EscalationTarget",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "An adjuster's request to escalate a claim. It carries no outcome: escalation decides nothing (D-049).\n\nIdempotent on claim_id + run_id + target: a replay returns the original escalation.",
+  "properties": {
+    "target": {
+      "$ref": "#/$defs/EscalationTarget"
+    },
+    "reason": {
+      "description": "Why, in the adjuster's words.",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "run_id": {
+      "description": "The recommendation run the escalation follows, or a fresh UUID.",
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target",
+    "reason",
+    "run_id"
+  ],
+  "title": "EscalationRequest",
+  "type": "object"
+}

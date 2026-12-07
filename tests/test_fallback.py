@@ -17,8 +17,8 @@ from conftest import APPROVE_CLAIM, DENY_CLAIM, ROUTE_CLAIM, Stack
 STAGES = [DOCUMENT_INTAKE, COVERAGE_CHECK, CLAIM_ASSESSMENT, DECISION_DRAFT]
 
 
-def fallback_run(run, claim_id: str, kind: str, stage: str = DECISION_DRAFT) -> dict:
-    stack = Stack(MockBrain(fault=Fault(kind, stage)), stage_timeout=0.2)
+def fallback_run(run, claim_id: str, kind: str, stage: str = DECISION_DRAFT, stage_timeout: float = 0.2) -> dict:
+    stack = Stack(MockBrain(fault=Fault(kind, stage)), stage_timeout=stage_timeout)
     return run(stack.recommend(claim_id)).json()
 
 
@@ -51,8 +51,11 @@ def test_a_stage_that_never_stops_searching_falls_back_and_its_tokens_are_counte
 @pytest.mark.parametrize("stage", [COVERAGE_CHECK, CLAIM_ASSESSMENT])
 def test_a_stage_that_searches_every_turn_still_answers_once_its_budget_is_spent(run, stage: str) -> None:
     """The live failure (D-024): gpt-4o-mini kept searching until the turn limit. The budget withdraws
-    the tool, so the model's next turn is its answer and the verdict stays the model's."""
-    response = fallback_run(run, APPROVE_CLAIM, "eager_search", stage)
+    the tool, so the model's next turn is its answer and the verdict stays the model's.
+
+    The stage takes about 12 ms. This test is about the turn budget, not time, so it doesn't use the
+    0.2 s timeout the timeout tests need: a GC pause late in a full run tripped it (2026-12-05)."""
+    response = fallback_run(run, APPROVE_CLAIM, "eager_search", stage, stage_timeout=5.0)
     assert response["verdict_source"] == "model", response.get("fallback_error")
     searched = [u for u in response["usage"] if u["stage"] == stage]
     assert searched[0]["requests"] == MAX_SEARCHES_PER_STAGE + 1

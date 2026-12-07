@@ -159,6 +159,16 @@ jobs:
             echo "the co-pilot reached the CMS without the door"; exit 1
           fi
           echo "refused, as it should be: only the door is on the backend network"
+      - name: The ops config is valid, and the running services serve /metrics and the page (D-047, D-048)
+        run: |
+          docker run --rm -v "$PWD/ops/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 \
+            check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "$PWD/ops/alertmanager:/etc/alertmanager:ro" --entrypoint amtool prom/alertmanager:v0.28.1 \
+            check-config /etc/alertmanager/alertmanager.yml
+          curl -fsS localhost:8000/metrics | grep -q '^http_requests_total{'
+          docker compose exec -T door python -c \
+            "import urllib.request as u; assert b'door_calls_total' in u.urlopen('http://localhost:8010/metrics').read()"
+          curl -fsS localhost:8000/ | grep -q '<title>ClaimSense co-pilot</title>'
       - name: Keep the audit trail of this run
         if: always()
         run: mkdir -p out && cp runtime/audit.jsonl out/ 2>/dev/null || true

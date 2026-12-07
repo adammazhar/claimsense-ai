@@ -1,0 +1,12 @@
+# Alertmanager for the ops profile (D-047). Alerts are held and shown here (127.0.0.1:9093) and on the
+# Grafana dashboard. Paging goes through the CloudWatch alarm's SNS email on the pilot host (D-048),
+# so no address or webhook secret is kept in this file.
+route:
+  receiver: dashboard
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: dashboard

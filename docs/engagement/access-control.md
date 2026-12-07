@@ -35,7 +35,7 @@ nothing.
 | Network | Compose `backend` network | Only the door can reach the systems of record | `test_no_direct_backend.py`, CI |
 | Prompt | Agent instructions | Advisory only | `test_jailbreak.py` (ignored by a jailbroken model, and still refused) |
 
-## Every route needs a token, except three that serve no claim data
+## Every route needs a token, except the ones that serve no claim data
 
 Every API route and every door tool refuses a call without a valid token with `401 unauthenticated`,
 before any tool or agent runs. The API doesn't refuse it locally: it passes the call to the door, so
@@ -45,11 +45,18 @@ themselves, so a new route fails the test until it's listed here.
 
 | Public route | Returns | Why it's public |
 |---|---|---|
-| API `GET /health` | `{"status", "brain"}` | Compose health check |
+| API `GET /health` | `{"status", "brain"}` | Compose and Caddy health checks |
+| API `GET /metrics` | Prometheus counts by route template, status, verdict source and outcome | Prometheus and the CloudWatch publisher (D-047). Caddy refuses it from outside the pilot host |
+| API `GET /`, `/app.js`, `/app.css` | The static page: no data until a seat token is entered | The adjuster's screen (D-048) |
 | Door `GET /health` | `{"status", "service", "tools"}`: tool names only | Compose health check (the door has no published port) |
+| Door `GET /metrics` | Prometheus counts by route template, tool and decision | Prometheus (D-047). The door has no published port |
 | Door `GET /.well-known/oauth-protected-resource/mcp` | RFC 9728 metadata: the resource and its issuer | Added by the MCP SDK; tells a client where to get a token |
 
-None of them returns claim, policy, document or seat data.
+None of them returns claim, policy, document or seat data. A metric label is a route template or a known
+tool name, never a raw path, claim or seat (`tests/test_metrics.py`).
+
+The protected API routes are `POST /v1/claims/{id}/recommendation`, `POST /v1/claims/{id}/escalation`
+(D-049) and `GET /v1/claims/{id}/clauses/{clause_id}` (D-048).
 
 ## Door tools
 
@@ -59,7 +66,9 @@ None of them returns claim, policy, document or seat data.
 | `get_policy(claim_id)` | PAS, as of the loss date | Pipeline code |
 | `get_claim_documents(claim_id)` | Document store | Pipeline code |
 | `search_clauses(claim_id, query)` | Clause library, on the claim's form | Coverage Check and Claim Assessment, the only model tool. Code binds `claim_id` to the request's claim; one a model names anyway goes to the gate |
-| `submit_draft_recommendation(claim_id, idempotency_key, draft)` | CMS, the one write | Pipeline code |
+| `get_clause(claim_id, clause_id)` | Clause library, on the claim's form; a clause carrying instructions is withheld | API code, for the page's cited wording (D-048). Never offered to a model |
+| `submit_draft_recommendation(claim_id, idempotency_key, draft)` | CMS, the draft write | Pipeline code |
+| `escalate_claim(claim_id, escalation)` | CMS, the only other write: to SIU or a supervisor, no outcome | API code (D-049). Idempotent on run and target; never a model |
 | `whoami()` | Seat registry | Pipeline code |
 
 ## Audit
@@ -77,6 +86,10 @@ A call refused for its token is audited too (D-043). Its row has:
   `expired_token`.
 
 No row holds a token or its hash.
+
+**The daily cap (D-048).** With `DOOR_DAILY_CAP` set (100 on the pilot host), each seat gets that many
+`get_claim` calls, one per recommendation, per UTC day. Past it the door refuses with `429 rate_limited`
+and an audit row with `reason=daily_cap`, before the claim is read or any model runs.
 
 Unauthenticated calls share one rate bucket at the door. With it empty they get `429`. Instead of a row
 each, one summary row per minute (`action=rate_limited`, `resource=door`) carries `suppressed_count`,
