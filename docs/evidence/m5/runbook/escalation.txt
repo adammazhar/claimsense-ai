@@ -1,0 +1,32 @@
+# Runbook procedure 3: escalate a flagged claim (CLM-2026-0011 to supervisor)
+# pilot https://98-87-22-206.sslip.io, run 2026-12-07T20:21:57Z
+
+2026-12-07T20:21:57Z GET /health -> 200 {'status': 'ok', 'brain': 'mock'}
+  [ok] the host runs the mock brain: this exercise costs $0
+
+2026-12-07T20:21:57Z 1. Read the recommendation (adj-004, the assigned adjuster)
+  POST /v1/claims/CLM-2026-0011/recommendation -> 200: outcome FLAG, status draft, verdict_source model, run_id cb732d32-00fd-4064-b673-0406dc4cd594
+  [ok] a recommendation with a run_id to escalate against
+
+2026-12-07T20:21:57Z 2. Escalate: POST /v1/claims/CLM-2026-0011/escalation {"target": "supervisor", "reason": "Runbook exercise: injury claim with a high estimate; supervisor review requested before any payment.", "run_id": "cb732d32-00fd-4064-b673-0406dc4cd594"}
+  -> 201 {"escalation": {"escalation_id": "2fdbcabb-e9b6-4972-85e5-c21ba3d33fea", "claim_id": "CLM-2026-0011", "target": "supervisor", "reason": "Runbook exercise: injury claim with a high estimate; supervisor review requested before any payment.", "run_id": "cb732d32-00fd-4064-b673-0406dc4cd594", "requested_by": "adj-004", "status": "open", "created_at": "2026-12-07T20:21:58.830018Z"}, "idempotent_replay": false}
+  [ok] 201 created: open, requested_by is the token's seat, no outcome
+
+2026-12-07T20:21:57Z 3. Replay the same request (a retried click)
+  -> 200 idempotent_replay=True same escalation_id=True
+  [ok] 200 replay: the original, not a second one
+
+2026-12-07T20:21:57Z 4. A seat outside the claim's scope tries the same (adj-001, physical damage)
+  -> 403 forbidden_scope
+  [ok] 403 forbidden_scope
+
+2026-12-07T20:21:57Z 5. Verify: the door's audit rows
+  {"ts": "2026-12-07T20:21:58.831851Z", "correlation_id": "rb-esc-1", "request_id": "req-1cf51260d245", "acting_identity": "adj-004", "role": "adjuster_bi", "action": "escalate_claim", "resource": "claim/CLM-2026-0011", "decision": "allow", "reason": "assigned_in_line"}
+  {"ts": "2026-12-07T20:21:58.932568Z", "correlation_id": "rb-esc-2", "request_id": "req-dbaaa8e4b2f8", "acting_identity": "adj-004", "role": "adjuster_bi", "action": "escalate_claim", "resource": "claim/CLM-2026-0011", "decision": "allow", "reason": "assigned_in_line"}
+  {"ts": "2026-12-07T20:21:59.055019Z", "correlation_id": "rb-esc-deny", "request_id": "req-eae0fbf5262f", "acting_identity": "adj-001", "role": "adjuster_pd", "action": "escalate_claim", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "claim_line_bodily_injury_outside_scope"}
+
+2026-12-07T20:22:01Z 6. Verify: the claim's escalations in the CMS (read on the host)
+  {"escalation_id": "2fdbcabb-e9b6-4972-85e5-c21ba3d33fea", "claim_id": "CLM-2026-0011", "target": "supervisor", "reason": "Runbook exercise: injury claim with a high estimate; supervisor review requested before any payment.", "run_id": "cb732d32-00fd-4064-b673-0406dc4cd594", "requested_by": "adj-004", "status": "open", "created_at": "2026-12-07T20:21:58.830018Z"}
+  [ok] exactly one supervisor escalation for this run in the CMS
+
+RESULT: PASSED

@@ -1,0 +1,29 @@
+# Runbook procedure 2: roll back to the known-good release (rehearsal)
+# pilot https://98-87-22-206.sslip.io, run 2026-12-07T20:23:35Z
+
+  [ok] 2026-12-07T20:23:35Z host brain is mock: traffic costs $0
+  deploy\release.env pins sha256:22dc5603595b... (pre-PR-B: NOT a rollback target; always pass -Digest)
+  /claimsense/release (live) = sha256:c4eb945e9a99...; the last good digest in docs/evidence/m5 is sha256:c4eb945e9a99...
+
+2026-12-07T20:23:46Z 1. Command: .\deploy\aws\aws_deploy.ps1 -Digest sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384
+  2026-12-07T20:23:48Z deploy_start  sha256:c4eb945e9a99...  (NOT the pinned release)
+  deploy: config at 2d530a9 (main) render-env: release sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384, brain mock, cap 100/seat/day, site 98-87-22-206.sslip.io alertmanager	Up 2
+  2026-12-07T20:24:04Z deploy_done   https://98-87-22-206.sslip.io/health -> status ok, brain mock
+
+2026-12-07T20:24:24Z 2. Verify
+  traffic during the rollback: {200: 20}
+  [ok] every request answered 200 (same digest: compose recreated nothing)
+  [ok] /health -> 200 {'status': 'ok', 'brain': 'mock'}
+  [ok] /claimsense/release is the good digest
+  [ok] Alertmanager: no active alert
+  
+  repo-copilot-1 ghcr.io/adammazhar/claimsense-ai Up About an hour (healthy)
+  repo-door-1 ghcr.io/adammazhar/claimsense-ai Up About an hour (healthy)
+  repo-cms-1 ghcr.io/adammazhar/claimsense-ai Up About an hour (healthy)
+  repo-documents-1 ghcr.io/adammazhar/claimsense-ai Up About an hour (healthy)
+  repo-pas-1 ghcr.io/adammazhar/claimsense-ai Up About an hour (healthy)
+  [ok] CloudWatch alarm: OK
+
+The real rollback under a live fault is the drill: incident-report-001.md (37 s to a healthy host).
+
+RESULT: PASSED

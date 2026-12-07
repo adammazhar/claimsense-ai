@@ -1,0 +1,18 @@
+# Runbook procedure 4: update the policy corpus (rehearsal, no content change)
+# pilot https://98-87-22-206.sslip.io, run 2026-12-07T20:25:02Z
+
+2026-12-07T20:25:02Z 1. Rebuild the fixtures from source: python scripts\build_fixtures.py
+  wrote data\synthetic\seats.json (13 records)
+  [ok] exit 0, and git diff on data/ is empty: the committed corpus is exactly what the source builds
+
+2026-12-07T20:25:02Z 2. Checks: python scripts\check_eval_cases.py
+  All deterministic values and labels are consistent.
+  [ok] the eval cases are consistent with the corpus
+
+2026-12-07T20:25:03Z 3. Verify on the pilot: every standard-form clause, read through /v1 as adj-004, matches the repo
+  [ok] form SYN-PA-01: 11/11 clauses served exactly as in data/synthetic/clauses.json
+
+Not run here: steps 4 to 6 of the procedure (eval cases for the change, a PR with the full-eval label,
+deploy by digest). They need a real content change, and the full gate costs about $4.50.
+
+RESULT: PASSED

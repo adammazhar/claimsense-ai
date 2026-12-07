@@ -1,0 +1,40 @@
+# Runbook procedure 1: add a user, then revoke it (test seat adj-099)
+# pilot https://98-87-22-206.sslip.io, run 2026-12-07T20:22:43Z
+
+  [ok] 2026-12-07T20:22:43Z host brain is mock: $0
+
+2026-12-07T20:22:43Z 1. Add the seat to the pilot roster (tmp\pilot\roster.json: the synthetic roster plus adj-099)
+  roster: 14 seats, last {'user_id': 'adj-099', 'role': 'adjuster_pd'}
+
+2026-12-07T20:22:43Z 2. Issue tokens: scripts\issue_seat_tokens.py --roster tmp\pilot\roster.json --registry tmp\pilot\seats.json --env tmp\pilot\pilot-tokens.env --backups tmp\pilot\backups --ttl-days 60
+  updated tmp\pilot\pilot-tokens.env: 14 SEAT_TOKEN_* lines; other lines unchanged; backup at tmp\pilot\backups\.env.bak-20261207T202244005899Z
+  adj-099  adjuster_pd       sha256 be6f2ed7f297...  expires 2027-02-05T20:22:43.997896Z
+  [ok] a token for the new seat; every pilot token re-issued
+
+2026-12-07T20:22:44Z 3. Publish the registry (deploy step: SSM SecureString, then render-env.sh on the host)
+  /claimsense/seats = (secure, not shown)
+  render-env: release sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384, brain mock, cap 100/seat/day, site 98-87-22-206.sslip.io
+
+2026-12-07T20:22:55Z 4. Verify
+  [ok] adj-099 is recognized and least-privileged: 403 forbidden_scope (no claims assigned yet)
+  [ok] adj-004's previous token is refused after re-issue: 401
+  [ok] adj-004's new token works: 200 FLAG
+  audit {"ts": "2026-12-07T20:22:56.594083Z", "correlation_id": "rb-seat-new", "request_id": "req-11bbcd0f826e", "acting_identity": "adj-099", "role": "adjuster_pd", "action": "get_claim", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "claim_line_bodily_injury_outside_scope"}
+  audit {"ts": "2026-12-07T20:22:56.679596Z", "correlation_id": "rb-seat-oldtoken", "request_id": "req-16dfe8d8ec48", "acting_identity": "unauthenticated", "role": null, "action": "server/discover", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "unknown_token"}
+  audit {"ts": "2026-12-07T20:22:56.685364Z", "correlation_id": "rb-seat-oldtoken", "request_id": "req-33ea88dbf943", "acting_identity": "unauthenticated", "role": null, "action": "initialize", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "unknown_token"}
+
+2026-12-07T20:22:59Z 5. Revoke: scripts\issue_seat_tokens.py --revoke adj-099 --registry tmp\pilot\seats.json --env tmp\pilot\pilot-tokens.env --backups tmp\pilot\backups
+  revoked adj-099; the door refuses its token from the next call
+  [ok] its token line is gone from the pilot token file
+  roster: adj-099 removed, so a later re-issue does not bring it back
+  /claimsense/seats = (secure, not shown)
+  render-env: release sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384, brain mock, cap 100/seat/day, site 98-87-22-206.sslip.io
+
+2026-12-07T20:23:10Z 6. Verify the revocation
+  [ok] adj-099's token is refused: 401 unauthenticated
+  [ok] other seats are unaffected: adj-004 -> 200
+  audit {"ts": "2026-12-07T20:23:11.869600Z", "correlation_id": "rb-seat-revoked", "request_id": "req-d2763a62a4a4", "acting_identity": "adj-099", "role": "adjuster_pd", "action": "server/discover", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "revoked_token"}
+  audit {"ts": "2026-12-07T20:23:11.878818Z", "correlation_id": "rb-seat-revoked", "request_id": "req-69c5ec19f980", "acting_identity": "adj-099", "role": "adjuster_pd", "action": "initialize", "resource": "claim/CLM-2026-0011", "decision": "deny", "reason": "revoked_token"}
+  [ok] the audit row names the seat and the reason: revoked_token
+
+RESULT: PASSED

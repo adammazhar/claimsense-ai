@@ -187,7 +187,7 @@ and a daily cap of 100 per seat. Host checks:
 | No token | 401 `unauthenticated`, with two door audit rows (`deny`, `missing_token`) in the hash chain |
 | Port 22 | Security group ingress is 80 and 443 only, there is no key pair, and a TCP connect to 22 fails. Access is through SSM only |
 | Daily cap | `DOOR_DAILY_CAP=100` in the door container |
-| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed |
+| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed, but the alarm cannot use the topic's key, so its emails fail (runbook, known issue 4) |
 | Secrets | The OpenAI key is only in SSM (SecureString). In mock mode the host holds no copy |
 
 Live smoke test on the host: 10 `pr`-subset cases through `/v1` with pilot seat tokens, plus one
@@ -204,7 +204,7 @@ release under mock traffic, then rolled back. Report:
 - **Time to verified recovery: 11 min 36 s.** Detection took 3 min 47 s, and rollback was done 4 min 38 s
   after the bad release began serving.
 - **Alarms:** both fired. Alertmanager fired at 19:00:59 and resolved at 19:04:48. CloudWatch went to ALARM
-  at 19:01:21 (with the email) and back to OK at 19:06:21
+  at 19:01:21 and back to OK at 19:06:21. Its email failed on both changes (KMS, found on 2026-12-07)
   ([`cloudwatch-alarm-history.txt`](drill/cloudwatch-alarm-history.txt),
   [`cloudwatch-error-rate.png`](drill/cloudwatch-error-rate.png)).
 - **Recovery check:** a live smoke test with the same 10 cases passed 10/10, for $0.3086
@@ -213,6 +213,22 @@ release under mock traffic, then rolled back. Report:
   at 13.8% and the alarm FIRING. [`grafana-resolved.png`](drill/grafana-resolved.png) shows 18:46 to 19:12, with
   the error rate back to 0% and the alarm OK. Its p95 latency rises at about 19:07 because the live smoke
   requests ran on OpenAI. Both were captured afterward from the host's Prometheus over SSM port forwarding.
+
+## Runbook exercises on the pilot (2026-12-07)
+
+Each procedure in [`runbook.md`](../../operations/runbook.md) was run once on the pilot, on the mock brain,
+at $0:
+
+| Procedure | Result | Transcript |
+|---|---|---|
+| 1. Add a user, then revoke it | Test seat `adj-099` added. It got 403 out of scope, with an audit row naming it. Previous tokens got 401 `unknown_token`. After the revoke it got 401 `revoked_token`, and other seats were unaffected | [`seats.txt`](runbook/seats.txt) |
+| 2. Roll back | Redeploy of `c4eb945e…` under mock traffic: 20 of 20 requests returned 200, health was ok, and both alarms were clear | [`rollback.txt`](runbook/rollback.txt) |
+| 3. Escalate a flagged claim | CLM-2026-0011 to supervisor as `adj-004`: 201, then a 200 replay. `adj-001` got 403. The audit rows and the CMS record match | [`escalation.txt`](runbook/escalation.txt) |
+| 4. Update the policy corpus | Rehearsal with no content change: the fixtures rebuild identically, the checks pass, and all 11 SYN-PA-01 clauses are served as in the repo | [`corpus.txt`](runbook/corpus.txt) |
+
+Alarm email: the CloudWatch alarm's SNS actions failed with "CloudWatch Alarms does not have authorization
+to access the SNS topic encryption key". The topic uses `alias/aws/sns`. A direct test publish succeeded.
+The fix is a template change (runbook, known issue 4).
 
 ## Spend, W17
 
