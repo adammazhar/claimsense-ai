@@ -5,14 +5,14 @@ built from an unmerged branch that never ran CI, replaced the good release `sha2
 recommendation for a claim with a photo document returned HTTP 500.
 
 **DETECTION.** `ClaimSenseErrorRateHigh` (5xx plus fallback verdicts over recommendations, above 5% for
-2 min) fired in Alertmanager, then CloudWatch, which emailed. Trace: failing request `drill-00331`; its door
+2 min) fired in Alertmanager, then CloudWatch (its SNS email failed; see the runbook). Trace: failing request `drill-00331`; its door
 rows show the reads allowed and no draft, and the co-pilot log names `pipeline.py:239 _claim_file: TypeError`.
 
 **TIMELINE** (UTC). Records: [`drill-timeline.jsonl`](../evidence/m5/drill-timeline.jsonl), [`m5/drill/`](../evidence/m5/drill/).
 
 | Time | Event | Time | Event |
 |---|---|---|---|
-| 18:50:00 | Mock traffic, 30/min, 8 seats | 19:01:21 | CloudWatch ALARM, email sent |
+| 18:50:00 | Mock traffic, 30/min, 8 seats | 19:01:21 | CloudWatch ALARM (email failed) |
 | **18:57:12** | **Bad release serving** | **19:01:50** | **Rollback done** (37 s) |
 | 18:58:59 | Rule pending (ratio > 5%) | 19:04:48 | Alertmanager resolved |
 | **19:00:59** | **First alarm** (Alertmanager) | 19:06:21 | CloudWatch OK |
