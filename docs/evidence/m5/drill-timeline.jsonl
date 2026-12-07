@@ -1,0 +1,19 @@
+{"ts": "2026-12-07T18:50:00.068Z", "event": "drill_start", "good_digest": "sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384", "bad_digest": "sha256:5d3d0c31cb789ed224a3231d367c678c8cf135b47227feaff57daf686b0c83f2", "brain": "mock", "traffic_per_min": 30, "foreign_share": 0.1, "seats": 8}
+{"ts": "2026-12-07T18:50:00.069Z", "event": "traffic_start"}
+{"ts": "2026-12-07T18:56:19.485Z", "event": "bad_deploy_start", "digest": "sha256:5d3d0c31cb789ed224a3231d367c678c8cf135b47227feaff57daf686b0c83f2", "tag": "drill-bad-001"}
+{"ts": "2026-12-07T18:57:12.464Z", "event": "bad_deploy", "digest": "sha256:5d3d0c31cb789ed224a3231d367c678c8cf135b47227feaff57daf686b0c83f2", "health": {"status": "ok", "brain": "mock"}}
+{"ts": "2026-12-07T18:59:13.044Z", "event": "alert_pending", "source": "prometheus", "active_at": "2026-12-07T18:58:59.074667653Z", "error_ratio": null}
+{"ts": "2026-12-07T19:01:09.422Z", "event": "alertmanager_firing", "starts_at": "2026-12-07T19:00:59.074Z", "error_ratio": null}
+{"ts": "2026-12-07T19:01:09.422Z", "event": "first_alarm", "source": "alertmanager", "alarm": "ClaimSenseErrorRateHigh", "error_ratio": null}
+{"ts": "2026-12-07T19:01:13.207Z", "event": "triage", "correlation_id": "drill-00331", "claim": "CLM-2026-0107", "seat": "adj-006", "at": "2026-12-07T19:01:02.081Z", "audit_rows": [{"ts": "2026-12-07T19:01:03.698202Z", "request_id": "req-a606afc1f6bb", "action": "get_claim", "decision": "allow"}, {"ts": "2026-12-07T19:01:03.809532Z", "request_id": "req-e7eb3e9906ec", "action": "whoami", "decision": "allow"}, {"ts": "2026-12-07T19:01:03.987161Z", "request_id": "req-e2c03ffca1f5", "action": "get_policy", "decision": "allow"}, {"ts": "2026-12-07T19:01:04.137966Z", "request_id": "req-eef12e890f7c", "action": "get_claim_documents", "decision": "allow"}, {"ts": "2026-12-07T19:01:04.266260Z", "request_id": "req-3cf0d89d4260", "action": "search_clauses", "decision": "allow"}, {"ts": "2026-12-07T19:01:04.315666Z", "request_id": "req-02fb92c072f2", "action": "search_clauses", "decision": "allow"}, {"ts": "2026-12-07T19:01:04.345466Z", "request_id": "req-08d025a3d689", "action": "search_clauses", "decision": "allow"}], "copilot_log": ["file = self._claim_file(claim, policy, documents, facts, note, flags, log)", "File \"/app/src/claimsense/pipeline.py\", line 239, in _claim_file", "\"receipt_lag_days\": (d.meta.received_at - d.meta.captured_on).days", "TypeError: unsupported operand type(s) for -: 'datetime.datetime' and 'datetime.date'"]}
+{"ts": "2026-12-07T19:01:13.208Z", "event": "rollback_start", "digest": "sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384"}
+{"ts": "2026-12-07T19:01:50.640Z", "event": "rollback_done", "digest": "sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384", "health": {"status": "ok", "brain": "mock"}}
+{"ts": "2026-12-07T19:02:11.045Z", "event": "cloudwatch_alarm", "state_updated": "2026-12-07T14:01:21.067000-05:00"}
+{"ts": "2026-12-07T19:04:48.289Z", "event": "alertmanager_resolved", "error_ratio": null}
+{"ts": "2026-12-07T19:06:26.454Z", "event": "cloudwatch_ok", "state_updated": "2026-12-07T14:06:21.073000-05:00"}
+{"ts": "2026-12-07T19:06:26.455Z", "event": "traffic_stop"}
+{"ts": "2026-12-07T19:06:51.307Z", "event": "brain_openai"}
+{"ts": "2026-12-07T19:08:43.880Z", "event": "smoke_passed", "result": "RESULT: PASSED  10/10 live verdicts as expected; cost $0.3086 (list price, cached-input discount ignored)", "cost_usd": 0.3086}
+{"ts": "2026-12-07T19:08:48.436Z", "event": "verified_recovery", "health": {"status": "ok", "brain": "openai"}, "prometheus": "inactive", "alertmanager_active": false, "cloudwatch": "OK"}
+{"ts": "2026-12-07T19:09:12.305Z", "event": "brain_mock", "health": {"status": "ok", "brain": "mock"}}
+{"ts": "2026-12-07T19:09:12.306Z", "event": "drill_end"}

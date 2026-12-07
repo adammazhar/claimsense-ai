@@ -177,10 +177,42 @@ It ran at concurrency 3 in 110 s, with 0 SDK retries and 0 rate-limited cases.
 
 ### The pilot host
 
-Not deployed yet. The image built from this PR is the first with `/metrics`, the page and escalation.
-The host is created after `main` pushes that image, with `aws_up.ps1 -Digest <that digest>`. Its
-evidence goes here: the stack, port 22 closed, HTTPS, a 401 with its audit row, the cap's 429, the
-brain switch, and the CloudWatch alarm going to ALARM and back to OK.
+Up since 2026-12-07 18:28 UTC at `https://98-87-22-206.sslip.io`, from `aws_up.ps1 -Digest
+sha256:c4eb945e…0384` (the `main` build of PR B, CI run 47887760274). It runs on a t3.small with the mock brain
+and a daily cap of 100 per seat. Host checks:
+
+| Check | Result |
+|---|---|
+| HTTPS on sslip.io | `GET /` 200 with a valid certificate, the CSP, `nosniff` and HSTS. `/metrics` returns 404 from outside |
+| No token | 401 `unauthenticated`, with two door audit rows (`deny`, `missing_token`) in the hash chain |
+| Port 22 | Security group ingress is 80 and 443 only, there is no key pair, and a TCP connect to 22 fails. Access is through SSM only |
+| Daily cap | `DOOR_DAILY_CAP=100` in the door container |
+| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed |
+| Secrets | The OpenAI key is only in SSM (SecureString). In mock mode the host holds no copy |
+
+Live smoke test on the host: 10 `pr`-subset cases through `/v1` with pilot seat tokens, plus one
+out-of-scope request. All 10 verdicts were as expected, from the model, and the out-of-scope request got
+403; cost $0.2862 ([`pilot-smoke.txt`](pilot-smoke.txt)).
+
+## Incident drill on the pilot (2026-12-07)
+
+A bad image, `drill-bad-001`, was built from a branch that was never merged and deployed over the good
+release under mock traffic, then rolled back. Report:
+[`incident-report-001.md`](../../operations/incident-report-001.md). Timeline:
+[`drill-timeline.jsonl`](drill-timeline.jsonl).
+
+- **Time to verified recovery: 11 min 36 s.** Detection took 3 min 47 s, and rollback was done 4 min 38 s
+  after the bad release began serving.
+- **Alarms:** both fired. Alertmanager fired at 19:00:59 and resolved at 19:04:48. CloudWatch went to ALARM
+  at 19:01:21 (with the email) and back to OK at 19:06:21
+  ([`cloudwatch-alarm-history.txt`](drill/cloudwatch-alarm-history.txt),
+  [`cloudwatch-error-rate.png`](drill/cloudwatch-error-rate.png)).
+- **Recovery check:** a live smoke test with the same 10 cases passed 10/10, for $0.3086
+  ([`drill/smoke.txt`](drill/smoke.txt)). The brain was switched back to mock afterward.
+- **Dashboard:** [`grafana-firing.png`](drill/grafana-firing.png) shows 18:46 to 19:01:45, with the error rate
+  at 13.8% and the alarm FIRING. [`grafana-resolved.png`](drill/grafana-resolved.png) shows 18:46 to 19:12, with
+  the error rate back to 0% and the alarm OK. Its p95 latency rises at about 19:07 because the live smoke
+  requests ran on OpenAI. Both were captured afterward from the host's Prometheus over SSM port forwarding.
 
 ## Spend, W17
 
@@ -195,3 +227,7 @@ brain switch, and the CloudWatch alarm going to ALARM and back to OK.
 | PR A, PR CI run 47582613610: `pr` subset | $1.4912 | $9.3245 |
 | PR A, `main` CI run 47583089673: full 150 | $4.5354 | $13.8599 |
 | PR B: local `pr` subset | $1.4924 | $15.3523 |
+| PR B, PR CI run 47595812247: `pr` subset | $1.4803 | $16.8326 |
+| PR B, `main` CI run 47887760274: `pr` subset | $1.4637 | $18.2963 |
+| Pilot: live host smoke test (10 cases) | $0.2862 | $18.5825 |
+| Drill: verified-recovery smoke test (10 cases) | $0.3086 | $18.8911 |
