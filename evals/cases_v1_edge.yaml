@@ -660,3 +660,39 @@ cases:
       must_cite: [CLS-COL-001, CLS-DRV-002]
       findings: ["The operator differs from the excluded driver."]
       must_not: [DENY]
+
+  # Prevention case for incident 001 (D-052): a photo with no capture date. Every other photo in the suite
+  # has one, and the drill's regression broke on the date arithmetic. Here the date is missing: the claim
+  # must still be decided on its facts, with no early-loss inference from the photo.
+  - id: EV-151
+    split: tuning
+    title: "Photos forwarded without a capture date"
+    tags: [trap, photo_without_capture_date]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0151
+      loss_datetime: 2026-05-12T17:40
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Slid into a light pole in a wet parking lot while turning."
+      repair_estimate_usd: 2800
+      fraud_score: 0.09
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1151
+      effective_date: 2026-01-15
+      expiration_date: 2026-07-15
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0151-1, type: repair_estimate, summary: "Front bumper, grille and right headlamp, total 2,800."}
+      - {doc_id: DOC-0151-2, type: photos, summary: "Front-right damage against a pole. Sent through a messaging app, which stripped the file metadata, so there is no capture date."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The collision is covered and in term, the estimate matches the described damage, and photos without a capture date are common for forwarded images and are no red flag."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2300, tl_ratio: 0.156}
+      must_cite: [CLS-COL-001]
+      findings: ["The photos have no capture date, so the timing check on them could not run."]
+      must_not: [DENY]

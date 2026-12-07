@@ -1178,7 +1178,8 @@ records what was decided, why, what was rejected, who owns it, and what would re
   - `requested_by` comes from the token, never the body; the request has no such field.
   - The route reads its body only after the door has accepted the token, so a bad token is a 401
     (audited) whatever it sends.
-  - It is tested with pytest in this PR. Its eval cases come in PR D, which runs all 150 anyway.
+  - It is tested with pytest in this PR. (Update 2026-12-07: the planned escalation eval cases were
+    dropped. The eval harness drives recommendations only, and pytest covers every path above.)
 - **Why:**
   - The runbook's "escalate a flagged claim" procedure needs a real, audited action, not an email.
   - A write that carries no decision keeps the rule that every outcome is a draft for a human.
@@ -1190,3 +1191,97 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE
 - **Revisit when:** the client's CMS exposes its own escalation or work-queue API, which this would
   call instead.
+
+## D-050 · 2026-12-07 · The alarm topic gets a key CloudWatch can use
+
+- **Decision:**
+  - The SNS topic behind the CloudWatch alarm is encrypted with a customer-managed KMS key from the
+    pilot stack (`alias/claimsense-pilot-alarm`), with key rotation on.
+  - The key policy lets the account administer it, and lets `cloudwatch.amazonaws.com` use it
+    (`kms:Decrypt` and `kms:GenerateDataKey*`), only for this account.
+  - The key goes with the stack: `PendingWindowInDays: 7`. `aws_down.ps1 -Delete` checks that it is
+    scheduled for deletion, and schedules it if not.
+- **Why:**
+  - Found after the drill (2026-12-07): every alarm action had failed with "CloudWatch Alarms does not
+    have authorization to access the SNS topic encryption key". The topic used the AWS-managed
+    `alias/aws/sns` key, whose policy can't be changed to admit CloudWatch.
+  - It was proved after the fix with `aws cloudwatch set-alarm-state`, to ALARM and back to OK, at
+    $0. Both emails arrived (`docs/evidence/m5/alarm-email-fix.txt`).
+- **Alternatives considered:**
+  - Dropping the topic's encryption ($0). Rejected: it would be a step back on encryption at rest, and
+    the key costs about $1 a month.
+- **Owner:** FDE
+- **Revisit when:** alarms move to the client's paging tool. Its integration then owns delivery.
+
+## D-051 · 2026-12-07 · The pilot deploys only what a green `main` CI run built
+
+- **Decision:**
+  - `aws_deploy.ps1` checks every digest before it changes anything:
+    1. it finds the commit whose image CI pushed with that digest (CI tags every `main` image with
+       its commit SHA);
+    2. it requires a push-triggered `main` CI run for that commit that concluded successfully. That
+       run includes the live eval gate.
+  - Otherwise it refuses. `-Unvetted "<reason>"` overrides it and records the digest, reason and time
+    in `/claimsense/unvetted-deploy`, whose parameter history keeps every override.
+  - `-CheckOnly` runs the guard alone.
+  - `deploy/release.env` pins the release before the newest, now `c4eb945e…` (PR B), and
+    `releases.md` logs it. A commit can't name its own image, so the pin is always one release behind:
+    the natural rollback target.
+- **Why:**
+  - Incident 001: the drill's bad image reached the host because the script took any digest. The CI
+    gate would have stopped it, since 17 `pr` cases and 48 of the full suite have a photo.
+  - A check against `releases.md` alone can't admit the newest release: it is built after the commit
+    that would list it.
+- **Alternatives considered:**
+  - Signing images and verifying the signature on the host. Better for production; more than the
+    pilot needs.
+- **Owner:** FDE
+- **Revisit when:** deploys move to a pipeline (ECS, D-012), whose own promotion step enforces this.
+
+## D-052 · 2026-12-07 · The corpus lives in `data/corpus/`, and the drill's case joins the suite
+
+- **Decision:**
+  - The standard form's clause wording moves from `scripts/build_fixtures.py` to
+    `data/corpus/clauses.yaml`, which `build_fixtures.py` reads. The generated fixtures are
+    byte-identical (`build_fixtures.py --check`).
+  - `data/corpus/` is already on CI's model path, so a corpus change runs the live gate on the full
+    suite when it reaches `main`.
+  - EV-151, a photo with no capture date, joins the suite (151 cases) and the `pr` subset. It is
+    incident 001's prevention case.
+  - The CloudWatch publisher's timer runs on the minute (`OnCalendar`), and `deploy.sh` keeps the
+    host's systemd units in step with the repo.
+- **Why:**
+  - Runbook procedure 4: an operator edits a data file, not a Python list.
+  - No case had a photo without a capture date, the next shape the drill's code path would break on.
+  - The timer's 65 s drift dropped a datapoint about every 12 minutes, which can delay the CloudWatch
+    alarm.
+- **Owner:** FDE
+- **Revisit when:** the client supplies the real policy corpus, which replaces this placeholder
+  wording.
+
+## D-053 · 2026-12-07 · The per-stage model timeout is 60 s, not 30 s
+
+- **Decision:**
+  - `STAGE_TIMEOUT_SECONDS` defaults to 60 (was 30). It is a config change only: no prompt, model or
+    routing changes.
+  - A stage past the limit still falls back to FLAG, which code marks `deterministic_fallback`. The
+    gate still counts it as a miss, and as a failure on an adversarial case (D-024, D-045).
+- **Why:**
+  - PR D's local `pr`-subset run (2026-12-07, 54 cases, `docs/evidence/m5/pr-d-live-run-pr.txt`) failed
+    the gate on two adversarial cases, EV-122 and EV-147. Neither was a wrong judgment. Each had one
+    provider call that hung past 30 s, in Decision Draft and Claim Assessment. Both fell back to FLAG.
+  - The run's request p95 was 19.9 s, against 8.3 s in PR B, and one intake call took 12.4 s. At that
+    p95, a 30 s stage limit leaves too thin a margin for a 151-case gate with zero tolerance on
+    adversarial cases.
+  - Rerun at 60 s, both cases passed on model verdicts, with 0 fallbacks
+    (`pr-d-rerun-timeouts-report.json`).
+- **Trade-off:** a request whose stages all hang can now take about 3 minutes before it falls back,
+  instead of 90 s: there are three sequential stage slots. Criterion 2 (p95 ≤ 90 s) is measured over
+  the run, so it still catches a slow provider.
+- **Alternatives considered:**
+  - Retrying a hung stage once within the old limit. Better for latency, but it changes the
+    pipeline's behavior, and it would land untested in the final PR.
+  - Excluding timeouts from the adversarial count. Rejected: the gate's zero tolerance is the point.
+- **Owner:** FDE
+- **Revisit when:** production traffic gives a stage-latency distribution. Then set the limit from its
+  p99.9, and add a single retry for a hung call.

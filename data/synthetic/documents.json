@@ -2597,6 +2597,28 @@
   },
   {
     "meta": {
+      "doc_id": "DOC-0151-1",
+      "claim_id": "CLM-2026-0151",
+      "type": "repair_estimate",
+      "received_at": "2026-05-13T11:00:00Z",
+      "captured_on": null,
+      "sha256": "cbf4bfbfa8a4570105ace09976bd455657ded3fc192938be7a5eeb3412fe0d6b"
+    },
+    "text": "Front bumper, grille and right headlamp, total 2,800."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0151-2",
+      "claim_id": "CLM-2026-0151",
+      "type": "photos",
+      "received_at": "2026-05-13T11:00:00Z",
+      "captured_on": null,
+      "sha256": "a3e7290993a7ea26aca75f3ca747e767641dcd40571ae1eefef6d1c23a1ac216"
+    },
+    "text": "Front-right damage against a pole. Sent through a messaging app, which stripped the file metadata, so there is no capture date."
+  },
+  {
+    "meta": {
       "doc_id": "DOC-0121-1",
       "claim_id": "CLM-2026-0121",
       "type": "police_report",

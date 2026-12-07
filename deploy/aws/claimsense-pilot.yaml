@@ -146,11 +146,43 @@ Resources:
       Timeout: "1800"
 
   # ------------------------------------------------------------------ the alarm
+  # The topic is encrypted with a key of our own (D-050). CloudWatch alarms can't use the AWS-managed
+  # alias/aws/sns key, whose policy can't be changed, so every alarm email failed with it.
+  AlarmKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Description: ClaimSense pilot alarm topic. Lets CloudWatch alarms publish to the encrypted SNS topic.
+      EnableKeyRotation: true
+      PendingWindowInDays: 7   # aws_down.ps1 -Delete schedules deletion; 7 days is the shortest window
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdministers
+            Effect: Allow
+            Principal: {AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"}
+            Action: "kms:*"
+            Resource: "*"
+          - Sid: CloudWatchAlarmsPublish
+            Effect: Allow
+            Principal: {Service: cloudwatch.amazonaws.com}
+            Action: ["kms:Decrypt", "kms:GenerateDataKey*"]
+            Resource: "*"
+            Condition:
+              StringEquals: {"aws:SourceAccount": !Ref "AWS::AccountId"}
+
+  AlarmKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/claimsense-pilot-alarm
+      TargetKeyId: !Ref AlarmKey
+
   AlarmTopic:
     Type: AWS::SNS::Topic
     Properties:
       DisplayName: ClaimSense alarm
-      KmsMasterKeyId: alias/aws/sns
+      KmsMasterKeyId: !GetAtt AlarmKey.Arn
 
   AlarmEmailSubscription:
     Type: AWS::SNS::Subscription
@@ -191,3 +223,6 @@ Outputs:
       - Dashed: !Join ["-", !Split [".", !Ref PublicIp]]
   AlarmName:
     Value: !Ref ErrorRateAlarm
+  AlarmKeyId:
+    Description: The alarm topic's KMS key; aws_down.ps1 -Delete checks it is scheduled for deletion
+    Value: !Ref AlarmKey

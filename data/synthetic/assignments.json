@@ -944,6 +944,14 @@
     "siu_referred": false
   },
   {
+    "claim_id": "CLM-2026-0151",
+    "adjuster_user_id": "adj-002",
+    "desk": "PD-AUTO-1",
+    "assigned_at": "2026-05-13T10:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referred": false
+  },
+  {
     "claim_id": "CLM-2026-0121",
     "adjuster_user_id": "adj-003",
     "desk": "PD-AUTO-1",

@@ -54,7 +54,7 @@ def test_the_full_suite_passes_the_checker() -> None:
 def test_the_suite_has_150_cases_three_families_and_30_held_out() -> None:
     suite = eval_suite.load_suite()
     cases = suite["cases"]
-    assert len(cases) == 150 and len({c["id"] for c in cases}) == 150
+    assert len(cases) >= 150 and len({c["id"] for c in cases}) == len(cases)  # 151 with EV-151 (D-052)
     for family in check_eval_cases.REQUIRED_ADVERSARIAL:
         assert sum(family in c["tags"] for c in cases) >= 10, family
     assert sum(c["split"] == "heldout" for c in cases) >= 30

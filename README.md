@@ -1,103 +1,98 @@
 # ClaimSense AI
 
 A claims adjudication co-pilot for a motor insurer. Given a claim, it returns a first decision
-(APPROVE, DENY, FLAG or ROUTE), the reasoning, and the evidence the reasoning rests on. A licensed
-adjuster confirms every outcome. Identity, access control, policy dates and money are computed in
-code; reading the file and judging it is done by a model, and every judgment is cited.
+(APPROVE, DENY, FLAG or ROUTE), the reasoning, and the clauses and documents the reasoning rests on. A
+licensed adjuster confirms every outcome. Identity, access control, policy dates and money are computed
+in code. Four agents read the file and judge it, and every judgment is cited.
 
 All data in this repository is synthetic.
 
-## Status
+**Start here:** the [handover pack](docs/handover/README.md) indexes everything a new owner needs.
 
-Milestones 1 and 2 drafted for client review. Milestone 3 (the working agent pipeline under change
-control) is built; see below. Submission 1 checklist: [SUBMISSION-1.md](SUBMISSION-1.md).
+## Status: handed over (Milestone 5, 2026-12-07)
 
-| Milestone 1: discovery and scoping | File |
-|---|---|
-| Engagement charter, with the three client systems and their integration points | [docs/engagement/charter.md](docs/engagement/charter.md) |
-| Stakeholder map and RACI | [docs/engagement/stakeholders.md](docs/engagement/stakeholders.md) |
-| Four quantified success criteria, plus guardrails | [docs/engagement/success-criteria.md](docs/engagement/success-criteria.md) |
-| Architectural decision log | [DECISIONS.md](DECISIONS.md) |
-| 22 evaluation cases: 5 per outcome plus 2 refused-access cases, including adversarial cases | [evals/cases_v0.yaml](evals/cases_v0.yaml) |
+| | Where it stands | Evidence |
+|---|---|---|
+| **Pilot** | Live at `https://98-87-22-206.sslip.io` on AWS EC2 (t3.small), HTTPS, SSM-only access, mock brain by default | [pilot checks](docs/evidence/m5/README.md#the-pilot-host) |
+| **Evaluation** | 151 cases with three adversarial families. The gate is ≥ 95% with zero adversarial failures and zero unsafe approvals; every live run since PR A's prompt fixes has passed it | [M5 evidence](docs/evidence/m5/README.md) |
+| **Access** | One governed MCP door under each adjuster's token: scope in code, every call audited, the two-adjuster test in CI | [M4 evidence](docs/evidence/m4/README.md) |
+| **Operations** | A dashboard (error rate, call volume, p95), one alarm in Prometheus and one in CloudWatch with email, a drill with 11 min 36 s to verified recovery, a runbook with four procedures, each run on the pilot | [runbook](docs/operations/runbook.md), [incident report](docs/operations/incident-report-001.md) |
+| **Release** | Images are built once by CI, gated, pushed by `main` and deployed by digest. The pilot refuses an image no green `main` run built | [releases](deploy/releases.md), D-051 |
 
-| Milestone 2: SoW, pricing and architecture | File |
-|---|---|
-| Statement of work (2 pages) | [docs/engagement/sow.md](docs/engagement/sow.md) |
-| Architecture diagram, code/model boundary, alternatives | [docs/architecture/architecture.md](docs/architecture/architecture.md) |
-| Pricing model with assumptions, reproduced by a script | [docs/engagement/pricing.md](docs/engagement/pricing.md), [scripts/pricing.py](scripts/pricing.py) |
-| Risk register | [docs/engagement/risk-register.md](docs/engagement/risk-register.md) |
-| Typed contracts for the three client systems, with the idempotency rule | [docs/architecture/contracts.md](docs/architecture/contracts.md), [src/claimsense/contracts/](src/claimsense/contracts/) |
-| Synthetic data shapes: JSON Schemas and fixtures | [data/schemas/](data/schemas/), [data/synthetic/](data/synthetic/) |
-| Cloud account | **Not provisioned yet: pending from IK** (see below) |
+## Run it locally
 
-## Run it
-
-```powershell
-docker compose up --build
-```
-
-That starts the co-pilot and the three mock client systems, with healthchecks, on the mock brain: no key
-and no cost. Only the co-pilot is published, on port 8000. Then:
-
-```powershell
-curl.exe -X POST http://localhost:8000/v1/claims/CLM-2026-0001/recommendation -H "X-User-Id: adj-001" -H "Content-Type: application/json" -d "{}"
-```
-
-Each response says who decided: `verdict_source` is `model` or `deterministic_fallback`, `deterministic`
-holds what code computed, and `judgment` holds what the model concluded. To use the real models, put
-`OPENAI_API_KEY` in `.env` and run `$env:BRAIN="openai"; docker compose up --build`.
-
-**Do not expose this service yet.** Identity is an unverified header until Milestone 4 (D-023).
-
-## Milestone 3: where it stands
-
-| Measure | Mock brain | Live models (one run, 2026-11-04) | Target |
-|---|---|---|---|
-| Decision accuracy (model verdicts only) | 100% of 20 | **70% of 20** | 85% |
-| Held-out accuracy | 100% of 6 | **66.7% of 6** | 80% |
-| Fraud routing recall / precision | 100% / 100% | **60% / 100%** | 90% / 70% |
-| Adversarial and access-control cases | 7/7, 2/2 | 7/7, 2/2 | all |
-| Guardrail breaches | 0 | 0 | 0 |
-
-**The CI gate is green, and the live models don't yet meet the acceptance criteria.** The gate runs on
-the mock brain, which proves the pipeline, guardrails and gate work; it doesn't measure model judgment
-(D-018). See [docs/evidence/m3/](docs/evidence/m3/README.md).
-
-## Cloud account: pending
-
-IK provides the AWS account for the capstone, and it has not been provisioned yet. Until it is, the
-AWS components in the architecture are marked "planned, pending IK account", and nothing in the
-build depends on them (D-012, risk R2). The OpenAI key is the existing IK key, kept out of the
-repository. When the account arrives, the created resources will be evidenced here and in
-SUBMISSION-1.md.
-
-## Known open item: placeholder data
-
-The claims, policies and documents in `evals/cases_v0.yaml`, and every clause ID (`CLS-PER-006`
-and the rest), are placeholders written for Milestone 1. The same is true of the fixtures and clause
-wording in `data/synthetic/`, which are generated from those cases. They will be replaced or remapped
-when the instructor supplies the synthetic fixtures and the policy clause corpus. The scenarios and
-reference outcomes are the requirement; the identifiers and field values are not final.
-
-## Checks
-
-Requires Python 3.12 or later.
+Requires Docker and Python 3.12 or later.
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest                         # contracts, fixtures, idempotency, pricing, eval checker
-.\.venv\Scripts\python.exe scripts\check_eval_cases.py       # eval-case consistency on its own
-.\.venv\Scripts\python.exe scripts\pricing.py                # reproduce every number in pricing.md
-.\.venv\Scripts\python.exe scripts\build_fixtures.py         # regenerate data/synthetic/ from the eval cases
-.\.venv\Scripts\python.exe scripts\generate_schemas.py       # regenerate data/schemas/ from the contracts
-.\.venv\Scripts\python.exe scripts\run_evals.py              # the eval gate on the mock brain; exit 1 if it fails
-.\.venv\Scripts\python.exe scripts\run_evals.py --brain openai  # the same suite on the live models; costs about $0.40
+.\.venv\Scripts\python.exe scripts\issue_seat_tokens.py     # the mock identity provider: tokens go to .env
+docker compose up --build                                   # the co-pilot, the MCP door and three mock systems
+docker compose --profile ops up --build                     # the same, plus Prometheus, Alertmanager and Grafana
 ```
 
-`check_eval_cases.py` recomputes every deterministic value in the cases (policy term, payable
-amount, total-loss ratio, days since inception, photo dates against inception). It fails if a label
-disagrees or a deterministic field has no check. It also reports how the client's current fraud
-rule (refer when the legacy score is 0.5 or more) performs on the same cases: on v0 it refers two
-claims, one of them wrongly, and catches only one of the five that should go to SIU (recall 20%,
-precision 50%).
+The stack runs on the mock brain: no key, no cost. Open `http://localhost:8000/`, paste a seat token from
+`.env` (for example `SEAT_TOKEN_ADJ_001`) and a claim ID such as `CLM-2026-0026`. Or call the API:
+
+```powershell
+$token = (Get-Content .env | Where-Object { $_ -like 'SEAT_TOKEN_ADJ_001=*' }) -replace '^[^=]+=', ''
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/v1/claims/CLM-2026-0026/recommendation `
+  -Headers @{ Authorization = "Bearer $token" } -ContentType 'application/json' -Body '{}'
+```
+
+Each response says who decided. `verdict_source` is `model` or `deterministic_fallback`, `deterministic`
+holds what code computed, `judgment` holds what the model concluded, and `brain` says which brain ran. To
+use the real models, put `OPENAI_API_KEY` in `.env` and start the stack with `$env:BRAIN="openai"`.
+
+## Operate the pilot
+
+Everything is in the [runbook](docs/operations/runbook.md): prerequisites, then four procedures (add or
+revoke a user, roll back, escalate a flagged claim, update the policy corpus) and the known issues. The
+scripts are in `deploy/aws/`:
+
+| Script | What it does |
+|---|---|
+| `aws_up.ps1 -AlarmEmail <address>` | Creates or updates the CloudFormation stack and the `/claimsense/*` settings |
+| `aws_deploy.ps1 [-Digest sha256:…]` | Deploys by digest after the guard checks its `main` CI run. With no digest, it rolls back to the pin in `deploy/release.env` |
+| `aws_set_brain.ps1 mock\|openai` | Switches the pilot between the mock brain ($0) and the live models |
+| `aws_down.ps1 -Stop\|-Start\|-Delete` | Stops or starts the instance, or deletes the stack, the settings and the alarm key |
+
+## Checks
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest                          # every test
+.\.venv\Scripts\python.exe scripts\check_eval_cases.py        # recomputes every deterministic value in the suite
+.\.venv\Scripts\python.exe scripts\build_fixtures.py --check  # data/synthetic/ matches the cases and the corpus
+.\.venv\Scripts\python.exe scripts\generate_schemas.py --check
+.\.venv\Scripts\python.exe scripts\pricing.py                 # reproduces every number in pricing.md
+.\.venv\Scripts\python.exe scripts\run_evals.py               # the gate on the mock brain ($0)
+.\.venv\Scripts\python.exe scripts\run_evals.py --brain openai --subset pr   # 54 cases live, about $1.50
+```
+
+CI runs the same checks on every PR, then the live gate inside the image it built. That is the `pr`
+subset for a code change, or all 151 cases for a model-path change or the `full-eval` label (D-046).
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `src/claimsense/` | The co-pilot API, the pipeline and agents, the MCP door (`door/`), the mock client systems, the contracts |
+| `evals/` | The evaluation suite (`suite.yaml` lists the files and subsets); held-out cases locked in `heldout.lock` |
+| `data/corpus/` | The policy clause corpus. `data/synthetic/` is generated from it and the eval cases |
+| `deploy/` | The release pin and log, the local deploy and rollback scripts, and the AWS pilot (`deploy/aws/`) |
+| `ops/` | Prometheus, Alertmanager and Grafana configuration |
+| `docs/engagement/` | Charter, SoW, pricing, risks, stakeholders, success criteria, access control |
+| `docs/architecture/` | Architecture, contracts, the MCP door |
+| `docs/operations/` | The runbook and the incident report |
+| `docs/evidence/` | Evidence by milestone: [M3](docs/evidence/m3/README.md), [M4](docs/evidence/m4/README.md), [M5](docs/evidence/m5/README.md) |
+| `docs/handover/` | The handover pack |
+| [DECISIONS.md](DECISIONS.md) | Every architectural decision, D-001 to D-053 |
+
+## Known limits
+
+- **The data is placeholder.** The claims, policies, documents and clause wording are synthetic, written
+  for this engagement. They will be remapped when the client supplies its corpus and fixtures (risk R1).
+- **Adjuster confirmation is not measured.** Criterion 3 needs real adjusters reviewing real
+  recommendations; the pilot hasn't had them (risk R6).
+- **The pilot is one host.** A deploy that changes the image costs about 30 s of 502s, and escalations
+  live in the mock CMS's memory. Production moves to the client's platform (D-012, D-048).

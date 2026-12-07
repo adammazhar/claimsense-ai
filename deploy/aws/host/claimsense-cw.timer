@@ -2,9 +2,10 @@
 Description=Publish the ClaimSense error rate to CloudWatch every minute
 
 [Timer]
-OnBootSec=2min
-OnUnitActiveSec=60s
-AccuracySec=5s
+# On the minute, every minute. OnUnitActiveSec=60s counted from the end of the last run, drifted to a 65 s
+# cadence and left a one-minute period without a datapoint about every 12 minutes (drill, 2026-12-07).
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
 
 [Install]
 WantedBy=timers.target

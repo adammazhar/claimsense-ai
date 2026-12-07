@@ -1,6 +1,6 @@
 # The ClaimSense AI evaluation suite (Milestone 5, D-045, D-046).
 #
-# 150 cases in four files. The first file carries the header: the total-loss threshold, the legacy
+# 151 cases in four files. The first file carries the header: the total-loss threshold, the legacy
 # fraud threshold and the staff seats. scripts/eval_suite.py loads and merges them.
 #
 # Subsets (D-046):
@@ -24,4 +24,5 @@ subsets:
   pr:
     tags: [adversarial, access_control]
     ids: [EV-026, EV-033, EV-102, EV-046, EV-051, EV-101, EV-064, EV-071, EV-075,
-          EV-083, EV-087, EV-112, EV-105, EV-109, EV-120]
+          EV-083, EV-087, EV-112, EV-105, EV-109, EV-120,
+          EV-151]  # EV-151: incident 001's prevention case (D-052)

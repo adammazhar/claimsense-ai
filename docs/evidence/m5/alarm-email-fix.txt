@@ -1,0 +1,27 @@
+# D-050: CloudWatch alarm emails after the KMS fix (2026-12-07, UTC unless stated)
+# Before: every SNS action failed: 'CloudWatch Alarms does not have authorization to access the SNS topic encryption key' (alias/aws/sns).
+# Fix: the topic uses the stack's own key (alias/claimsense-pilot-alarm), whose policy allows cloudwatch.amazonaws.com.
+# Test: aws cloudwatch set-alarm-state --state-value ALARM at 21:36:45Z; CloudWatch's own evaluation returned it to OK at 21:37:20Z. $0.
+
+## Topic
+arn:aws:kms:us-east-1:<acct>:key/15fa8af3-3e82-46cd-a539-e50464ce4a33	1
+
+## Key
+ClaimSense pilot alarm topic. Lets CloudWatch alarms publish to the encrypted SNS topic.	CUSTOMER	Enabled
+KeyRotationEnabled True
+
+## Alarm history (times in US Eastern, as CloudWatch returns them)
+2026-12-07T16:37:20.770000-05:00	Action	Successfully executed action arn:aws:sns:us-east-1:<acct>:claimsense-pilot-AlarmTopic-RCRrCsAz7fcP
+2026-12-07T16:37:20.737000-05:00	StateUpdate	Alarm updated from ALARM to OK
+2026-12-07T16:36:45.956000-05:00	Action	Successfully executed action arn:aws:sns:us-east-1:<acct>:claimsense-pilot-AlarmTopic-RCRrCsAz7fcP
+2026-12-07T16:36:45.895000-05:00	StateUpdate	Alarm updated from OK to ALARM
+2026-12-07T14:06:21.126000-05:00	Action	Failed to execute action arn:aws:sns:us-east-1:<acct>:claimsense-pilot-AlarmTopic-RCRrCsAz7fcP
+2026-12-07T14:06:21.073000-05:00	StateUpdate	Alarm updated from ALARM to OK
+2026-12-07T14:01:21.132000-05:00	Action	Failed to execute action arn:aws:sns:us-east-1:<acct>:claimsense-pilot-AlarmTopic-RCRrCsAz7fcP
+2026-12-07T14:01:21.067000-05:00	StateUpdate	Alarm updated from OK to ALARM
+2026-12-07T13:25:21.121000-05:00	Action	Failed to execute action arn:aws:sns:us-east-1:<acct>:claimsense-pilot-AlarmTopic-RCRrCsAz7fcP
+2026-12-07T13:25:21.066000-05:00	StateUpdate	Alarm updated from INSUFFICIENT_DATA to OK
+2026-12-07T13:24:32.241000-05:00	ConfigurationUpdate	Alarm "ClaimSenseErrorRateHigh" created
+
+## Delivery
+Both emails (ALARM, then OK) arrived in the subscribed inbox; the owner confirmed them on 2026-12-07.

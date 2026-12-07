@@ -137,8 +137,10 @@ shortly after a deploy. Users reporting errors after a release is the same trigg
 .\deploy\aws\aws_deploy.ps1 -Digest sha256:c4eb945e9a9980607893625ae02b8b0bcb0f002822ef26fc93ed8bee25aa0384
 ```
 
-**Always pass `-Digest`.** Without it, the script deploys the pin in `deploy\release.env`. That pin is
-`sha256:22dc5603…`, from before the dashboard, the page and escalation (see known issue 5).
+Without `-Digest`, the script deploys the pin in `deploy\release.env`: the release before the newest, which
+`deploy\releases.md` lists. Either way, the script first checks that a green `main` CI run built the image,
+and refuses otherwise (D-051). Run it with `-CheckOnly` to check a digest without deploying. Override the
+check only with `-Unvetted "<reason>"`, which is recorded in `/claimsense/unvetted-deploy`.
 
 **Verification.**
 - **The deploy:** the script prints `deploy_done … status ok`.
@@ -204,13 +206,14 @@ for a shift in outcomes.
 - **A changed threshold or rule:** the deterministic facts in code (D-004) and their cases change too.
 
 **Command.**
-1. Edit the `CLAUSES` list in `scripts\build_fixtures.py`. That list is the corpus; `data\synthetic\clauses.json`
-   is generated from it.
+1. Edit `data\corpus\clauses.yaml`. That file is the corpus (D-052); `data\synthetic\clauses.json` is
+   generated from it. Each clause has an ID, a section, a heading, tags and its text.
 2. Run `.\.venv\Scripts\python.exe scripts\build_fixtures.py`. On Windows, if `git diff` is empty but files
    show as modified, the difference is line endings only.
 3. Add or adjust eval cases that cite the clause, then run `.\.venv\Scripts\python.exe scripts\check_eval_cases.py`
    and `.\.venv\Scripts\python.exe -m pytest`.
-4. Open a PR and add the `full-eval` label. All 150 cases run, for about $4.50. Merge only when the gate passes.
+4. Open a PR. A change under `data/corpus/` is on CI's model path, so the live gate runs; add the `full-eval`
+   label to run all 151 cases (about $4.60). Merge only when the gate passes.
 5. On `main`, CI pushes a new image. Take its digest from the run log (`pushed manifest: sha256:…`).
 6. Deploy with `.\deploy\aws\aws_deploy.ps1 -Digest <new digest>`, and record the digest in
    `docs/evidence/m5/README.md`.
@@ -225,7 +228,8 @@ for a shift in outcomes.
   - the checks pass;
   - all 11 clauses on form SYN-PA-01 are served exactly as in the repo.
 
-  Steps 4 to 6 weren't run, because they need a real change and the full gate.
+  Steps 4 to 6 weren't run here, because they need a real change. PR D, which moved the corpus into
+  `data\corpus\clauses.yaml`, ran them: the full gate on the PR, and the deploy by digest afterward.
 
 ## Known issues
 
@@ -236,18 +240,15 @@ for a shift in outcomes.
    co-pilot retries a retryable door error up to 3 times. In the CMS-outage test, that delayed the alarm:
    2 min 21 s to cross 5%, and FIRING after 4 min 26 s. Expect slow 503s and a slower alarm than for a code
    fault.
-3. **CloudWatch publisher drift.** `claimsense-cw.timer` runs 60 s after the last run ended, a 65 s cadence.
-   About once every 12 minutes, a one-minute period has no datapoint, which can delay the CloudWatch alarm
-   by a minute. Prometheus and Alertmanager are unaffected. The fix, `OnCalendar=*:*:00`, is planned for
-   PR D.
-4. **CloudWatch alarm emails are not sent (open).** The SNS topic uses the AWS-managed key `alias/aws/sns`,
-   which CloudWatch can't use. The alarm history shows "Failed to execute action" on every state change.
-   Until the template is fixed, watch Grafana or the CloudWatch console. A test publish from the CLI does
-   reach the inbox.
-5. **`deploy\release.env` pins an old digest** (`22dc5603…`, before PR B) until PR D updates it. Always
-   deploy with `-Digest`.
-6. **Escalations live in the mock CMS's memory.** A deploy that changes the image drops them, though the
+3. **Escalations live in the mock CMS's memory.** A deploy that changes the image drops them, though the
    door's audit log keeps the record. The production CMS stores them.
-7. **`Invoke-OnHost` under PowerShell 5.1** can fail with an AWS CLI error right after it sends a command.
-   It polls before SSM has registered the command, and a stderr line under `Stop` throws. Rerun the command;
-   the fix lands in PR D.
+
+Fixed in PR D (2026-12-07), kept here for anyone reading older evidence:
+
+- **CloudWatch alarm emails weren't sent.** The SNS topic used `alias/aws/sns`, which CloudWatch can't use.
+  It now has its own key (D-050); the evidence is [`alarm-email-fix.txt`](../evidence/m5/alarm-email-fix.txt).
+- **CloudWatch publisher drift.** The timer ran 60 s after the last run ended and dropped a datapoint about
+  every 12 minutes. It now runs on the minute, and each deploy installs the repo's units.
+- **The old pin.** `deploy\release.env` pinned `22dc5603…`, from before PR B. It now pins `c4eb945e…`.
+- **`Invoke-OnHost` under PowerShell 5.1** threw on an AWS CLI stderr line while it polled. It now polls
+  quietly.

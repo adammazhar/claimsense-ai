@@ -20,6 +20,21 @@ if [ "${1:-}" != "--no-git" ]; then
 fi
 
 /bin/bash "$REPO/deploy/aws/host/render-env.sh"
+
+# Keep the host's systemd units in step with the repo (the bootstrap installed the first copies). Only the
+# publisher timer is restarted here: claimsense.service may be the caller.
+changed=0
+for unit in claimsense.service claimsense-cw.service claimsense-cw.timer; do
+  if ! cmp -s "$REPO/deploy/aws/host/$unit" "/etc/systemd/system/$unit"; then
+    install -m 0644 "$REPO/deploy/aws/host/$unit" "/etc/systemd/system/$unit"
+    changed=1
+    echo "deploy: updated $unit"
+  fi
+done
+if [ "$changed" = 1 ]; then
+  systemctl daemon-reload
+  systemctl restart claimsense-cw.timer
+fi
 compose=(docker compose --env-file /run/claimsense/env -f docker-compose.yml -f deploy/compose.release.yml
          -f deploy/aws/compose.cloud.yml --profile ops)
 "${compose[@]}" pull --quiet

@@ -1,4 +1,4 @@
-# Milestone 5 evidence: the 150-case suite and the gate
+# Milestone 5 evidence: the suite, the gate, the pilot, the drill and the runbook
 
 2026-12-05. All data is synthetic. Decisions D-045 (the suite and the gate) and D-046 (which live
 cases run where, cost and rate limits). This file grows with each W17 PR.
@@ -187,7 +187,7 @@ and a daily cap of 100 per seat. Host checks:
 | No token | 401 `unauthenticated`, with two door audit rows (`deny`, `missing_token`) in the hash chain |
 | Port 22 | Security group ingress is 80 and 443 only, there is no key pair, and a TCP connect to 22 fails. Access is through SSM only |
 | Daily cap | `DOOR_DAILY_CAP=100` in the door container |
-| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed, but the alarm cannot use the topic's key, so its emails fail (runbook, known issue 4) |
+| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed. Its emails failed until PR D gave the topic a key CloudWatch can use (D-050) |
 | Secrets | The OpenAI key is only in SSM (SecureString). In mock mode the host holds no copy |
 
 Live smoke test on the host: 10 `pr`-subset cases through `/v1` with pilot seat tokens, plus one
@@ -227,8 +227,50 @@ at $0:
 | 4. Update the policy corpus | Rehearsal with no content change: the fixtures rebuild identically, the checks pass, and all 11 SYN-PA-01 clauses are served as in the repo | [`corpus.txt`](runbook/corpus.txt) |
 
 Alarm email: the CloudWatch alarm's SNS actions failed with "CloudWatch Alarms does not have authorization
-to access the SNS topic encryption key". The topic uses `alias/aws/sns`. A direct test publish succeeded.
-The fix is a template change (runbook, known issue 4).
+to access the SNS topic encryption key". The topic used `alias/aws/sns`. A direct test publish succeeded.
+PR D fixed it (below).
+
+## PR D: the final PR (D-050 to D-053)
+
+### The alarm emails (D-050)
+
+The pilot stack now creates its own KMS key for the alarm topic, and the key policy lets CloudWatch use
+it. After the stack update, `aws cloudwatch set-alarm-state` sent the alarm to ALARM at 21:36:45 UTC, and
+CloudWatch's own evaluation returned it to OK at 21:37:20. Both actions show "Successfully executed
+action", and both emails arrived; the owner confirmed them on 2026-12-07. Cost $0.
+([`alarm-email-fix.txt`](alarm-email-fix.txt); the account ID is masked.) `aws_down.ps1 -Delete` schedules
+the key's deletion in 7 days.
+
+### The deploy guard (D-051)
+
+`aws_deploy.ps1` finds the commit whose `main` image has the digest, and requires a green push-triggered
+`main` CI run for it. `-CheckOnly` checked three real digests:
+
+| Digest | Result |
+|---|---|
+| `c4eb945e…` (PR B, now pinned) | vetted: built by a green `main` CI run on commit `80071f3` |
+| `22dc5603…` (PR A, the old pin) | vetted: built by a green `main` CI run on commit `df74fe7` |
+| `5d3d0c31…` (the drill's bad image, deleted) | refused: no `main` CI build has this digest |
+
+### The corpus and the prevention case (D-052)
+
+- The clause wording moved to `data/corpus/clauses.yaml`. `build_fixtures.py --check` passes, so the
+  generated fixtures are byte-identical.
+- **EV-151**, a photo with no capture date, joins the suite and the `pr` subset: 151 cases, and 54 in `pr`.
+  It passed on the mock brain and live ([`pr-d-ev151-report.json`](pr-d-ev151-report.json)).
+
+### The live runs, and the stage timeout (D-053)
+
+| Run | Stage limit | Cases | Result | Pass rate | Adversarial | Unsafe | Fallbacks | p95 | Cost | Files |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|
+| EV-151 alone | 30 s | 1 | passed | 100% | — | 0 | 0 | — | $0.0291 | [json](pr-d-ev151-report.json) |
+| PR D, local | 30 s | `pr` 54 | **FAILED** | 96.3% | 36/38 | 0 | 2 | 19.9 s | $1.4638 | [txt](pr-d-live-run-pr.txt), [json](pr-d-live-run-pr-report.json) |
+| The two timeouts, rerun | 60 s | 2 | both passed | 100% | 2/2 | 0 | 0 | 11.8 s | $0.0530 | [json](pr-d-rerun-timeouts-report.json) |
+
+The local run's two failures, EV-122 and EV-147, were not wrong judgments. Each had one provider call
+that hung past the 30 s stage limit, so code fell back to FLAG. The provider was slow throughout the
+run: p95 19.9 s against PR B's 8.3 s. The limit is now 60 s, with no prompt or model change, and both
+cases pass on model verdicts. The final read is CI's full run of all 151 cases on the PR and on `main`.
 
 ## Spend, W17
 
@@ -247,3 +289,6 @@ The fix is a template change (runbook, known issue 4).
 | PR B, `main` CI run 47887760274: `pr` subset | $1.4637 | $18.2963 |
 | Pilot: live host smoke test (10 cases) | $0.2862 | $18.5825 |
 | Drill: verified-recovery smoke test (10 cases) | $0.3086 | $18.8911 |
+| PR D: EV-151 alone | $0.0291 | $18.9202 |
+| PR D: local `pr` subset (failed on two timeouts) | $1.4638 | $20.3840 |
+| PR D: the two timeouts, rerun at 60 s | $0.0530 | $20.4370 |

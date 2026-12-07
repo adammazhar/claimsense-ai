@@ -11,16 +11,23 @@
   With no -Image or -Digest it deploys the digest pinned in deploy\release.env: that is the rollback.
   -Pin writes the deployed image to deploy\release.env (commit that only for a release that passed CI).
 
+  The guard (D-051): the image must have been built by a green main CI run, so it passed the live eval
+  gate. Otherwise the script refuses, unless -Unvetted "<reason>" is given; that override is recorded in
+  /claimsense/unvetted-deploy, whose parameter history keeps every one. -CheckOnly runs the guard and stops.
+
 .EXAMPLE
   .\deploy\aws\aws_deploy.ps1 -Digest sha256:<64 hex>     # deploy
   .\deploy\aws\aws_deploy.ps1                             # roll back to the pinned release
+  .\deploy\aws\aws_deploy.ps1 -Digest sha256:<64 hex> -CheckOnly
 #>
-param([string]$Image, [string]$Digest, [string]$GitRef, [switch]$Pin)
+param([string]$Image, [string]$Digest, [string]$GitRef, [switch]$Pin, [string]$Unvetted, [switch]$CheckOnly)
 . (Join-Path $PSScriptRoot '_common.ps1')
 Assert-Identity
 $target = Resolve-Image $Image $Digest
 $pinned = Get-PinnedRelease
 $kind = if ($target -eq $pinned) { 'pinned release (rollback target)' } else { 'NOT the pinned release' }
+Assert-VettedRelease $target $Unvetted
+if ($CheckOnly) { return }
 $url = Get-StackOutput 'Url'
 
 $started = Get-UtcStamp

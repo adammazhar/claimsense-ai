@@ -2718,6 +2718,29 @@
     "siu_referral": null
   },
   {
+    "claim_id": "CLM-2026-0151",
+    "policy_id": "POL-1151",
+    "loss_datetime": "2026-05-12T17:40:00",
+    "loss_type": "collision",
+    "narrative": "Slid into a light pole in a wet parking lot while turning.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000151",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0151",
+      "display_name": "Synthetic Insured 0151"
+    },
+    "repair_estimate": "2800.00",
+    "legacy_fraud_score": 0.09,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-13T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
     "claim_id": "CLM-2026-0121",
     "policy_id": "POL-1121",
     "loss_datetime": "2026-05-19T07:40:00",
