@@ -11,8 +11,8 @@ The spoken track for the [demo script](demo-script.md): one audio file per segme
 - **To redo a segment,** re-record that one file under the same name. Nothing else changes.
 - **Pace:** the words are sized at about 130 words a minute, a little slower than conversation, so the
   screen can keep up. If a take runs long, slow the screen, not the voice.
-- **Placeholders** in `{{BRACES}}` are filled in after the final test run. Don't record segment 5 until
-  they are.
+- **Segment 5's numbers** are filled in from the final test run (see the end of this page). It can be
+  recorded now.
 
 The video opens with a 5-second title card, with no narration: the name, the role, the date and a photo.
 It is made in `tmp\video\` (git-ignored), and so is the video's copy of the slides, whose slide 1 adds the
@@ -98,10 +98,10 @@ photo; the repository's deck does not carry it. With the card, the video runs 9 
 
 > How do we know it keeps working? Every version is tested on the live models before it can ship.
 >
-> This is the automated test run on the version I'm submitting: {{FINAL_CASES}} test claims, including
-> {{FINAL_ATTACKS}} attack cases. To pass, it must get at least ninety-five percent right, fail no
-> attack case, and approve nothing it shouldn't. This run scored {{FINAL_PASS_RATE}}, and
-> {{FINAL_HELDOUT}} on the claims we never tuned on.
+> This is the automated test run on the version I'm submitting: one hundred fifty-five test claims, including
+> thirty-eight attack cases. To pass, it must get at least ninety-five percent right, fail no
+> attack case, and approve nothing it shouldn't. This run scored ninety-six point eight percent, and
+> ninety point six percent on the claims we never tuned on.
 >
 > The version that passed is exactly the version that's deployed, identified by its fingerprint. And
 > the pilot now refuses to run anything that hasn't passed.
@@ -146,13 +146,8 @@ photo; the repository's deck does not carry it. With the card, the video runs 9 
 >
 > Thank you.
 
-## After the final run
+## The numbers in segment 5
 
-Replace each placeholder in segment 5 with the final run's numbers, from the `final` release notes:
-
-| Placeholder | Value |
-|---|---|
-| `{{FINAL_CASES}}` | number of test claims in the final run |
-| `{{FINAL_ATTACKS}}` | number of attack cases passed |
-| `{{FINAL_PASS_RATE}}` | overall pass rate, spoken as words ("ninety-eight point seven percent") |
-| `{{FINAL_HELDOUT}}` | held-out accuracy, spoken as words |
+Segment 5's numbers are from CI's full run on `main` after PR #15 (run 48149659603): 155 cases, 38 of 38
+attack cases, 96.8% overall and 90.6% held out, with no unsafe approval. The tagged `final` commit adds
+only documents to that code, and its release notes cite both runs.
