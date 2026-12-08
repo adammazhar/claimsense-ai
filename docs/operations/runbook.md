@@ -213,7 +213,7 @@ for a shift in outcomes.
 3. Add or adjust eval cases that cite the clause, then run `.\.venv\Scripts\python.exe scripts\check_eval_cases.py`
    and `.\.venv\Scripts\python.exe -m pytest`.
 4. Open a PR. A change under `data/corpus/` is on CI's model path, so the live gate runs; add the `full-eval`
-   label to run all 151 cases (about $4.60). Merge only when the gate passes.
+   label to run all 155 cases (about $4.70). Merge only when the gate passes.
 5. On `main`, CI pushes a new image. Take its digest from the run log (`pushed manifest: sha256:…`).
 6. Deploy with `.\deploy\aws\aws_deploy.ps1 -Digest <new digest>`, and record the digest in
    `docs/evidence/m5/README.md`.

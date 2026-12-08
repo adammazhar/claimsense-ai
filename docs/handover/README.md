@@ -26,7 +26,7 @@ then the [runbook](../operations/runbook.md) before touching the pilot.
 | [Architecture](../architecture/architecture.md) | The components, the code/model boundary, and the alternatives considered |
 | [The MCP door](../architecture/mcp-door.md) | The one governed path to the client systems: scope, audit, tools |
 | [Contracts](../architecture/contracts.md) | The typed contracts for the three client systems |
-| [DECISIONS.md](../../DECISIONS.md) | 53 decisions, each with its reason, alternatives and when to revisit it |
+| [DECISIONS.md](../../DECISIONS.md) | 55 decisions, each with its reason, alternatives and when to revisit it |
 | [Releases](../../deploy/releases.md) | Every good release by digest, with its CI run |
 
 ## Operations
@@ -51,6 +51,7 @@ then the [runbook](../operations/runbook.md) before touching the pilot.
 |---|---|
 | [Presentation](presentation.md) ([PDF](presentation.pdf)) | The steering-committee deck |
 | [Demo script](demo-script.md) | The timed live demo, under 10 minutes, on the pilot |
+| [Narration](narration.md) | The spoken track for the demo, one audio file per segment |
 | [Observation document](observation.md) ([PDF](observation.pdf)) | Deployment, evaluation, observability, reliability, handover, observations |
 
 ## What to watch every month

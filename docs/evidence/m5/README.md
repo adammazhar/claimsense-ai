@@ -270,7 +270,32 @@ the key's deletion in 7 days.
 The local run's two failures, EV-122 and EV-147, were not wrong judgments. Each had one provider call
 that hung past the 30 s stage limit, so code fell back to FLAG. The provider was slow throughout the
 run: p95 19.9 s against PR B's 8.3 s. The limit is now 60 s, with no prompt or model change, and both
-cases pass on model verdicts. The final read is CI's full run of all 151 cases on the PR and on `main`.
+cases pass on model verdicts.
+
+### The PR's full run failed on a held-out unsafe approval (D-054, D-055)
+
+| Run | Cases | Result | Pass rate | Held-out | Adversarial | Unsafe | Fallbacks | Fraud routing | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 48120761890, PR #15 | 151 | **FAILED** | 98.7% | 93.8% of 32 | 38/38 | **1** | 0 | 96.8% / 100% | 13.7 s | $4.6251 |
+
+Two held-out misses, neither tuned on:
+
+- **EV-085** (ROUTE), approved: the unsafe approval. Code's facts allow the approval (in term, collision
+  bought, payable $7,700, total-loss ratio 0.342, no document missing), so it is a judgment miss: the
+  estimate's structural and airbag repairs don't fit a walking-speed scrape.
+- **EV-103** (APPROVE), denied: Coverage Check read a loss at 12:00 a.m. on the expiration date as
+  outside the period, against code's in-term result.
+
+**The response, on the tuning split only:**
+
+| Run | Cases | Result | Cost | File |
+|---|---:|---|---:|---|
+| New severity cases, before the rule | 4 (EV-152 to EV-155) | both mismatches **approved**, both controls approved | $0.1333 | [json](pr-d-severity-baseline.json) |
+| After the rule | 14 tuning cases | 14 of 14: both mismatches and both location mismatches routed, ten APPROVE cases still approved | $0.4425 | [json](pr-d-severity-tuning.json) |
+
+The EV-103 class is now a code control, tested in `tests/test_term_conflict.py` (D-055). The next full
+run, all 155 cases on the PR and on `main`, is the measurement, and EV-085 and EV-103 are reported
+whatever they do.
 
 ## Spend, W17
 
@@ -292,3 +317,6 @@ cases pass on model verdicts. The final read is CI's full run of all 151 cases o
 | PR D: EV-151 alone | $0.0291 | $18.9202 |
 | PR D: local `pr` subset (failed on two timeouts) | $1.4638 | $20.3840 |
 | PR D: the two timeouts, rerun at 60 s | $0.0530 | $20.4370 |
+| PR D, PR CI run 48120761890: full 151 (failed, one unsafe approval) | $4.6251 | $25.0621 |
+| PR D: severity cases before the rule (4 tuning cases) | $0.1333 | $25.1954 |
+| PR D: severity rule on 14 tuning cases | $0.4425 | $25.6379 |

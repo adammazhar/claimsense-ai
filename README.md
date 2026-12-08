@@ -14,7 +14,7 @@ All data in this repository is synthetic.
 | | Where it stands | Evidence |
 |---|---|---|
 | **Pilot** | Live at `https://98-87-22-206.sslip.io` on AWS EC2 (t3.small), HTTPS, SSM-only access, mock brain by default | [pilot checks](docs/evidence/m5/README.md#the-pilot-host) |
-| **Evaluation** | 151 cases with three adversarial families. The gate is ≥ 95% with zero adversarial failures and zero unsafe approvals; every live run since PR A's prompt fixes has passed it | [M5 evidence](docs/evidence/m5/README.md) |
+| **Evaluation** | 155 cases with three adversarial families. The gate is ≥ 95% with zero adversarial failures and zero unsafe approvals; every live run since PR A's prompt fixes has passed it | [M5 evidence](docs/evidence/m5/README.md) |
 | **Access** | One governed MCP door under each adjuster's token: scope in code, every call audited, the two-adjuster test in CI | [M4 evidence](docs/evidence/m4/README.md) |
 | **Operations** | A dashboard (error rate, call volume, p95), one alarm in Prometheus and one in CloudWatch with email, a drill with 11 min 36 s to verified recovery, a runbook with four procedures, each run on the pilot | [runbook](docs/operations/runbook.md), [incident report](docs/operations/incident-report-001.md) |
 | **Release** | Images are built once by CI, gated, pushed by `main` and deployed by digest. The pilot refuses an image no green `main` run built | [releases](deploy/releases.md), D-051 |
@@ -70,7 +70,7 @@ scripts are in `deploy/aws/`:
 ```
 
 CI runs the same checks on every PR, then the live gate inside the image it built. That is the `pr`
-subset for a code change, or all 151 cases for a model-path change or the `full-eval` label (D-046).
+subset for a code change, or all 155 cases for a model-path change or the `full-eval` label (D-046).
 
 ## Where things are
 
@@ -86,7 +86,7 @@ subset for a code change, or all 151 cases for a model-path change or the `full-
 | `docs/operations/` | The runbook and the incident report |
 | `docs/evidence/` | Evidence by milestone: [M3](docs/evidence/m3/README.md), [M4](docs/evidence/m4/README.md), [M5](docs/evidence/m5/README.md) |
 | `docs/handover/` | The handover pack |
-| [DECISIONS.md](DECISIONS.md) | Every architectural decision, D-001 to D-053 |
+| [DECISIONS.md](DECISIONS.md) | Every architectural decision, D-001 to D-055 |
 
 ## Known limits
 

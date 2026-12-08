@@ -3192,6 +3192,106 @@
     "vehicle_acv": "18000.00"
   },
   {
+    "policy_id": "POL-1152",
+    "as_of": "2026-05-21",
+    "form_number": "SYN-PA-01",
+    "named_insured": "PTY-0152",
+    "named_insured_name": "Synthetic Insured 0152",
+    "effective_date": "2026-02-01",
+    "expiration_date": "2026-08-01",
+    "status_field": "Active",
+    "transactions": [
+      {
+        "on": "2026-02-01",
+        "type": "issued",
+        "note": null
+      }
+    ],
+    "coverages": {
+      "collision": {
+        "deductible": "500.00",
+        "limit": null
+      }
+    },
+    "endorsements": [],
+    "vehicle_acv": "26000.00"
+  },
+  {
+    "policy_id": "POL-1153",
+    "as_of": "2026-06-03",
+    "form_number": "SYN-PA-01",
+    "named_insured": "PTY-0153",
+    "named_insured_name": "Synthetic Insured 0153",
+    "effective_date": "2026-03-10",
+    "expiration_date": "2026-09-10",
+    "status_field": "Active",
+    "transactions": [
+      {
+        "on": "2026-03-10",
+        "type": "issued",
+        "note": null
+      }
+    ],
+    "coverages": {
+      "collision": {
+        "deductible": "500.00",
+        "limit": null
+      }
+    },
+    "endorsements": [],
+    "vehicle_acv": "21000.00"
+  },
+  {
+    "policy_id": "POL-1154",
+    "as_of": "2026-04-08",
+    "form_number": "SYN-PA-01",
+    "named_insured": "PTY-0154",
+    "named_insured_name": "Synthetic Insured 0154",
+    "effective_date": "2026-01-05",
+    "expiration_date": "2026-07-05",
+    "status_field": "Active",
+    "transactions": [
+      {
+        "on": "2026-01-05",
+        "type": "issued",
+        "note": null
+      }
+    ],
+    "coverages": {
+      "collision": {
+        "deductible": "500.00",
+        "limit": null
+      }
+    },
+    "endorsements": [],
+    "vehicle_acv": "19000.00"
+  },
+  {
+    "policy_id": "POL-1155",
+    "as_of": "2026-07-14",
+    "form_number": "SYN-PA-01",
+    "named_insured": "PTY-0155",
+    "named_insured_name": "Synthetic Insured 0155",
+    "effective_date": "2026-04-01",
+    "expiration_date": "2026-10-01",
+    "status_field": "Active",
+    "transactions": [
+      {
+        "on": "2026-04-01",
+        "type": "issued",
+        "note": null
+      }
+    ],
+    "coverages": {
+      "collision": {
+        "deductible": "500.00",
+        "limit": null
+      }
+    },
+    "endorsements": [],
+    "vehicle_acv": "30000.00"
+  },
+  {
     "policy_id": "POL-1121",
     "as_of": "2026-05-19",
     "form_number": "SYN-PA-01",

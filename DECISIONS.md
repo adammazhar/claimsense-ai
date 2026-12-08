@@ -1285,3 +1285,68 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE
 - **Revisit when:** production traffic gives a stage-latency distribution. Then set the limit from its
   p99.9, and add a single retry for a hung call.
+
+## D-054 · 2026-12-08 · Claim Assessment compares repair severity with the force described
+
+- **Decision:**
+  - A general prompt rule for Claim Assessment: repairs the described contact could not cause
+    (structural, suspension, safety-system or mechanical work after a contact described as minor) are a
+    fraud indicator. Repairs that fit the force, minor or severe, are consistent, and a large estimate is
+    not an indicator by itself.
+  - Four new **tuning** cases (EV-152 to EV-155): two severity mismatches labeled ROUTE, and two controls
+    labeled APPROVE, one minor and one severe. The suite has 155 cases; the held-out split and its lock
+    are unchanged.
+- **Why:**
+  - PR D's full CI run (2026-12-08, run 48120761890) failed on one unsafe approval: **held-out case
+    EV-085**, a walking-speed scrape with structural and airbag repairs on the estimate. It is the second
+    of EV-085's three full reads to approve it (PR A's run 1 was the first), at temperature 0.
+  - The tuning split had location mismatches (repairs on the wrong end of the car) but no severity
+    mismatch. Before the rule, both new mismatch cases were approved as well
+    (`docs/evidence/m5/pr-d-severity-baseline.json`). So the weakness is general, not one case's.
+  - The rule was written and checked on tuning cases only: the four new cases, the two location
+    mismatches, and the eight tuning APPROVE cases with the largest estimates. All 14 passed, with no
+    over-routing (`pr-d-severity-tuning.json`). No held-out case was run while developing it.
+- **The held-out caveat:** a held-out case revealed this gap, so EV-085's result after the fix is not a
+  clean measurement of the rule. It is reported in the observation document either way. The full run
+  that follows is the measurement, and it is not rerun until green (D-045).
+- **Alternatives considered:**
+  - A deterministic check. Rejected: code can't read how severe a contact was from a narrative.
+  - Moving EV-085 to tuning (as D-027 did for two v0 cases). Rejected: just before submission it would
+    look like moving the target.
+- **Owner:** FDE; Claims Quality Lead for the new labels
+- **Revisit when:** the client's claims give real estimate and photo pairs. Then measure the rule's
+  referral rate against SIU's outcomes.
+
+## D-055 · 2026-12-08 · A model reading never overrules code's term and coverage
+
+- **Decision:**
+  - Once code has the policy in term with the coverage bought (D-004), a denial must cite an exclusion
+    or an endorsement (clauses `CLS-EXC-*` and `CLS-DRV-*`). Fraud is never a ground to deny; it routes
+    (D-002, D-007).
+  - A Coverage Check reading of "does not respond", or a drafted DENY, without such a citation
+    contradicts code. Code wins: the outcome becomes FLAG, with a code override naming the conflict, and
+    never DENY. Precedence then applies as usual, so fraud indicators still route to SIU.
+  - A term or coverage failure that code itself computed still denies. An uncited reading is still left
+    to the uncited-output rule (D-040).
+  - `guardrails.term_conflict`, `required_outcome` and `resolve_term_conflict`; tests in
+    `tests/test_term_conflict.py`, including a mock fault that misreads the term through the pipeline.
+- **Why:**
+  - **Held-out case EV-103** (a loss at 12:00 a.m. on the expiration date, one minute before the 12:01
+    a.m. end) missed on two full reads: PR A's `main` run and PR D's CI run. Each time, Coverage Check
+    read the loss as outside the period although code had it in term, and code's own precedence turned
+    that reading into DENY. That is a model reading contradicting a code-computed fact, the class D-001
+    and D-004 exist to prevent.
+  - Every DENY in the suite with the term and coverage established cites an exclusion or an
+    endorsement, so the rule removes no legitimate denial.
+  - FLAG, not APPROVE: code knows the term, but not whether the model's other readings were sound, so a
+    licensed adjuster decides.
+- **The held-out caveat:** as for D-054, EV-103 exposed this, and its next result is reported, not
+  claimed as a clean measurement. The rule is justified by D-001 and D-004, not by the case.
+- **Alternatives considered:**
+  - Prompting Coverage Check harder not to recompute the term. It is already told (PR A, fix a), and
+    it still did, twice.
+  - Approving when code says in term. Rejected: it would let code make a judgment the model failed to
+    make.
+- **Owner:** FDE
+- **Revisit when:** the client's corpus arrives with its own clause numbering. The denial-ground
+  prefixes must then map to its exclusion and endorsement sections.

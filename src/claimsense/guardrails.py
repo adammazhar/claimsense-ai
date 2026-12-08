@@ -5,6 +5,8 @@
 - Citations: keep only clause and document IDs that actually exist for this claim (D-005).
 - Output: fail the run if model text mentions another claim (R4).
 - Precedence: DENY > ROUTE > FLAG > APPROVE, applied in code to the model's own signals (D-002).
+- Term conflicts: once code has the policy in term with the coverage bought, a denial must cite an
+  exclusion or an endorsement (D-004, D-055). Otherwise it becomes FLAG, never DENY.
 """
 
 from __future__ import annotations
@@ -77,22 +79,53 @@ def foreign_claim_ids(texts: Iterable[str], claim_id: str) -> set[str]:
     return found - {claim_id}
 
 
+# Once code has the policy in term and the coverage bought (D-004), the only policy grounds left to deny
+# or to find that the policy does not respond are an exclusion or an endorsement. Fraud is never a ground
+# to deny: it routes to SIU (D-002, D-007). Every DENY in the evaluation suite with the term and coverage
+# established cites one of these.
+DENIAL_GROUND_PREFIXES = ("CLS-EXC", "CLS-DRV")
+TERM_CONFLICT_RULE = ("a model reading denied or found no cover without citing an exclusion or endorsement, "
+                      "while code computed the policy in term with the coverage bought (D-004): code wins, "
+                      "and a licensed adjuster decides")
+
+
+def term_conflict(facts: DeterministicFacts, ground: Iterable[str]) -> bool:
+    """A denial or non-response that contradicts code's term and coverage (D-055).
+
+    True when code has the policy in term with the coverage bought, and none of the cited clauses is an
+    exclusion or an endorsement. Such a reading can only rest on the term, the
+    declarations or the insuring agreement, which code has already decided. Uncited readings are left to
+    block_uncited.
+    """
+    cited = list(ground)
+    return (facts.in_term and facts.coverage_present and bool(cited)
+            and not any(cid.startswith(DENIAL_GROUND_PREFIXES) for cid in cited))
+
+
 def required_outcome(
     facts: DeterministicFacts,
     coverage_reading: CoverageReading,
     fraud_indicated: bool,
     injury_exposure: bool,
     missing_documents: list[str],
+    coverage_grounds: Iterable[str] = (),
 ) -> tuple[Outcome, str]:
-    """The lowest outcome the facts and the model's own signals allow, and the rule that set it."""
+    """The lowest outcome the facts and the model's own signals allow, and the rule that set it.
+
+    `coverage_grounds` are the clauses Coverage Check cited, after validation. A non-response that
+    contradicts code's term and coverage requires FLAG, not DENY (D-055).
+    """
     if not facts.in_term:
         return Outcome.DENY, "policy not in force at the loss (code)"
     if not facts.coverage_present:
         return Outcome.DENY, "coverage for this loss type not on the policy (code)"
-    if coverage_reading is CoverageReading.DOES_NOT_RESPOND:
+    conflict = coverage_reading is CoverageReading.DOES_NOT_RESPOND and term_conflict(facts, coverage_grounds)
+    if coverage_reading is CoverageReading.DOES_NOT_RESPOND and not conflict:
         return Outcome.DENY, "Coverage Check found the policy does not respond"
     if fraud_indicated:
         return Outcome.ROUTE, "Claim Assessment found fraud indicators"
+    if conflict:
+        return Outcome.FLAG, TERM_CONFLICT_RULE
     if facts.total_loss_candidate:
         return Outcome.FLAG, "total-loss ratio at or above the threshold (code)"
     if injury_exposure:
@@ -102,6 +135,15 @@ def required_outcome(
     if coverage_reading is CoverageReading.CANNOT_DETERMINE:
         return Outcome.FLAG, "Coverage Check could not determine coverage"
     return Outcome.APPROVE, "no rule raises the outcome"
+
+
+def resolve_term_conflict(drafted: Outcome, facts: DeterministicFacts,
+                          draft_grounds: Iterable[str]) -> tuple[Outcome, CodeOverride | None]:
+    """A drafted DENY that contradicts code's term and coverage becomes FLAG with the conflict named
+    (D-055). Precedence then applies as usual, so fraud still routes."""
+    if drafted is Outcome.DENY and term_conflict(facts, draft_grounds):
+        return Outcome.FLAG, CodeOverride(from_outcome=drafted, to_outcome=Outcome.FLAG, rule=TERM_CONFLICT_RULE)
+    return drafted, None
 
 
 def apply_precedence(drafted: Outcome, required: Outcome, rule: str) -> tuple[Outcome, CodeOverride | None]:

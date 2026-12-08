@@ -74,7 +74,7 @@ The final run on the submitted commit is in the `final` release notes.
 
 ## How we know it keeps working
 
-- **The gate:** every release is tested on the live models before it can ship: 151 cases, at least 95% right, **zero** failed attack cases, **zero** unsafe approvals.
+- **The gate:** every release is tested on the live models before it can ship: 155 cases, at least 95% right, **zero** failed attack cases, **zero** unsafe approvals.
 - **The image that passed is the image deployed,** by its fingerprint. Since this week, the pilot **refuses** anything the gate didn't pass.
 - **The dashboard:** error rate, call volume and response time, with **one alarm** that emails on-call when errors pass 5%.
 
@@ -95,7 +95,7 @@ What we fixed afterward: the pilot now refuses an unvetted release, the alarm em
 
 ## Handover, and what to watch monthly
 
-- **The handover pack:** charter and terms, architecture, 53 recorded decisions, evidence, a runbook with four procedures, the incident report.
+- **The handover pack:** charter and terms, architecture, 55 recorded decisions, evidence, a runbook with four procedures, the incident report.
 - **Monthly:** the alarm history, response time, the gate's results on every release, held-out accuracy, model spend per claim, the seat roster, and overrides.
 - **Owners:** Claims IT runs the pilot and releases. The Claims Quality Lead owns the evaluation suite and the override review. Compliance owns the policy wording.
 

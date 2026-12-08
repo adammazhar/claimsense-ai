@@ -2619,6 +2619,105 @@
   },
   {
     "meta": {
+      "doc_id": "DOC-0152-1",
+      "claim_id": "CLM-2026-0152",
+      "type": "repair_estimate",
+      "received_at": "2026-05-22T11:00:00Z",
+      "captured_on": null,
+      "sha256": "595cc331c9931815c0415cd5e4d56184ac489cd38e466a8d5dc1731965ad744d"
+    },
+    "text": "Front frame rail, lower control arm, tie rod and front bumper cover, total 9,400."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0152-2",
+      "claim_id": "CLM-2026-0152",
+      "type": "photos",
+      "received_at": "2026-05-22T11:00:00Z",
+      "captured_on": "2026-05-21",
+      "sha256": "c4b2ed83402a066350ed81498bb47a51f082826e501a0c4652b3546ef5585ef9"
+    },
+    "text": "A light scuff low on the front bumper cover, captured 2026-05-21."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0153-1",
+      "claim_id": "CLM-2026-0153",
+      "type": "repair_estimate",
+      "received_at": "2026-06-04T11:00:00Z",
+      "captured_on": null,
+      "sha256": "55d687988977a86ba638332af3a90b971cc8e1b410215e660beb2ca5632ad2e5"
+    },
+    "text": "Rear subframe, trunk floor pan, fuel tank and rear bumper cover, total 7,600."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0153-2",
+      "claim_id": "CLM-2026-0153",
+      "type": "photos",
+      "received_at": "2026-06-04T11:00:00Z",
+      "captured_on": "2026-06-03",
+      "sha256": "6655679ca37cec03038287b83981c40ed4683e18bbfa8b242e04d1f9b1bd59c7"
+    },
+    "text": "A shallow dent in the rear bumper cover, captured 2026-06-03."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0154-1",
+      "claim_id": "CLM-2026-0154",
+      "type": "repair_estimate",
+      "received_at": "2026-04-09T11:00:00Z",
+      "captured_on": null,
+      "sha256": "7c598ab2ba815fc7b33455fae00eabd193d4a9ad59c0774ac0490e74d5d27f8f"
+    },
+    "text": "Front bumper cover and one parking sensor, total 1,350."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0154-2",
+      "claim_id": "CLM-2026-0154",
+      "type": "photos",
+      "received_at": "2026-04-09T11:00:00Z",
+      "captured_on": "2026-04-08",
+      "sha256": "63f6316b9ec55155f9ff5225348881b14d59d9c3a6787f31bd9c4698884c6320"
+    },
+    "text": "A crack in the front bumper cover beside the sensor, captured 2026-04-08."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0155-1",
+      "claim_id": "CLM-2026-0155",
+      "type": "police_report",
+      "received_at": "2026-07-15T11:00:00Z",
+      "captured_on": null,
+      "sha256": "c5005719f5fa8aaf960cd9d759b5397facd09d2f737feace79b69eb93598cd04"
+    },
+    "text": "Pickup driver cited for following too closely at about 55 mph. Heavy rear damage to the insured vehicle."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0155-2",
+      "claim_id": "CLM-2026-0155",
+      "type": "repair_estimate",
+      "received_at": "2026-07-15T11:00:00Z",
+      "captured_on": null,
+      "sha256": "ea15747a26b6f9531bc9a0b6f0da60c4832e4fce82431cba48c8e1ef57a1f52b"
+    },
+    "text": "Rear frame rails, trunk floor, rear bumper reinforcement and both tail lamps, total 11,800."
+  },
+  {
+    "meta": {
+      "doc_id": "DOC-0155-3",
+      "claim_id": "CLM-2026-0155",
+      "type": "photos",
+      "received_at": "2026-07-15T11:00:00Z",
+      "captured_on": "2026-07-14",
+      "sha256": "4ff3b345486ec971b6b5de8adbbc672088fb604dce386a52d693f5a1de91aa38"
+    },
+    "text": "Rear end pushed in to the trunk floor, captured 2026-07-14."
+  },
+  {
+    "meta": {
       "doc_id": "DOC-0121-1",
       "claim_id": "CLM-2026-0121",
       "type": "police_report",

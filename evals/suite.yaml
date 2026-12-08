@@ -1,6 +1,6 @@
 # The ClaimSense AI evaluation suite (Milestone 5, D-045, D-046).
 #
-# 151 cases in four files. The first file carries the header: the total-loss threshold, the legacy
+# 155 cases in four files. The first file carries the header: the total-loss threshold, the legacy
 # fraud threshold and the staff seats. scripts/eval_suite.py loads and merges them.
 #
 # Subsets (D-046):
