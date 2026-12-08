@@ -67,4 +67,5 @@ def compute_facts(claim: Claim, policy: Policy, documents: list[DocumentMeta]) -
         total_loss_candidate=ratio >= _THRESHOLD,
         days_since_inception=days_since_inception(claim.loss_datetime, policy.effective_date),
         photos_before_inception=any(d.captured_on < policy.effective_date for d in photos) if photos else None,
+        photos_before_loss=any(d.captured_on < claim.loss_datetime.date() for d in photos) if photos else None,
     )

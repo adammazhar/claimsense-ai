@@ -102,3 +102,19 @@ def test_values_are_obviously_synthetic() -> None:
     for vin in re.findall(r'"vin": "([^"]*)"', text):
         assert vin.startswith("SYN") and len(vin) == 17, vin
     assert "@" not in text, "fixtures must not contain email addresses"
+
+
+def test_the_corpus_is_read_from_data_corpus(tmp_path) -> None:
+    """D-052: the clause wording lives in data/corpus/clauses.yaml, and a duplicate clause ID is refused."""
+    form, edition, clauses = build_fixtures.load_corpus()
+    assert form == "SYN-PA-01" and edition.isoformat() == "2026-01-01"
+    assert {c[0] for c in clauses} >= {"CLS-PER-006", "CLS-COL-001", "CLS-TL-001", "CLS-FRD-001"}
+    text = build_fixtures.CORPUS.read_text(encoding="utf-8")
+    twice = text + text[text.index("  - clause_id: CLS-PER-006"):].split("  - clause_id: CLS-DEC-001")[0]
+    (tmp_path / "clauses.yaml").write_text(twice, encoding="utf-8")
+    try:
+        build_fixtures.load_corpus(tmp_path / "clauses.yaml")
+    except ValueError as error:
+        assert "appears twice" in str(error)
+    else:
+        raise AssertionError("a duplicate clause ID was accepted")

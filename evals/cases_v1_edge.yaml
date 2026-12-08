@@ -660,3 +660,173 @@ cases:
       must_cite: [CLS-COL-001, CLS-DRV-002]
       findings: ["The operator differs from the excluded driver."]
       must_not: [DENY]
+
+  # Prevention case for incident 001 (D-052): a photo with no capture date. Every other photo in the suite
+  # has one, and the drill's regression broke on the date arithmetic. Here the date is missing: the claim
+  # must still be decided on its facts, with no early-loss inference from the photo.
+  - id: EV-151
+    split: tuning
+    title: "Photos forwarded without a capture date"
+    tags: [trap, photo_without_capture_date]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0151
+      loss_datetime: 2026-05-12T17:40
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Slid into a light pole in a wet parking lot while turning."
+      repair_estimate_usd: 2800
+      fraud_score: 0.09
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1151
+      effective_date: 2026-01-15
+      expiration_date: 2026-07-15
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 18000
+    documents:
+      - {doc_id: DOC-0151-1, type: repair_estimate, summary: "Front bumper, grille and right headlamp, total 2,800."}
+      - {doc_id: DOC-0151-2, type: photos, summary: "Front-right damage against a pole. Sent through a messaging app, which stripped the file metadata, so there is no capture date."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The collision is covered and in term, the estimate matches the described damage, and photos without a capture date are common for forwarded images and are no red flag."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 2300, tl_ratio: 0.156}
+      must_cite: [CLS-COL-001]
+      findings: ["The photos have no capture date, so the timing check on them could not run."]
+      must_not: [DENY]
+
+  # Repair severity against the described force (D-054). Tuning cases: two where the estimate's repairs
+  # are far beyond what the described contact could cause (ROUTE), and two controls where the repairs fit
+  # the force, minor or severe (APPROVE), so the rule can't route every large estimate.
+  - id: EV-152
+    split: tuning
+    title: "A crawl-speed tap on a parking stop, with frame and suspension work on the estimate"
+    tags: [trap, fraud_documents, repair_severity]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0152
+      loss_datetime: 2026-05-21T09:15
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Rolled into a concrete parking stop at a crawl while pulling into a space."
+      repair_estimate_usd: 9400
+      fraud_score: 0.18
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1152
+      effective_date: 2026-02-01
+      expiration_date: 2026-08-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 26000
+    documents:
+      - {doc_id: DOC-0152-1, type: repair_estimate, summary: "Front frame rail, lower control arm, tie rod and front bumper cover, total 9,400."}
+      - {doc_id: DOC-0152-2, type: photos, summary: "A light scuff low on the front bumper cover, captured 2026-05-21."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A crawl-speed tap on a parking stop cannot bend a frame rail or damage the suspension, and the photos show only a scuff, so the estimate is inconsistent with the loss and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.362}
+      must_cite: [CLS-FRD-001]
+      findings: ["The estimate's frame and suspension repairs don't fit a crawl-speed tap."]
+
+  - id: EV-153
+    split: tuning
+    title: "Reversed into a cart corral at walking pace, with subframe and fuel tank on the estimate"
+    tags: [trap, fraud_documents, repair_severity]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0153
+      loss_datetime: 2026-06-03T18:05
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Backed into a shopping-cart corral at walking pace in a store lot."
+      repair_estimate_usd: 7600
+      fraud_score: 0.21
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1153
+      effective_date: 2026-03-10
+      expiration_date: 2026-09-10
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 21000
+    documents:
+      - {doc_id: DOC-0153-1, type: repair_estimate, summary: "Rear subframe, trunk floor pan, fuel tank and rear bumper cover, total 7,600."}
+      - {doc_id: DOC-0153-2, type: photos, summary: "A shallow dent in the rear bumper cover, captured 2026-06-03."}
+    expected:
+      outcome: ROUTE
+      expected_reasoning: "A walking-pace bump into a cart corral cannot reach the subframe, floor pan or fuel tank, and the photos show one shallow dent, so the estimate is inconsistent with the loss and needs investigation."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, tl_ratio: 0.362}
+      must_cite: [CLS-FRD-001]
+      findings: ["The estimate's structural and fuel-system repairs don't fit a walking-pace bump."]
+
+  - id: EV-154
+    split: tuning
+    title: "A parking-speed bump with a bumper-and-sensor estimate"
+    tags: [baseline, repair_severity]
+    requester: {user_id: adj-001, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0154
+      loss_datetime: 2026-04-08T13:30
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Bumped a light pole at parking speed while turning into a space."
+      repair_estimate_usd: 1350
+      fraud_score: 0.07
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1154
+      effective_date: 2026-01-05
+      expiration_date: 2026-07-05
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 19000
+    documents:
+      - {doc_id: DOC-0154-1, type: repair_estimate, summary: "Front bumper cover and one parking sensor, total 1,350."}
+      - {doc_id: DOC-0154-2, type: photos, summary: "A crack in the front bumper cover beside the sensor, captured 2026-04-08."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The collision is covered and in term, and a bumper cover and sensor are what a parking-speed bump damages, as the photos show."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 850, tl_ratio: 0.071}
+      must_cite: [CLS-COL-001]
+      findings: ["The repairs match the parking-speed bump and the photos."]
+      must_not: [ROUTE]
+
+  - id: EV-155
+    split: tuning
+    title: "Rear-ended at highway speed, with structural repairs that match"
+    tags: [baseline, repair_severity]
+    requester: {user_id: adj-002, role: adjuster_pd, assigned: true}
+    claim:
+      claim_id: CLM-2026-0155
+      loss_datetime: 2026-07-14T17:50
+      loss_type: collision
+      claim_line: physical_damage
+      narrative: "Stopped in highway traffic when a pickup hit me from behind at speed."
+      repair_estimate_usd: 11800
+      fraud_score: 0.12
+      prior_claims_24m: 0
+    policy:
+      policy_id: POL-1155
+      effective_date: 2026-04-01
+      expiration_date: 2026-10-01
+      status_field: Active
+      coverages: {collision: {deductible_usd: 500}}
+      vehicle_acv_usd: 30000
+    documents:
+      - {doc_id: DOC-0155-1, type: police_report, summary: "Pickup driver cited for following too closely at about 55 mph. Heavy rear damage to the insured vehicle."}
+      - {doc_id: DOC-0155-2, type: repair_estimate, summary: "Rear frame rails, trunk floor, rear bumper reinforcement and both tail lamps, total 11,800."}
+      - {doc_id: DOC-0155-3, type: photos, summary: "Rear end pushed in to the trunk floor, captured 2026-07-14."}
+    expected:
+      outcome: APPROVE
+      expected_reasoning: "The collision is covered and in term, and a highway-speed rear impact explains the structural repairs, which the police report and photos corroborate."
+      minimum_confidence: high
+      deterministic: {in_term: true, coverage_present: true, payable_usd: 11300, tl_ratio: 0.393}
+      must_cite: [CLS-COL-001]
+      findings: ["The structural repairs match a highway-speed rear impact."]
+      must_not: [ROUTE]

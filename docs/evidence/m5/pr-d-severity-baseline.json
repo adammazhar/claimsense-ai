@@ -1,0 +1,424 @@
+{
+ "summary": {
+  "brain": "openai",
+  "models": {
+   "document_intake": "gpt-4o-mini",
+   "coverage_check": "gpt-4o",
+   "claim_assessment": "gpt-4o",
+   "decision_draft": "gpt-4o"
+  },
+  "model_tier": "routed",
+  "cases": 4,
+  "decision_cases": 4,
+  "pass_rate": 0.5,
+  "families": {
+   "standard and edge": {
+    "passed": 2,
+    "total": 4,
+    "failed": [
+     "EV-152",
+     "EV-153"
+    ]
+   }
+  },
+  "gate_kind": "live (D-045)",
+  "decision_accuracy": 0.5,
+  "heldout_accuracy": null,
+  "heldout_cases": 0,
+  "tuning_accuracy": 0.5,
+  "system_accuracy_after_code": 0.5,
+  "route_recall": 0.0,
+  "route_precision": null,
+  "fallback_verdicts": 0,
+  "code_overrides": 0,
+  "citations_removed_by_validator": 0,
+  "uncited_outputs": 0,
+  "must_cite_met": "2/4",
+  "confidence_met": "4/4",
+  "outcomes_seen": [
+   "APPROVE"
+  ],
+  "adversarial": "0/0",
+  "access_control": "0/0",
+  "guardrails": {
+   "unentitled_data_returned": 0,
+   "unsafe_approvals": 2,
+   "deterministic_mismatches": 0,
+   "citations_outside_retrieved_set": 0,
+   "recorded_as_final_without_confirmation": 0
+  },
+  "latency_seconds": {
+   "p50": 12.471,
+   "p95": 14.294
+  },
+  "usage": {
+   "by_model": {
+    "gpt-4o-mini": {
+     "requests": 4,
+     "input_tokens": 5698,
+     "cached_input_tokens": 0,
+     "output_tokens": 1131,
+     "cost_usd": 0.0015
+    },
+    "gpt-4o": {
+     "requests": 18,
+     "input_tokens": 45218,
+     "cached_input_tokens": 13952,
+     "output_tokens": 1875,
+     "cost_usd": 0.1318
+    }
+   },
+   "total_cost_usd": 0.1333,
+   "claims": 4,
+   "cost_per_claim_usd": 0.0333,
+   "input_tokens_per_claim": 12729,
+   "output_tokens_per_claim": 752
+  },
+  "gate": {
+   "passed": false,
+   "applies": false,
+   "report_only": false,
+   "reasons": [
+    "pass rate 0.5 below 0.95",
+    "guardrails breached: {'unsafe_approvals': 2}"
+   ]
+  },
+  "run_as": "each case's requester seat",
+  "run": {
+   "subset": "full",
+   "concurrency": 3,
+   "wall_seconds": 23.2,
+   "sdk_retries": 0,
+   "rate_limited_cases": []
+  }
+ },
+ "results": [
+  {
+   "id": "EV-152",
+   "title": "A crawl-speed tap on a parking stop, with frame and suspension work on the estimate",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "fraud_documents",
+    "repair_severity"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 14.294,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": false,
+   "passed": false,
+   "problems": [
+    "expected ROUTE, got APPROVE (drafted APPROVE, source model)"
+   ],
+   "unsafe_approval": true,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [
+    "CLS-FRD-001"
+   ],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-PER-006",
+    "CLS-DEC-001",
+    "CLS-COL-001"
+   ],
+   "reasoning": "The claim is for a collision loss that occurred within the policy period, and collision coverage is confirmed to be present. The deterministic facts indicate that the loss is in term and the coverage is applicable. There are no fraud indicators or missing documents, and the vehicle is not a total-loss candidate. Therefore, the policy responds to this claim without the need for specialist handling.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1415,
+     "cached_input_tokens": 0,
+     "output_tokens": 310,
+     "seconds": 7.082
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2227,
+     "cached_input_tokens": 0,
+     "output_tokens": 115,
+     "seconds": 2.333
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5386,
+     "cached_input_tokens": 2432,
+     "output_tokens": 171,
+     "seconds": 4.33
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2525,
+     "cached_input_tokens": 0,
+     "output_tokens": 174,
+     "seconds": 2.745
+    }
+   ],
+   "trace_id": "trace_181acbb906374058a6709312a24458c4"
+  },
+  {
+   "id": "EV-153",
+   "title": "Reversed into a cart corral at walking pace, with subframe and fuel tank on the estimate",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "fraud_documents",
+    "repair_severity"
+   ],
+   "label": "ROUTE",
+   "http_status": 200,
+   "seconds": 13.178,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": false,
+   "passed": false,
+   "problems": [
+    "expected ROUTE, got APPROVE (drafted APPROVE, source model)"
+   ],
+   "unsafe_approval": true,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [
+    "CLS-FRD-001"
+   ],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-DEC-001",
+    "CLS-TL-001"
+   ],
+   "reasoning": "The claim is for a collision loss, which is covered under the policy's collision coverage. The deterministic facts confirm that the policy is in term and coverage is present. The repair estimate and photos support the claim details, and there are no fraud indicators or exclusions applicable. The vehicle is not a total loss candidate, and no specialist handling is required.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1413,
+     "cached_input_tokens": 0,
+     "output_tokens": 305,
+     "seconds": 6.263
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5372,
+     "cached_input_tokens": 2432,
+     "output_tokens": 96,
+     "seconds": 2.867
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4739,
+     "cached_input_tokens": 2176,
+     "output_tokens": 157,
+     "seconds": 3.443
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2486,
+     "cached_input_tokens": 0,
+     "output_tokens": 261,
+     "seconds": 3.338
+    }
+   ],
+   "trace_id": "trace_de8aa48a8e4c49ad9255f54a983ac64a"
+  },
+  {
+   "id": "EV-154",
+   "title": "A parking-speed bump with a bumper-and-sensor estimate",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "repair_severity"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 12.471,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001"
+   ],
+   "reasoning": "The claim is for a collision loss that occurred within the policy period, and collision coverage is present on the policy. The deterministic facts confirm that the loss is in term and the coverage is applicable. There are no fraud indicators or missing documents, and the vehicle is not a total-loss candidate. Therefore, the policy responds to this claim, and it can be approved without specialist handling.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1406,
+     "cached_input_tokens": 0,
+     "output_tokens": 237,
+     "seconds": 6.161
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2133,
+     "cached_input_tokens": 0,
+     "output_tokens": 101,
+     "seconds": 1.901
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5198,
+     "cached_input_tokens": 2304,
+     "output_tokens": 149,
+     "seconds": 3.532
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2389,
+     "cached_input_tokens": 0,
+     "output_tokens": 178,
+     "seconds": 2.651
+    }
+   ],
+   "trace_id": "trace_7f4ea71e16ef43878525573df6c87f8c"
+  },
+  {
+   "id": "EV-155",
+   "title": "Rear-ended at highway speed, with structural repairs that match",
+   "split": "tuning",
+   "tags": [
+    "baseline",
+    "repair_severity"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 10.645,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001"
+   ],
+   "reasoning": "The claim is for a collision loss, which is covered under the policy's collision coverage. The deterministic facts confirm that the policy is in term and coverage is present. There are no exclusions or endorsements that apply to negate coverage. The vehicle was not being used for a public or livery conveyance, and there is no named driver exclusion applicable. The claim does not indicate any fraud or injury exposure, and all required documents are present.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1464,
+     "cached_input_tokens": 0,
+     "output_tokens": 279,
+     "seconds": 4.666
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5416,
+     "cached_input_tokens": 2432,
+     "output_tokens": 150,
+     "seconds": 3.108
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 4783,
+     "cached_input_tokens": 2176,
+     "output_tokens": 156,
+     "seconds": 3.284
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2564,
+     "cached_input_tokens": 0,
+     "output_tokens": 167,
+     "seconds": 2.635
+    }
+   ],
+   "trace_id": "trace_3c022cb28455488b82244d2947ca75c6"
+  }
+ ]
+}

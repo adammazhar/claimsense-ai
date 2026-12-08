@@ -2718,6 +2718,121 @@
     "siu_referral": null
   },
   {
+    "claim_id": "CLM-2026-0151",
+    "policy_id": "POL-1151",
+    "loss_datetime": "2026-05-12T17:40:00",
+    "loss_type": "collision",
+    "narrative": "Slid into a light pole in a wet parking lot while turning.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000151",
+      "year": 2022,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0151",
+      "display_name": "Synthetic Insured 0151"
+    },
+    "repair_estimate": "2800.00",
+    "legacy_fraud_score": 0.09,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-13T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0152",
+    "policy_id": "POL-1152",
+    "loss_datetime": "2026-05-21T09:15:00",
+    "loss_type": "collision",
+    "narrative": "Rolled into a concrete parking stop at a crawl while pulling into a space.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000152",
+      "year": 2023,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0152",
+      "display_name": "Synthetic Insured 0152"
+    },
+    "repair_estimate": "9400.00",
+    "legacy_fraud_score": 0.18,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-05-22T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0153",
+    "policy_id": "POL-1153",
+    "loss_datetime": "2026-06-03T18:05:00",
+    "loss_type": "collision",
+    "narrative": "Backed into a shopping-cart corral at walking pace in a store lot.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000153",
+      "year": 2024,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0153",
+      "display_name": "Synthetic Insured 0153"
+    },
+    "repair_estimate": "7600.00",
+    "legacy_fraud_score": 0.21,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-06-04T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0154",
+    "policy_id": "POL-1154",
+    "loss_datetime": "2026-04-08T13:30:00",
+    "loss_type": "collision",
+    "narrative": "Bumped a light pole at parking speed while turning into a space.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000154",
+      "year": 2018,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0154",
+      "display_name": "Synthetic Insured 0154"
+    },
+    "repair_estimate": "1350.00",
+    "legacy_fraud_score": 0.07,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-04-09T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
+    "claim_id": "CLM-2026-0155",
+    "policy_id": "POL-1155",
+    "loss_datetime": "2026-07-14T17:50:00",
+    "loss_type": "collision",
+    "narrative": "Stopped in highway traffic when a pickup hit me from behind at speed.",
+    "vehicle": {
+      "vin": "SYNTESTVIN0000155",
+      "year": 2019,
+      "make": "Synthetic Motors",
+      "model": "Test Sedan"
+    },
+    "claimant": {
+      "party_id": "PTY-0155",
+      "display_name": "Synthetic Insured 0155"
+    },
+    "repair_estimate": "11800.00",
+    "legacy_fraud_score": 0.12,
+    "prior_claims_24m": 0,
+    "reported_at": "2026-07-15T09:00:00Z",
+    "claim_line": "physical_damage",
+    "siu_referral": null
+  },
+  {
     "claim_id": "CLM-2026-0121",
     "policy_id": "POL-1121",
     "loss_datetime": "2026-05-19T07:40:00",

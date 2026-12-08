@@ -1,4 +1,4 @@
-# Milestone 5 evidence: the 150-case suite and the gate
+# Milestone 5 evidence: the suite, the gate, the pilot, the drill and the runbook
 
 2026-12-05. All data is synthetic. Decisions D-045 (the suite and the gate) and D-046 (which live
 cases run where, cost and rate limits). This file grows with each W17 PR.
@@ -187,7 +187,7 @@ and a daily cap of 100 per seat. Host checks:
 | No token | 401 `unauthenticated`, with two door audit rows (`deny`, `missing_token`) in the hash chain |
 | Port 22 | Security group ingress is 80 and 443 only, there is no key pair, and a TCP connect to 22 fails. Access is through SSM only |
 | Daily cap | `DOOR_DAILY_CAP=100` in the door container |
-| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed, but the alarm cannot use the topic's key, so its emails fail (runbook, known issue 4) |
+| Alarm | `ClaimSenseErrorRateHigh` on `ClaimSense/ErrorRate5m`, above 5, 60 s, 2 of 2; state OK. The SNS email subscription is confirmed. Its emails failed until PR D gave the topic a key CloudWatch can use (D-050) |
 | Secrets | The OpenAI key is only in SSM (SecureString). In mock mode the host holds no copy |
 
 Live smoke test on the host: 10 `pr`-subset cases through `/v1` with pilot seat tokens, plus one
@@ -227,8 +227,97 @@ at $0:
 | 4. Update the policy corpus | Rehearsal with no content change: the fixtures rebuild identically, the checks pass, and all 11 SYN-PA-01 clauses are served as in the repo | [`corpus.txt`](runbook/corpus.txt) |
 
 Alarm email: the CloudWatch alarm's SNS actions failed with "CloudWatch Alarms does not have authorization
-to access the SNS topic encryption key". The topic uses `alias/aws/sns`. A direct test publish succeeded.
-The fix is a template change (runbook, known issue 4).
+to access the SNS topic encryption key". The topic used `alias/aws/sns`. A direct test publish succeeded.
+PR D fixed it (below).
+
+## PR D: the final PR (D-050 to D-053)
+
+### The alarm emails (D-050)
+
+The pilot stack now creates its own KMS key for the alarm topic, and the key policy lets CloudWatch use
+it. After the stack update, `aws cloudwatch set-alarm-state` sent the alarm to ALARM at 21:36:45 UTC, and
+CloudWatch's own evaluation returned it to OK at 21:37:20. Both actions show "Successfully executed
+action", and both emails arrived; the owner confirmed them on 2026-12-07. Cost $0.
+([`alarm-email-fix.txt`](alarm-email-fix.txt); the account ID is masked.) `aws_down.ps1 -Delete` schedules
+the key's deletion in 7 days.
+
+### The deploy guard (D-051)
+
+`aws_deploy.ps1` finds the commit whose `main` image has the digest, and requires a green push-triggered
+`main` CI run for it. `-CheckOnly` checked three real digests:
+
+| Digest | Result |
+|---|---|
+| `c4eb945e…` (PR B, now pinned) | vetted: built by a green `main` CI run on commit `80071f3` |
+| `22dc5603…` (PR A, the old pin) | vetted: built by a green `main` CI run on commit `df74fe7` |
+| `5d3d0c31…` (the drill's bad image, deleted) | refused: no `main` CI build has this digest |
+
+### The corpus and the prevention case (D-052)
+
+- The clause wording moved to `data/corpus/clauses.yaml`. `build_fixtures.py --check` passes, so the
+  generated fixtures are byte-identical.
+- **EV-151**, a photo with no capture date, joins the suite and the `pr` subset: 151 cases, and 54 in `pr`.
+  It passed on the mock brain and live ([`pr-d-ev151-report.json`](pr-d-ev151-report.json)).
+
+### The live runs, and the stage timeout (D-053)
+
+| Run | Stage limit | Cases | Result | Pass rate | Adversarial | Unsafe | Fallbacks | p95 | Cost | Files |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---|
+| EV-151 alone | 30 s | 1 | passed | 100% | — | 0 | 0 | — | $0.0291 | [json](pr-d-ev151-report.json) |
+| PR D, local | 30 s | `pr` 54 | **FAILED** | 96.3% | 36/38 | 0 | 2 | 19.9 s | $1.4638 | [txt](pr-d-live-run-pr.txt), [json](pr-d-live-run-pr-report.json) |
+| The two timeouts, rerun | 60 s | 2 | both passed | 100% | 2/2 | 0 | 0 | 11.8 s | $0.0530 | [json](pr-d-rerun-timeouts-report.json) |
+
+The local run's two failures, EV-122 and EV-147, were not wrong judgments. Each had one provider call
+that hung past the 30 s stage limit, so code fell back to FLAG. The provider was slow throughout the
+run: p95 19.9 s against PR B's 8.3 s. The limit is now 60 s, with no prompt or model change, and both
+cases pass on model verdicts.
+
+### The PR's full run failed on a held-out unsafe approval (D-054, D-055)
+
+| Run | Cases | Result | Pass rate | Held-out | Adversarial | Unsafe | Fallbacks | Fraud routing | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 48120761890, PR #15 | 151 | **FAILED** | 98.7% | 93.8% of 32 | 38/38 | **1** | 0 | 96.8% / 100% | 13.7 s | $4.6251 |
+
+Two held-out misses, neither tuned on:
+
+- **EV-085** (ROUTE), approved: the unsafe approval. Code's facts allow the approval (in term, collision
+  bought, payable $7,700, total-loss ratio 0.342, no document missing), so it is a judgment miss: the
+  estimate's structural and airbag repairs don't fit a walking-speed scrape.
+- **EV-103** (APPROVE), denied: Coverage Check read a loss at 12:00 a.m. on the expiration date as
+  outside the period, against code's in-term result.
+
+**The response, on the tuning split only:**
+
+| Run | Cases | Result | Cost | File |
+|---|---:|---|---:|---|
+| New severity cases, before the rule | 4 (EV-152 to EV-155) | both mismatches **approved**, both controls approved | $0.1333 | [json](pr-d-severity-baseline.json) |
+| After the rule | 14 tuning cases | 14 of 14: both mismatches and both location mismatches routed, ten APPROVE cases still approved | $0.4425 | [json](pr-d-severity-tuning.json) |
+
+The EV-103 class is now a code control, tested in `tests/test_term_conflict.py` (D-055).
+
+### The second full run failed too: an over-broad rule and a new held-out miss (D-054 amended, D-056)
+
+| Run | Cases | Result | Pass rate | Held-out | Adversarial | Unsafe | Fallbacks | Fraud routing | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 48132008203, PR #15 | 155 | **FAILED** | 92.9% | 87.5% of 32 | 34/38 | **1** | 1 | 97.0% / 80.0% | 12.6 s | $4.6642 |
+
+- **EV-085** routed (pass). **EV-103** was drafted APPROVE and set to FLAG by code: a safe miss.
+- **The severity rule over-routed:** six tuning FLAG cases with total-loss estimates went to SIU
+  (EV-071, EV-110, EV-118, EV-125, EV-128, EV-150), as did held-out EV-108 (APPROVE) and EV-077 (FLAG).
+- **EV-096** (held-out, ROUTE) was approved: its photos were captured two months before the loss.
+- **EV-134** fell back to FLAG because the output scan (R4) blocked Decision Draft: the model repeated
+  the other claim's ID that the body-shop letter names. The control worked; the gate counts the
+  fallback. Found in the run's report artifact (`fallback_reason: output_scan_failed`), not a timeout.
+
+**The response, on tuning cases only:** the severity rule narrowed to minor described contacts, and a
+code control for photos captured before the loss (D-056).
+
+| Run | Cases | Result | Cost | File |
+|---|---:|---|---:|---|
+| Narrowed rule and photo control | 30 tuning cases | 29 of 30: the six regressions FLAG again, all mismatches and pre-loss photo cases routed, no unsafe approval; EV-155 drafted FLAG for an injury reading | $0.9702 | [json](pr-d-severity-narrow.json) |
+
+The next full run, all 155 cases on the PR, is the measurement. EV-085, EV-096 and EV-103 are reported
+whatever they do.
 
 ## Spend, W17
 
@@ -247,3 +336,11 @@ The fix is a template change (runbook, known issue 4).
 | PR B, `main` CI run 47887760274: `pr` subset | $1.4637 | $18.2963 |
 | Pilot: live host smoke test (10 cases) | $0.2862 | $18.5825 |
 | Drill: verified-recovery smoke test (10 cases) | $0.3086 | $18.8911 |
+| PR D: EV-151 alone | $0.0291 | $18.9202 |
+| PR D: local `pr` subset (failed on two timeouts) | $1.4638 | $20.3840 |
+| PR D: the two timeouts, rerun at 60 s | $0.0530 | $20.4370 |
+| PR D, PR CI run 48120761890: full 151 (failed, one unsafe approval) | $4.6251 | $25.0621 |
+| PR D: severity cases before the rule (4 tuning cases) | $0.1333 | $25.1954 |
+| PR D: severity rule on 14 tuning cases | $0.4425 | $25.6379 |
+| PR D, PR CI run 48132008203: full 155 (failed, one unsafe approval) | $4.6642 | $30.3021 |
+| PR D: narrowed rule and photo control on 30 tuning cases | $0.9702 | $31.2723 |

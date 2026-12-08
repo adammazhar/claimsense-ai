@@ -106,3 +106,33 @@ def test_no_account_id_or_email_in_the_deploy_files() -> None:
             assert not re.search(r"(?<![0-9a-f])\d{12}(?![0-9a-f])", text), f"12-digit number in {path}"
             emails = set(re.findall(r"[\w.+-]+@[\w-]+\.(?:com|net|org|io)\b", text)) - {"you@example.com"}
             assert not emails, f"email address in {path}"
+
+
+def test_the_alarm_topic_uses_a_key_cloudwatch_may_use() -> None:
+    """D-050: with the AWS-managed alias/aws/sns key, every alarm email failed (CloudWatch can't use it)."""
+    resources = load("deploy/aws/claimsense-pilot.yaml")["Resources"]
+    assert resources["AlarmTopic"]["Properties"]["KmsMasterKeyId"] != "alias/aws/sns"
+    key = resources["AlarmKey"]
+    assert key["Type"] == "AWS::KMS::Key" and key["DeletionPolicy"] == "Delete"
+    assert key["Properties"]["EnableKeyRotation"] is True and key["Properties"]["PendingWindowInDays"] == 7
+    cloudwatch = [s for s in key["Properties"]["KeyPolicy"]["Statement"]
+                  if s["Principal"].get("Service") == "cloudwatch.amazonaws.com"]
+    assert cloudwatch and set(cloudwatch[0]["Action"]) == {"kms:Decrypt", "kms:GenerateDataKey*"}
+    teardown = (ROOT / "deploy/aws/aws_down.ps1").read_text(encoding="utf-8")
+    assert "AlarmKeyId" in teardown and "schedule-key-deletion" in teardown
+
+
+def test_the_publisher_runs_on_the_minute() -> None:
+    timer = [l for l in (ROOT / "deploy/aws/host/claimsense-cw.timer").read_text(encoding="utf-8").splitlines()
+             if not l.startswith("#")]
+    assert "OnCalendar=*-*-* *:*:00" in timer and not any(l.startswith("OnUnitActiveSec") for l in timer)
+    assert "claimsense-cw.timer" in (ROOT / "deploy/aws/host/deploy.sh").read_text(encoding="utf-8")
+
+
+def test_the_pilot_deploys_only_what_main_ci_built() -> None:
+    """D-051: the drill's bad image reached the host because the deploy script took any digest."""
+    deploy = (ROOT / "deploy/aws/aws_deploy.ps1").read_text(encoding="utf-8")
+    common = (ROOT / "deploy/aws/_common.ps1").read_text(encoding="utf-8")
+    assert deploy.index("Assert-VettedRelease") < deploy.index("Set-PilotParameter '/claimsense/release'")
+    assert "--branch main" in common and "conclusion -eq 'success'" in common
+    assert "/claimsense/unvetted-deploy" in common

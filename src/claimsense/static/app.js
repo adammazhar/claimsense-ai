@@ -65,6 +65,7 @@ function renderFacts(r) {
     factRow("Total-loss candidate", f.total_loss_candidate),
     factRow("Days since inception", f.days_since_inception),
     factRow("Photos before inception", f.photos_before_inception),
+    factRow("Photos before the loss", f.photos_before_loss),
     factRow("Payable", f.payable),
   );
   const overrides = r.code_overrides || [];

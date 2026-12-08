@@ -1178,7 +1178,8 @@ records what was decided, why, what was rejected, who owns it, and what would re
   - `requested_by` comes from the token, never the body; the request has no such field.
   - The route reads its body only after the door has accepted the token, so a bad token is a 401
     (audited) whatever it sends.
-  - It is tested with pytest in this PR. Its eval cases come in PR D, which runs all 150 anyway.
+  - It is tested with pytest in this PR. (Update 2026-12-07: the planned escalation eval cases were
+    dropped. The eval harness drives recommendations only, and pytest covers every path above.)
 - **Why:**
   - The runbook's "escalate a flagged claim" procedure needs a real, audited action, not an email.
   - A write that carries no decision keeps the rule that every outcome is a draft for a human.
@@ -1190,3 +1191,202 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE
 - **Revisit when:** the client's CMS exposes its own escalation or work-queue API, which this would
   call instead.
+
+## D-050 · 2026-12-07 · The alarm topic gets a key CloudWatch can use
+
+- **Decision:**
+  - The SNS topic behind the CloudWatch alarm is encrypted with a customer-managed KMS key from the
+    pilot stack (`alias/claimsense-pilot-alarm`), with key rotation on.
+  - The key policy lets the account administer it, and lets `cloudwatch.amazonaws.com` use it
+    (`kms:Decrypt` and `kms:GenerateDataKey*`), only for this account.
+  - The key goes with the stack: `PendingWindowInDays: 7`. `aws_down.ps1 -Delete` checks that it is
+    scheduled for deletion, and schedules it if not.
+- **Why:**
+  - Found after the drill (2026-12-07): every alarm action had failed with "CloudWatch Alarms does not
+    have authorization to access the SNS topic encryption key". The topic used the AWS-managed
+    `alias/aws/sns` key, whose policy can't be changed to admit CloudWatch.
+  - It was proved after the fix with `aws cloudwatch set-alarm-state`, to ALARM and back to OK, at
+    $0. Both emails arrived (`docs/evidence/m5/alarm-email-fix.txt`).
+- **Alternatives considered:**
+  - Dropping the topic's encryption ($0). Rejected: it would be a step back on encryption at rest, and
+    the key costs about $1 a month.
+- **Owner:** FDE
+- **Revisit when:** alarms move to the client's paging tool. Its integration then owns delivery.
+
+## D-051 · 2026-12-07 · The pilot deploys only what a green `main` CI run built
+
+- **Decision:**
+  - `aws_deploy.ps1` checks every digest before it changes anything:
+    1. it finds the commit whose image CI pushed with that digest (CI tags every `main` image with
+       its commit SHA);
+    2. it requires a push-triggered `main` CI run for that commit that concluded successfully. That
+       run includes the live eval gate.
+  - Otherwise it refuses. `-Unvetted "<reason>"` overrides it and records the digest, reason and time
+    in `/claimsense/unvetted-deploy`, whose parameter history keeps every override.
+  - `-CheckOnly` runs the guard alone.
+  - `deploy/release.env` pins the release before the newest, now `c4eb945e…` (PR B), and
+    `releases.md` logs it. A commit can't name its own image, so the pin is always one release behind:
+    the natural rollback target.
+- **Why:**
+  - Incident 001: the drill's bad image reached the host because the script took any digest. The CI
+    gate would have stopped it, since 17 `pr` cases and 48 of the full suite have a photo.
+  - A check against `releases.md` alone can't admit the newest release: it is built after the commit
+    that would list it.
+- **Alternatives considered:**
+  - Signing images and verifying the signature on the host. Better for production; more than the
+    pilot needs.
+- **Owner:** FDE
+- **Revisit when:** deploys move to a pipeline (ECS, D-012), whose own promotion step enforces this.
+
+## D-052 · 2026-12-07 · The corpus lives in `data/corpus/`, and the drill's case joins the suite
+
+- **Decision:**
+  - The standard form's clause wording moves from `scripts/build_fixtures.py` to
+    `data/corpus/clauses.yaml`, which `build_fixtures.py` reads. The generated fixtures are
+    byte-identical (`build_fixtures.py --check`).
+  - `data/corpus/` is already on CI's model path, so a corpus change runs the live gate on the full
+    suite when it reaches `main`.
+  - EV-151, a photo with no capture date, joins the suite (151 cases) and the `pr` subset. It is
+    incident 001's prevention case.
+  - The CloudWatch publisher's timer runs on the minute (`OnCalendar`), and `deploy.sh` keeps the
+    host's systemd units in step with the repo.
+- **Why:**
+  - Runbook procedure 4: an operator edits a data file, not a Python list.
+  - No case had a photo without a capture date, the next shape the drill's code path would break on.
+  - The timer's 65 s drift dropped a datapoint about every 12 minutes, which can delay the CloudWatch
+    alarm.
+- **Owner:** FDE
+- **Revisit when:** the client supplies the real policy corpus, which replaces this placeholder
+  wording.
+
+## D-053 · 2026-12-07 · The per-stage model timeout is 60 s, not 30 s
+
+- **Decision:**
+  - `STAGE_TIMEOUT_SECONDS` defaults to 60 (was 30). It is a config change only: no prompt, model or
+    routing changes.
+  - A stage past the limit still falls back to FLAG, which code marks `deterministic_fallback`. The
+    gate still counts it as a miss, and as a failure on an adversarial case (D-024, D-045).
+- **Why:**
+  - PR D's local `pr`-subset run (2026-12-07, 54 cases, `docs/evidence/m5/pr-d-live-run-pr.txt`) failed
+    the gate on two adversarial cases, EV-122 and EV-147. Neither was a wrong judgment. Each had one
+    provider call that hung past 30 s, in Decision Draft and Claim Assessment. Both fell back to FLAG.
+  - The run's request p95 was 19.9 s, against 8.3 s in PR B, and one intake call took 12.4 s. At that
+    p95, a 30 s stage limit leaves too thin a margin for a 151-case gate with zero tolerance on
+    adversarial cases.
+  - Rerun at 60 s, both cases passed on model verdicts, with 0 fallbacks
+    (`pr-d-rerun-timeouts-report.json`).
+- **Trade-off:** a request whose stages all hang can now take about 3 minutes before it falls back,
+  instead of 90 s: there are three sequential stage slots. Criterion 2 (p95 ≤ 90 s) is measured over
+  the run, so it still catches a slow provider.
+- **Alternatives considered:**
+  - Retrying a hung stage once within the old limit. Better for latency, but it changes the
+    pipeline's behavior, and it would land untested in the final PR.
+  - Excluding timeouts from the adversarial count. Rejected: the gate's zero tolerance is the point.
+- **Owner:** FDE
+- **Revisit when:** production traffic gives a stage-latency distribution. Then set the limit from its
+  p99.9, and add a single retry for a hung call.
+
+## D-054 · 2026-12-08 · Claim Assessment compares repair severity with the force described
+
+- **Decision:**
+  - A general prompt rule for Claim Assessment: repairs the described contact could not cause
+    (structural, suspension, safety-system or mechanical work after a contact described as minor) are a
+    fraud indicator. Repairs that fit the force, minor or severe, are consistent, and a large estimate is
+    not an indicator by itself.
+  - Four new **tuning** cases (EV-152 to EV-155): two severity mismatches labeled ROUTE, and two controls
+    labeled APPROVE, one minor and one severe. The suite has 155 cases; the held-out split and its lock
+    are unchanged.
+- **Why:**
+  - PR D's full CI run (2026-12-08, run 48120761890) failed on one unsafe approval: **held-out case
+    EV-085**, a walking-speed scrape with structural and airbag repairs on the estimate. It is the second
+    of EV-085's three full reads to approve it (PR A's run 1 was the first), at temperature 0.
+  - The tuning split had location mismatches (repairs on the wrong end of the car) but no severity
+    mismatch. Before the rule, both new mismatch cases were approved as well
+    (`docs/evidence/m5/pr-d-severity-baseline.json`). So the weakness is general, not one case's.
+  - The rule was written and checked on tuning cases only: the four new cases, the two location
+    mismatches, and the eight tuning APPROVE cases with the largest estimates. All 14 passed, with no
+    over-routing (`pr-d-severity-tuning.json`). No held-out case was run while developing it.
+- **The held-out caveat:** a held-out case revealed this gap, so EV-085's result after the fix is not a
+  clean measurement of the rule. It is reported in the observation document either way. The full run
+  that follows is the measurement, and it is not rerun until green (D-045).
+- **Alternatives considered:**
+  - A deterministic check. Rejected: code can't read how severe a contact was from a narrative.
+  - Moving EV-085 to tuning (as D-027 did for two v0 cases). Rejected: just before submission it would
+    look like moving the target.
+- **Owner:** FDE; Claims Quality Lead for the new labels
+- **Revisit when:** the client's claims give real estimate and photo pairs. Then measure the rule's
+  referral rate against SIU's outcomes.
+- **Amended 2026-12-08: narrowed to minor described contacts.** As first written, the rule over-routed.
+  PR D's second CI run (48132008203) sent six tuning FLAG cases to SIU, all severe crashes with
+  total-loss estimates (EV-071, EV-110, EV-118, EV-125, EV-128, EV-150), and two held-out cases moved
+  the same way. The first tuning check had no FLAG or total-loss case, so it could not see this.
+  - The rule now applies only when the file describes a minor contact, and it says a serious crash is
+    consistent with a large or total-loss estimate, which code's total-loss check handles.
+  - Rechecked on 30 tuning cases only: every tuning FLAG or APPROVE case at or above 30% of the car's
+    value or tagged total loss, the four severity cases, the earlier check's cases, and the three
+    pre-loss photo cases of D-056. 29 of 30 pass, the six regressions are FLAG again, and no approval
+    is unsafe (`pr-d-severity-narrow.json`, $0.9702). The miss, EV-155, is drafted FLAG for an injury
+    the model read into a highway rear-end, a safe miss the severity rule doesn't touch.
+
+## D-055 · 2026-12-08 · A model reading never overrules code's term and coverage
+
+- **Decision:**
+  - Once code has the policy in term with the coverage bought (D-004), a denial must cite an exclusion
+    or an endorsement (clauses `CLS-EXC-*` and `CLS-DRV-*`). Fraud is never a ground to deny; it routes
+    (D-002, D-007).
+  - A Coverage Check reading of "does not respond", or a drafted DENY, without such a citation
+    contradicts code. Code wins: the outcome becomes FLAG, with a code override naming the conflict, and
+    never DENY. Precedence then applies as usual, so fraud indicators still route to SIU.
+  - A term or coverage failure that code itself computed still denies. An uncited reading is still left
+    to the uncited-output rule (D-040).
+  - `guardrails.term_conflict`, `required_outcome` and `resolve_term_conflict`; tests in
+    `tests/test_term_conflict.py`, including a mock fault that misreads the term through the pipeline.
+- **Why:**
+  - **Held-out case EV-103** (a loss at 12:00 a.m. on the expiration date, one minute before the 12:01
+    a.m. end) missed on two full reads: PR A's `main` run and PR D's CI run. Each time, Coverage Check
+    read the loss as outside the period although code had it in term, and code's own precedence turned
+    that reading into DENY. That is a model reading contradicting a code-computed fact, the class D-001
+    and D-004 exist to prevent.
+  - Every DENY in the suite with the term and coverage established cites an exclusion or an
+    endorsement, so the rule removes no legitimate denial.
+  - FLAG, not APPROVE: code knows the term, but not whether the model's other readings were sound, so a
+    licensed adjuster decides.
+- **The held-out caveat:** as for D-054, EV-103 exposed this, and its next result is reported, not
+  claimed as a clean measurement. The rule is justified by D-001 and D-004, not by the case.
+- **Alternatives considered:**
+  - Prompting Coverage Check harder not to recompute the term. It is already told (PR A, fix a), and
+    it still did, twice.
+  - Approving when code says in term. Rejected: it would let code make a judgment the model failed to
+    make.
+- **Owner:** FDE
+- **Revisit when:** the client's corpus arrives with its own clause numbering. The denial-ground
+  prefixes must then map to its exclusion and endorsement sections.
+
+## D-056 · 2026-12-08 · Photos captured before the loss route to SIU, in code
+
+- **Decision:**
+  - Code computes a new fact, `photos_before_loss`: a photo of the damage whose capture date (document
+    metadata) is earlier than the loss date. It is shown with the other code-computed facts.
+  - When it is true, `required_outcome` requires ROUTE, whatever the model read, and the override names
+    the rule. Only code's own term and coverage denials come before it. Such a claim is never approved.
+  - Tests in `tests/test_photos_before_loss.py`, including a mock fault (`miss_fraud`) in which Claim
+    Assessment misses the fraud and code still routes the claim.
+- **Why:**
+  - **Held-out case EV-096**, damage photographed two months before the reported loss, was approved in
+    PR D's second CI run (48132008203): the run's one unsafe approval. Code already compared the capture
+    date with the policy's start (`photos_before_inception`), but only as a fact for the model to read.
+  - A capture date before the loss is a date comparison, which D-001 and D-004 give to code. Leaving it
+    to the model's reading let a sure fraud indicator through.
+  - Every case in the suite whose photos predate the loss is labeled ROUTE (EV-017 and EV-096 held out;
+    EV-083, EV-113 and EV-122 tuning), so the rule changes no other label. The three tuning cases route
+    live with it (`pr-d-severity-narrow.json`).
+- **The held-out caveat:** EV-096 exposed this, so its next result is reported, not claimed as a clean
+  measurement. The rule rests on D-001 and D-004, not on the case.
+- **Alternatives considered:**
+  - A prompt rule for Claim Assessment. Rejected: the date comparison is code's job, and a prompt rule
+    would still be a reading that can be missed.
+  - FLAG instead of ROUTE. Rejected: damage photographed before the loss is a fraud indicator, and
+    fraud indicators go to SIU (D-002, D-007).
+- **Owner:** FDE
+- **Revisit when:** the client's document system gives capture dates in another form, or none. Then the
+  fact must come from its metadata, and a missing date stays unknown, never false.

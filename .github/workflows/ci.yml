@@ -33,6 +33,13 @@ on:
 permissions:
   contents: read
 
+# One live run per PR at a time. Opening a PR with a label fires `opened` and `labeled` together, and
+# both ran the full live suite (PR #15). A newer PR event cancels the older run; a push to main queues
+# instead, so a merge's gate and image push are never cut short.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Every run step uses `bash -eo pipefail` (D-041). Without it GitHub runs `bash -e`, and a pipe
 # reports only its last command: `run_evals.py ... | tee` passed the live gate on a failed run.
 defaults:

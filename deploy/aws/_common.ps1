@@ -53,8 +53,16 @@ function Get-PilotParameter([string]$Name) {
     return Invoke-Aws ssm get-parameter --name $Name --query Parameter.Value --output text
 }
 
+function Invoke-AwsQuiet {
+    # The AWS CLI where a failure is an answer, not an error (a missing parameter, a command not yet
+    # registered): stderr is dropped and the exit code is left in $LASTEXITCODE. In PowerShell 5.1,
+    # 2>$null under ErrorActionPreference Stop turns any stderr line into a terminating error.
+    $ErrorActionPreference = 'Continue'
+    return (& $script:AwsExe --profile $script:AwsProfile --region $script:AwsRegion @args 2>$null)
+}
+
 function Test-PilotParameter([string]$Name) {
-    & $script:AwsExe --profile $script:AwsProfile --region $script:AwsRegion ssm get-parameter --name $Name --query Parameter.Name --output text 2>$null | Out-Null
+    $null = Invoke-AwsQuiet ssm get-parameter --name $Name --query Parameter.Name --output text
     return ($LASTEXITCODE -eq 0)
 }
 
@@ -74,6 +82,48 @@ function Resolve-Image([string]$Image, [string]$Digest) {
     return $Image
 }
 
+function Find-ReleaseCommit([string]$Digest) {
+    # The commit whose image CI pushed with this digest. CI tags every main image with its commit SHA,
+    # so look for a 40-hex tag that resolves to the digest. Anonymous: the package is public.
+    $repo = $script:ImageRepo -replace '^ghcr\.io/', ''
+    $token = (Invoke-RestMethod -Uri "https://ghcr.io/token?scope=repository:${repo}:pull").token
+    $auth = @{ Authorization = "Bearer $token" }
+    $tags = (Invoke-RestMethod -Uri "https://ghcr.io/v2/$repo/tags/list?n=1000" -Headers $auth).tags |
+        Where-Object { $_ -match '^[0-9a-f]{40}$' }
+    $accept = 'application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json'
+    foreach ($tag in $tags) {
+        $head = Invoke-WebRequest -UseBasicParsing -Method Head -Uri "https://ghcr.io/v2/$repo/manifests/$tag" -Headers ($auth + @{ Accept = $accept })
+        if ($head.Headers['Docker-Content-Digest'] -eq $Digest) { return $tag }
+    }
+    return $null
+}
+
+function Assert-VettedRelease([string]$Image, [string]$Unvetted) {
+    # The deploy guard (D-051): deploy only an image that a green main CI run built, which means it passed
+    # the live eval gate. Anything else needs -Unvetted "<reason>", recorded in SSM, whose history keeps
+    # every override. Needs gh (authenticated) for the CI lookup.
+    $digest = $Image.Split('@')[1]
+    $commit = Find-ReleaseCommit $digest
+    $green = 0
+    if ($commit) {
+        # Parsed here, not with --jq: PowerShell 5.1 strips the inner quotes of a native argument.
+        $runs = & gh run list --repo 'adammazhar/claimsense-ai' --workflow ci.yml --branch main --commit $commit `
+            --json event,conclusion | ConvertFrom-Json
+        $green = @($runs | Where-Object { $_.event -eq 'push' -and $_.conclusion -eq 'success' }).Count
+    }
+    if ($green -gt 0) {
+        Write-Host "  vetted: built by a green main CI run on commit $($commit.Substring(0, 7))"
+        return
+    }
+    $why = if ($commit) { "commit $($commit.Substring(0, 7)) has no green main CI run" } else { 'no main CI build has this digest' }
+    if (-not $Unvetted) {
+        throw "Refusing to deploy ${digest}: $why. Deploy a release CI built, or pass -Unvetted '<reason>' (recorded)."
+    }
+    Write-Warning "UNVETTED deploy of ${digest} ($why). Reason: $Unvetted"
+    $record = @{ digest = $digest; reason = $Unvetted; at = (Get-UtcStamp); why = $why } | ConvertTo-Json -Compress
+    Set-PilotParameter '/claimsense/unvetted-deploy' $record
+}
+
 function Invoke-OnHost([string]$Script, [string]$Comment, [int]$TimeoutSeconds = 900) {
     # Run a shell command on the pilot host through SSM Run Command (no SSH), wait, and return its output.
     $instance = Get-StackOutput 'InstanceId'
@@ -85,7 +135,7 @@ function Invoke-OnHost([string]$Script, [string]$Comment, [int]$TimeoutSeconds =
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds + 60)
     do {
         Start-Sleep -Seconds 5
-        $status = & $script:AwsExe --profile $script:AwsProfile --region $script:AwsRegion ssm get-command-invocation --command-id $id --instance-id $instance --query Status --output text 2>$null
+        $status = Invoke-AwsQuiet ssm get-command-invocation --command-id $id --instance-id $instance --query Status --output text
     } while (($status -in @('Pending', 'InProgress', 'Delayed', '')) -and ((Get-Date) -lt $deadline))
     $out = Invoke-Aws ssm get-command-invocation --command-id $id --instance-id $instance --query StandardOutputContent --output text
     $err = Invoke-Aws ssm get-command-invocation --command-id $id --instance-id $instance --query StandardErrorContent --output text

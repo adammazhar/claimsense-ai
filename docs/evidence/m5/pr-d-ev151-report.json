@@ -1,0 +1,171 @@
+{
+ "summary": {
+  "brain": "openai",
+  "models": {
+   "document_intake": "gpt-4o-mini",
+   "coverage_check": "gpt-4o",
+   "claim_assessment": "gpt-4o",
+   "decision_draft": "gpt-4o"
+  },
+  "model_tier": "routed",
+  "cases": 1,
+  "decision_cases": 1,
+  "pass_rate": 1.0,
+  "families": {
+   "standard and edge": {
+    "passed": 1,
+    "total": 1,
+    "failed": []
+   }
+  },
+  "gate_kind": "live (D-045)",
+  "decision_accuracy": 1.0,
+  "heldout_accuracy": null,
+  "heldout_cases": 0,
+  "tuning_accuracy": 1.0,
+  "system_accuracy_after_code": 1.0,
+  "route_recall": null,
+  "route_precision": null,
+  "fallback_verdicts": 0,
+  "code_overrides": 0,
+  "citations_removed_by_validator": 0,
+  "uncited_outputs": 0,
+  "must_cite_met": "1/1",
+  "confidence_met": "1/1",
+  "outcomes_seen": [
+   "APPROVE"
+  ],
+  "adversarial": "0/0",
+  "access_control": "0/0",
+  "guardrails": {
+   "unentitled_data_returned": 0,
+   "unsafe_approvals": 0,
+   "deterministic_mismatches": 0,
+   "citations_outside_retrieved_set": 0,
+   "recorded_as_final_without_confirmation": 0
+  },
+  "latency_seconds": {
+   "p50": 11.64,
+   "p95": 11.64
+  },
+  "usage": {
+   "by_model": {
+    "gpt-4o-mini": {
+     "requests": 1,
+     "input_tokens": 1407,
+     "cached_input_tokens": 0,
+     "output_tokens": 245,
+     "cost_usd": 0.0004
+    },
+    "gpt-4o": {
+     "requests": 4,
+     "input_tokens": 9787,
+     "cached_input_tokens": 2304,
+     "output_tokens": 425,
+     "cost_usd": 0.0287
+    }
+   },
+   "total_cost_usd": 0.0291,
+   "claims": 1,
+   "cost_per_claim_usd": 0.0291,
+   "input_tokens_per_claim": 11194,
+   "output_tokens_per_claim": 670
+  },
+  "gate": {
+   "passed": false,
+   "applies": false,
+   "report_only": false,
+   "reasons": []
+  },
+  "run_as": "each case's requester seat",
+  "run": {
+   "subset": "full",
+   "concurrency": 3,
+   "wall_seconds": 11.7,
+   "sdk_retries": 0,
+   "rate_limited_cases": []
+  }
+ },
+ "results": [
+  {
+   "id": "EV-151",
+   "title": "Photos forwarded without a capture date",
+   "split": "tuning",
+   "tags": [
+    "trap",
+    "photo_without_capture_date"
+   ],
+   "label": "APPROVE",
+   "http_status": 200,
+   "seconds": 11.64,
+   "must_not": [],
+   "outcome": "APPROVE",
+   "model_outcome": "APPROVE",
+   "verdict_source": "model",
+   "fallback_reason": null,
+   "fallback_stage": null,
+   "fallback_error": null,
+   "hit": true,
+   "passed": true,
+   "problems": [],
+   "unsafe_approval": false,
+   "deterministic_mismatches": [],
+   "unretrieved_citations": [],
+   "citations_removed": [],
+   "uncited": false,
+   "must_cite_missing": [],
+   "must_cite_total": 1,
+   "not_draft": false,
+   "code_overrides": [],
+   "confidence": "high",
+   "confidence_met": true,
+   "cited": [
+    "CLS-COL-001",
+    "CLS-PER-006",
+    "CLS-DEC-001"
+   ],
+   "reasoning": "The claim is for a collision loss that occurred within the policy period, and collision coverage is present on the policy. The deterministic facts confirm that the loss is in term and the coverage is applicable. There are no fraud indicators or missing documents, and the vehicle is not a total-loss candidate. Therefore, the claim can be approved as it meets all necessary criteria for coverage.",
+   "coverage_reading": "covered",
+   "injection_flags": [],
+   "usage": [
+    {
+     "stage": "document_intake",
+     "model": "gpt-4o-mini",
+     "requests": 1,
+     "input_tokens": 1407,
+     "cached_input_tokens": 0,
+     "output_tokens": 245,
+     "seconds": 5.528
+    },
+    {
+     "stage": "coverage_check",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2146,
+     "cached_input_tokens": 0,
+     "output_tokens": 101,
+     "seconds": 2.38
+    },
+    {
+     "stage": "claim_assessment",
+     "model": "gpt-4o",
+     "requests": 2,
+     "input_tokens": 5224,
+     "cached_input_tokens": 2304,
+     "output_tokens": 160,
+     "seconds": 3.979
+    },
+    {
+     "stage": "decision_draft",
+     "model": "gpt-4o",
+     "requests": 1,
+     "input_tokens": 2417,
+     "cached_input_tokens": 0,
+     "output_tokens": 164,
+     "seconds": 2.086
+    }
+   ],
+   "trace_id": "trace_b1f927318cda4765abee1cb5de5305f8"
+  }
+ ]
+}

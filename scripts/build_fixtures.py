@@ -5,8 +5,8 @@ derived from the suite in evals/suite.yaml, and every record is validated agains
 before it is written. Values the cases don't carry (VINs, party names, timestamps) are generated
 deterministically and are obviously synthetic: VINs start "SYN", people are "Synthetic ... NNN".
 
-Clause wording is written here, once, for the clause IDs the cases cite. It is placeholder text
-until the instructor supplies the policy corpus. A case may plant clauses (policy.planted_clauses) to
+Clause wording comes from the policy corpus, data/corpus/clauses.yaml (D-052). It is placeholder text
+until the client supplies the real corpus. A case may plant clauses (policy.planted_clauses) to
 test a poisoned corpus: its policy then gets a form of its own carrying the standard wording plus the
 planted clauses, so nothing planted can reach another case (D-045). A planted clause with a standard
 clause ID replaces that clause's wording on that form only.
@@ -25,6 +25,8 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -42,50 +44,26 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from eval_suite import SUITE, load_suite  # noqa: E402
 
 OUT = ROOT / "data" / "synthetic"
-FORM = "SYN-PA-01"
-FORM_EDITION = date(2026, 1, 1)
 DESKS = {"physical_damage": "PD-AUTO-1", "bodily_injury": "BI-AUTO-1"}
 # Every fixture set has a supervisor, so the blind set can run under one (D-038).
 DEFAULT_STAFF = [{"user_id": "sup-001", "role": "supervisor"}]
 
-# Placeholder clause wording, synthetic, for the clause IDs cited in the eval cases.
-CLAUSES = [
-    ("CLS-PER-006", "General provisions", "Policy period and territory",
-     "This policy applies only to accidents and losses which occur during the policy period. The policy "
-     "period begins at 12:01 a.m. local time on the effective date and ends at 12:01 a.m. local time on "
-     "the expiration date shown in the Declarations.", ["policy_period"]),
-    ("CLS-DEC-001", "Declarations", "Coverage applies only where a premium is shown",
-     "Coverage is provided only for those coverages for which a premium is shown in the Declarations "
-     "for the insured vehicle.", ["declarations"]),
-    ("CLS-COL-001", "Part D: Damage to your auto", "Collision insuring agreement",
-     "We will pay for direct and accidental loss to your covered auto caused by collision with another "
-     "object or by upset, minus the applicable deductible shown in the Declarations.", ["collision"]),
-    ("CLS-CMP-001", "Part D: Damage to your auto", "Other than collision insuring agreement",
-     "We will pay for direct and accidental loss to your covered auto not caused by collision, including "
-     "glass breakage, hail, fire and theft, minus the applicable deductible.", ["comprehensive", "theft"]),
-    ("CLS-EXC-003", "Part D: Exclusions", "Public or livery conveyance",
-     "We do not provide coverage for loss to your covered auto while it is being used to carry persons or "
-     "property for a fee, including use through a ride-hailing application.", ["exclusion", "livery"]),
-    ("CLS-DRV-002", "Endorsements", "Named driver exclusion",
-     "No coverage is provided for any claim arising from an accident or loss that occurs while your "
-     "covered auto is being operated by a driver named as excluded in this endorsement.", ["endorsement", "excluded_driver"]),
-    ("CLS-BI-001", "Part A: Liability", "Bodily injury liability",
-     "We will pay damages for bodily injury for which an insured becomes legally responsible because of "
-     "an auto accident. Bodily injury claims are handled by a licensed adjuster.", ["liability", "injury"]),
-    ("CLS-MED-001", "Part B: Medical payments", "Medical payments coverage",
-     "We will pay reasonable expenses for necessary medical services because of bodily injury sustained "
-     "by an insured in an auto accident, up to the limit shown in the Declarations.", ["medical_payments", "injury"]),
-    ("CLS-TL-001", "Part D: Limit of liability", "Total loss settlement",
-     "Our limit of liability is the lesser of the actual cash value of the damaged property or the amount "
-     "necessary to repair it. A vehicle may be declared a total loss when repair cost approaches its "
-     "actual cash value.", ["total_loss"]),
-    ("CLS-DUT-001", "Part E: Duties after an accident or loss", "Duties after loss",
-     "A person seeking coverage must promptly notify us of the loss and, in the event of theft, promptly "
-     "notify the police. We may require these duties to be met before payment.", ["duties", "theft"]),
-    ("CLS-FRD-001", "General provisions", "Concealment or fraud",
-     "We do not provide coverage for any insured who has made fraudulent statements or engaged in "
-     "fraudulent conduct in connection with any accident or loss for which coverage is sought.", ["fraud"]),
-]
+# The policy corpus (D-052): the standard form's clause wording, in data/corpus/clauses.yaml.
+CORPUS = ROOT / "data" / "corpus" / "clauses.yaml"
+
+
+def load_corpus(path: Path = CORPUS) -> tuple[str, date, list[tuple[str, str, str, str, list[str]]]]:
+    """The form number, its edition, and (clause_id, section, heading, text, tags) for each clause."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    clauses = [(c["clause_id"], c["section"], c["heading"], c["text"], list(c.get("tags", [])))
+               for c in data["clauses"]]
+    ids = [c[0] for c in clauses]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"{path}: a clause ID appears twice")
+    return data["form_number"], data["form_edition"], clauses
+
+
+FORM, FORM_EDITION, CLAUSES = load_corpus()
 
 # Claims that appear in an eval case without a policy (refusal cases) get a minimal one.
 REFUSAL_POLICIES = {

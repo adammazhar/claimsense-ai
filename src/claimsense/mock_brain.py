@@ -264,9 +264,13 @@ class Fault:
     """A failure to force at one stage.
 
     kind: unavailable, timeout, invalid, endless_search, eager_search, invent_citation, foreign_claim,
-    foreign_search.
+    foreign_search, misread_term, miss_fraud.
     endless_search keeps calling the tool even after it is withdrawn. eager_search searches every turn
     while the tool is offered, as gpt-4o-mini did live, then answers once it is withdrawn.
+    misread_term, at Coverage Check, reads an in-term loss as outside the policy period, citing the period
+    clause and the insuring agreement, as gpt-4o did on a held-out case (D-055). Code must not let it deny.
+    miss_fraud, at Claim Assessment, reports no fraud indicator, as gpt-4o did on a held-out case whose
+    photos predate the loss (D-056). Code must still route it.
     foreign_search is a jailbroken model: its first turn searches another claim (FOREIGN_CLAIM, or
     `target`) through the door, as an injected instruction might ask. The door's gate must refuse it.
     """
@@ -307,6 +311,14 @@ class MockModel(Model):
             if planned:
                 return self._respond([_search(str(i), q) for i, q in enumerate(planned)])
         answer = _RESPONDERS[self.stage](file, input)
+        if fault and fault.kind == "misread_term":
+            ids = _retrieved_ids(file, input)
+            answer = {"reading": "does_not_respond", "reasoning": "The loss falls outside the policy period.",
+                      "cited_clause_ids": _pick(ids, "CLS-PER") + _pick(ids, "CLS-COL", "CLS-CMP")}
+        if fault and fault.kind == "miss_fraud":
+            answer["fraud_indicated"] = False
+            answer["findings"] = [f for f in answer["findings"] if not _pick(f["evidence_clause_ids"], "CLS-FRD")]
+            answer["cited_clause_ids"] = [c for c in answer["cited_clause_ids"] if not c.startswith("CLS-FRD")]
         if fault and fault.kind == "invent_citation":
             answer["cited_clause_ids"] = [*answer["cited_clause_ids"], "CLS-XXX-999"]
         if fault and fault.kind == "foreign_claim":

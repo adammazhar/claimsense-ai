@@ -249,6 +249,13 @@ Your job is Claim Assessment. Read the whole file for specialist handling needs.
 - Evidence that the damage existed before the reported loss or before the policy began, such as a
   witness, a tow or shop record, or a photo date, is a fraud indicator: set fraud_indicated and name
   both dates.
+- Compare the severity of the repairs with the force the file describes, only when the narrative or
+  photos describe a minor contact, such as walking or parking speed, a tap, or a scuff (D-054). Then
+  structural, suspension, safety-system or mechanical repairs are a fraud indicator: set fraud_indicated
+  and name the repairs and the described force. A serious crash, such as one at road speed, into a
+  barrier, a rollover, a flood or a hard impact with another vehicle, is consistent with a large or
+  total-loss estimate: that is not a fraud indicator, however large the estimate. Code's total-loss
+  check handles it. A large estimate is never a fraud indicator by itself.
 - Signs of a staged loss are fraud indicators: parties who know each other, together with injuries or
   treatment that don't fit the impact, such as every occupant treated at one clinic after a low-speed
   collision.

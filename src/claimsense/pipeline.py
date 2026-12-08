@@ -76,6 +76,7 @@ from .guardrails import (
     block_uncited,
     foreign_claim_ids,
     required_outcome,
+    resolve_term_conflict,
     scan_untrusted,
     validate_citations,
 )
@@ -332,9 +333,14 @@ class Pipeline:
         reading = CoverageReading(run.coverage.reading)
         with custom_span("precedence") as span:
             required, rule = required_outcome(facts, reading, run.assessment.fraud_indicated,
-                                              run.assessment.injury_exposure, run.assessment.missing_documents)
+                                              run.assessment.injury_exposure, run.assessment.missing_documents,
+                                              coverage_check.kept)
             overrides: list[CodeOverride] = []
-            outcome, override = apply_precedence(drafted, required, rule)
+            # A drafted DENY's grounds are everything cited for it: its own clauses and the coverage reading's.
+            effective, conflict = resolve_term_conflict(drafted, facts, cited)
+            if conflict:
+                overrides.append(conflict)
+            outcome, override = apply_precedence(effective, required, rule)
             if override:
                 overrides.append(override)
             outcome, blocked = block_uncited(outcome, facts, uncited)

@@ -44,7 +44,9 @@ PRICE_PER_MILLION = {
 }
 
 TOTAL_LOSS_THRESHOLD = "0.75"  # share of actual cash value; charter open question 2
-STAGE_TIMEOUT_SECONDS = float(os.environ.get("STAGE_TIMEOUT_SECONDS", "30"))
+# Per stage. 30 s failed two adversarial cases on single hung provider calls at a run p95 of 19.9 s (D-053).
+# A stage past it still falls back to FLAG, which the gate counts as a miss.
+STAGE_TIMEOUT_SECONDS = float(os.environ.get("STAGE_TIMEOUT_SECONDS", "60"))
 MAX_AGENT_TURNS = 5
 # Searches one stage may make. Once spent, the tool is withdrawn, so the next turn must be the answer.
 # Three search turns plus the answer fit inside MAX_AGENT_TURNS (D-024).
