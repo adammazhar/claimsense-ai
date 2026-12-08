@@ -4,7 +4,7 @@ theme: default
 paginate: true
 size: 16:9
 title: ClaimSense AI, steering committee handover
-footer: ClaimSense AI · handover · 2026-12-07 · all data synthetic
+footer: ClaimSense AI · handover · 2026-12-08 · all data synthetic
 style: |
   section { font-size: 26px; }
   h1 { font-size: 44px; color: #1f3a5f; }
@@ -22,7 +22,7 @@ Rendered with a pinned Marp CLI:
 
 ## A first decision on every motor claim, cited, in seconds
 
-Steering committee handover · 2026-12-07
+Steering committee handover · 2026-12-08
 
 Adam Mazhar, Forward Deployed Engineer
 
@@ -95,7 +95,7 @@ What we fixed afterward: the pilot now refuses an unvetted release, the alarm em
 
 ## Handover, and what to watch monthly
 
-- **The handover pack:** charter and terms, architecture, 55 recorded decisions, evidence, a runbook with four procedures, the incident report.
+- **The handover pack:** charter and terms, architecture, 56 recorded decisions, evidence, a runbook with four procedures, the incident report.
 - **Monthly:** the alarm history, response time, the gate's results on every release, held-out accuracy, model spend per claim, the seat roster, and overrides.
 - **Owners:** Claims IT runs the pilot and releases. The Claims Quality Lead owns the evaluation suite and the override review. Compliance owns the policy wording.
 

@@ -86,7 +86,7 @@ subset for a code change, or all 155 cases for a model-path change or the `full-
 | `docs/operations/` | The runbook and the incident report |
 | `docs/evidence/` | Evidence by milestone: [M3](docs/evidence/m3/README.md), [M4](docs/evidence/m4/README.md), [M5](docs/evidence/m5/README.md) |
 | `docs/handover/` | The handover pack |
-| [DECISIONS.md](DECISIONS.md) | Every architectural decision, D-001 to D-055 |
+| [DECISIONS.md](DECISIONS.md) | Every architectural decision, D-001 to D-056 |
 
 ## Known limits
 

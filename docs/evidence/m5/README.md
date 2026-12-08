@@ -293,8 +293,30 @@ Two held-out misses, neither tuned on:
 | New severity cases, before the rule | 4 (EV-152 to EV-155) | both mismatches **approved**, both controls approved | $0.1333 | [json](pr-d-severity-baseline.json) |
 | After the rule | 14 tuning cases | 14 of 14: both mismatches and both location mismatches routed, ten APPROVE cases still approved | $0.4425 | [json](pr-d-severity-tuning.json) |
 
-The EV-103 class is now a code control, tested in `tests/test_term_conflict.py` (D-055). The next full
-run, all 155 cases on the PR and on `main`, is the measurement, and EV-085 and EV-103 are reported
+The EV-103 class is now a code control, tested in `tests/test_term_conflict.py` (D-055).
+
+### The second full run failed too: an over-broad rule and a new held-out miss (D-054 amended, D-056)
+
+| Run | Cases | Result | Pass rate | Held-out | Adversarial | Unsafe | Fallbacks | Fraud routing | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 48132008203, PR #15 | 155 | **FAILED** | 92.9% | 87.5% of 32 | 34/38 | **1** | 1 | 97.0% / 80.0% | 12.6 s | $4.6642 |
+
+- **EV-085** routed (pass). **EV-103** was drafted APPROVE and set to FLAG by code: a safe miss.
+- **The severity rule over-routed:** six tuning FLAG cases with total-loss estimates went to SIU
+  (EV-071, EV-110, EV-118, EV-125, EV-128, EV-150), as did held-out EV-108 (APPROVE) and EV-077 (FLAG).
+- **EV-096** (held-out, ROUTE) was approved: its photos were captured two months before the loss.
+- **EV-134** fell back to FLAG because the output scan (R4) blocked Decision Draft: the model repeated
+  the other claim's ID that the body-shop letter names. The control worked; the gate counts the
+  fallback. Found in the run's report artifact (`fallback_reason: output_scan_failed`), not a timeout.
+
+**The response, on tuning cases only:** the severity rule narrowed to minor described contacts, and a
+code control for photos captured before the loss (D-056).
+
+| Run | Cases | Result | Cost | File |
+|---|---:|---|---:|---|
+| Narrowed rule and photo control | 30 tuning cases | 29 of 30: the six regressions FLAG again, all mismatches and pre-loss photo cases routed, no unsafe approval; EV-155 drafted FLAG for an injury reading | $0.9702 | [json](pr-d-severity-narrow.json) |
+
+The next full run, all 155 cases on the PR, is the measurement. EV-085, EV-096 and EV-103 are reported
 whatever they do.
 
 ## Spend, W17
@@ -320,3 +342,5 @@ whatever they do.
 | PR D, PR CI run 48120761890: full 151 (failed, one unsafe approval) | $4.6251 | $25.0621 |
 | PR D: severity cases before the rule (4 tuning cases) | $0.1333 | $25.1954 |
 | PR D: severity rule on 14 tuning cases | $0.4425 | $25.6379 |
+| PR D, PR CI run 48132008203: full 155 (failed, one unsafe approval) | $4.6642 | $30.3021 |
+| PR D: narrowed rule and photo control on 30 tuning cases | $0.9702 | $31.2723 |

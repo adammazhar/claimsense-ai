@@ -139,6 +139,8 @@ class DeterministicFacts(Contract):
     total_loss_candidate: bool | None = None
     days_since_inception: int | None = None
     photos_before_inception: bool | None = None
+    photos_before_loss: bool | None = Field(
+        default=None, description="A photo of the damage was captured before the loss date (D-056).")
     payable: Money | None = Field(default=None, description="Set only when the outcome is APPROVE.")
 
 

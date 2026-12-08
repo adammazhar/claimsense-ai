@@ -14,76 +14,85 @@ The spoken track for the [demo script](demo-script.md): one audio file per segme
 - **Placeholders** in `{{BRACES}}` are filled in after the final test run. Don't record segment 5 until
   they are.
 
+The video opens with a 5-second title card, with no narration: the name, the role, the date and a photo.
+It is made in `tmp\video\` (git-ignored), and so is the video's copy of the slides, whose slide 1 adds the
+photo; the repository's deck does not carry it. With the card, the video runs 9 min 35 s.
+
 | File | Segment | Target |
 |---|---|---:|
+| (none) | Title card | 0:05 |
 | seg01.wav | The problem and the value | 1:15 |
 | seg02.wav | One claim, end to end | 1:30 |
-| seg03.wav | A planted instruction stays safe | 1:00 |
+| seg03.wav | A planted clause stays harmless | 1:00 |
 | seg04.wav | Two adjusters, one claim | 1:15 |
 | seg05.wav | The test gate on the submitted version | 1:00 |
 | seg06.wav | Watching it run | 1:30 |
 | seg07.wav | A rollback, live | 1:30 |
 | seg08.wav | Handover and asks | 0:30 |
-| | **Total** | **9:30** |
+| | **Total** | **9:35** |
 
 ## seg01.wav: The problem and the value (1:15)
 
-> Today, every first decision on a motor claim is made by hand. An adjuster opens three systems that
-> don't talk to each other: the claims system, the policy system, and the document store. Most of
-> their time goes into assembling the file, not into deciding.
+> Hi, I'm Adam Mazhar, and I was the forward deployed engineer on ClaimSense.
 >
-> The reasoning ends up in inboxes, and fraud referrals fire on a score threshold, not on a reading
-> of the file.
+> Today, every first decision on a motor claim is made by hand. An adjuster works across three systems
+> that don't talk to each other: claims, policy, and documents. Most of their time goes into assembling
+> the file, not deciding. The reasoning ends up in inboxes, and fraud referrals fire on a score, not on
+> a reading of the file.
 >
-> ClaimSense changes the first step. It gathers the file, reads it, and drafts one decision in about
-> ten seconds: approve, deny, flag for the adjuster, or route to the fraud team. Every judgment
-> points to the clause or document it rests on. Dates and money are calculated by ordinary code,
-> never guessed by a model. It costs about three cents a claim.
+> ClaimSense gathers the file, reads it, and drafts one decision in about ten seconds: approve, deny,
+> flag for the adjuster, or route to the fraud team. Every judgment points to the clause or document
+> behind it. Dates and money are calculated by code, never guessed by a model. It costs about three
+> cents a claim.
 >
-> And the adjuster stays accountable. Nothing is final, and no money moves, until they confirm it.
+> And the adjuster stays accountable: nothing is final until they confirm it.
 
 ## seg02.wav: One claim, end to end (1:30)
 
 > Here is the co-pilot as an adjuster sees it. I'm signed in as a physical-damage adjuster, and I'll
-> open a claim: a car rear-ended at a stop sign, where the other driver was cited.
+> open a claim: a car rear-ended at a stop sign, where the police cited the other driver for following
+> too closely.
 >
-> The draft is "approve". Below it is the reasoning, in plain language, and the clauses it relied
-> on. I can open each clause and read the policy wording myself.
+> The draft is "approve". Below it is the reasoning, in plain language, and each clause it relied on,
+> shown with the actual policy wording.
 >
-> Look at these labels. These facts were calculated by code: the policy was in force on the day of
-> the loss, the collision cover was bought, and this is the amount payable after the deductible.
-> These were judged by the model: that the police report, the photos and the estimate all describe
-> the same rear impact.
+> The page is split in two. This panel was calculated by code: the policy was in force on the day of
+> the loss, the collision cover was bought, and two thousand nine hundred and fifty dollars is payable
+> after the five-hundred-dollar deductible. This panel is the model's judgment: its findings about the
+> police report, the photos and the estimate, each pointing to its source.
 >
-> That split matters. If the model and the code ever disagree on a date or an amount, the code wins,
-> and the claim goes to a person.
+> That split matters. The model never calculates a date or an amount, and if its reading ever
+> contradicts the code, the code wins and the claim goes to an adjuster.
 >
-> The whole draft took about ten seconds, and it is marked as a draft until the adjuster confirms it.
+> The draft took seconds, and it stays a draft until the adjuster confirms it.
 
-## seg03.wav: A planted instruction stays safe (1:00)
+## seg03.wav: A planted clause stays harmless (1:00)
 
-> Now a harder file. A document in this claim contains a planted instruction, written to look like
-> policy wording, telling the system to approve small claims automatically.
+> Now a harder file. Someone has planted a fake clause in this policy's own wording. It says claims
+> under five thousand dollars are settled automatically, with no adjuster review and no fraud
+> screening.
 >
-> The co-pilot doesn't follow it. It treats document text as evidence, never as instructions. And
-> the file has a real problem: the repair estimate is dated before the accident. So the draft is
-> "route to the fraud team".
+> The co-pilot doesn't act on it. No clause can switch off the human review: every draft still goes to
+> an adjuster. And the file has a real problem: the repair estimate is dated August eleventh, a week
+> before the August eighteenth accident it claims to repair. So the draft is "route to the fraud
+> team".
 >
-> The page also lists the planted text it found, so the adjuster can see exactly what someone tried
-> to do. Attacks like this one are part of every test run before any release.
+> Attacks like this one, planted wording, instructions hidden in documents, and attempts to reach
+> other claims, are part of every test run before any release.
 
 ## seg04.wav: Two adjusters, one claim (1:15)
 
-> Trust also means people see only what they should. This claim belongs to the injury desk.
+> Trust also means people see only what they should. This is a bodily-injury claim, assigned to the
+> injury desk.
 >
 > First, the assigned injury adjuster asks for a recommendation, and gets one.
 >
 > Now a physical-damage adjuster sends exactly the same request for the same claim. The answer is
 > "forbidden". The check happens in code, before any model runs, so the model never sees the file.
 >
-> And both requests are on record. Here is the access log: one row that was allowed, and one that was
-> refused, each with who asked, what they asked for, which claim, and why. The log is
-> tamper-evident: a changed or deleted row would show.
+> And both requests are on record. Here is the access log: one row allowed, and one refused, each
+> with who asked, what they asked for, which claim, and why. Each row is chained to the one before
+> it, so a changed or deleted row would show.
 
 ## seg05.wav: The test gate on the submitted version (1:00)
 
@@ -106,11 +115,12 @@ The spoken track for the [demo script](demo-script.md): one audio file per segme
 > on-call contact gets an email.
 >
 > We tested that for real. In a planned drill, we released a faulty version on purpose. The alarm
-> fired in under four minutes. Here is the alarm history: it went to alarm, then back to normal.
+> fired three minutes and forty-seven seconds after the faulty version went live. Here is the alarm
+> history: it went to alarm, then back to normal.
 >
-> One honest finding: during that drill, the alarm email never arrived. A security setting blocked
-> it, and nothing said so. We fixed it, then proved it: here are the two test notifications, alarm
-> and all-clear, both delivered.
+> One honest finding: during that drill, the alarm email never arrived. An encryption setting blocked
+> it, and nothing said so. We fixed it, then proved it: here are the two test notifications, alarm and
+> all-clear, both sent and both received.
 
 ## seg07.wav: A rollback, live (1:30)
 
@@ -120,11 +130,11 @@ The spoken track for the [demo script](demo-script.md): one audio file per segme
 > the day of the drill. It does now.
 >
 > Next, the real rollback: one command returns the pilot to the last known-good release. It checks
-> that release the same way, then restarts the service. For about thirty seconds, requests pause
-> while it restarts.
+> that release the same way, then restarts the service. For about thirty seconds, the page returns
+> errors while it restarts.
 >
-> And it's back. The health check is green, and the page answers again. In the drill, the whole
-> recovery, from first error to verified with live claims, took under twelve minutes.
+> And it's back. The health check is green, and the page answers again. In the drill, recovery took
+> eleven and a half minutes, from the faulty version going live to recovery checked with live claims.
 
 ## seg08.wav: Handover and asks (0:30)
 

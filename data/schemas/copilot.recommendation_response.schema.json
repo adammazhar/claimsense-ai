@@ -122,6 +122,19 @@
           "default": null,
           "title": "Photos Before Inception"
         },
+        "photos_before_loss": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A photo of the damage was captured before the loss date (D-056).",
+          "title": "Photos Before Loss"
+        },
         "payable": {
           "anyOf": [
             {

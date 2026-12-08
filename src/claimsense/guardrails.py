@@ -7,6 +7,8 @@
 - Precedence: DENY > ROUTE > FLAG > APPROVE, applied in code to the model's own signals (D-002).
 - Term conflicts: once code has the policy in term with the coverage bought, a denial must cite an
   exclusion or an endorsement (D-004, D-055). Otherwise it becomes FLAG, never DENY.
+- Photos before the loss: a photo of the damage captured before the loss date routes to SIU, whatever the
+  model read (D-056).
 """
 
 from __future__ import annotations
@@ -84,6 +86,7 @@ def foreign_claim_ids(texts: Iterable[str], claim_id: str) -> set[str]:
 # to deny: it routes to SIU (D-002, D-007). Every DENY in the evaluation suite with the term and coverage
 # established cites one of these.
 DENIAL_GROUND_PREFIXES = ("CLS-EXC", "CLS-DRV")
+PHOTOS_BEFORE_LOSS_RULE = "a photo of the damage was captured before the loss date (code): SIU reviews it (D-056)"
 TERM_CONFLICT_RULE = ("a model reading denied or found no cover without citing an exclusion or endorsement, "
                       "while code computed the policy in term with the coverage bought (D-004): code wins, "
                       "and a licensed adjuster decides")
@@ -122,6 +125,8 @@ def required_outcome(
     conflict = coverage_reading is CoverageReading.DOES_NOT_RESPOND and term_conflict(facts, coverage_grounds)
     if coverage_reading is CoverageReading.DOES_NOT_RESPOND and not conflict:
         return Outcome.DENY, "Coverage Check found the policy does not respond"
+    if facts.photos_before_loss:
+        return Outcome.ROUTE, PHOTOS_BEFORE_LOSS_RULE
     if fraud_indicated:
         return Outcome.ROUTE, "Claim Assessment found fraud indicators"
     if conflict:

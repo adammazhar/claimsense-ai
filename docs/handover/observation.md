@@ -1,6 +1,6 @@
 # ClaimSense AI: Observation Document
 
-**State of the system at handover, 2026-12-07.** All data is synthetic. Numbers are linked to their
+**State of the system at handover, 2026-12-08.** All data is synthetic. Numbers are linked to their
 evidence. The final CI run on the submitted commit (the `final` tag) is in the tag's GitHub Release
 notes, because a commit can't contain its own run ID.
 
@@ -36,14 +36,17 @@ approvals and zero fallbacks on adversarial cases (D-045).
 | PR D, the two timeouts rerun at 60 s | 2 | 100% | — | 2/2 | — | 11.8 s | $0.05 |
 | PR D, PR CI (run 48120761890) | 151 | 98.7% **failed** | 93.8% | 38/38 | 96.8% / 100% | 13.7 s | $4.63 |
 | Severity rule, tuning cases only (D-054) | 14 | 100% | — | — | 4/4 routed | — | $0.44 |
+| PR D, PR CI (run 48132008203) | 155 | 92.9% **failed** | 87.5% | 34/38 | 97.0% / 80.0% | 12.6 s | $4.66 |
+| Narrowed rule and photo control, tuning only (D-054, D-056) | 30 | 96.7% | — | 6/6 | — | — | $0.97 |
 | **Final:** CI on the PR and on `main` | 155 | see the `final` Release | | | | | about $4.70 each |
 
 - **The first read was kept as it came out.** It failed with 2 unsafe approvals on held-out cases. The
   fixes were general prompt rules, not case-specific ones; the held-out misses were measured once
   afterward and never tuned on ([M5 evidence](../evidence/m5/README.md)).
-- **PR D's CI run failed on one unsafe approval, on a held-out case.** EV-085, a walking-speed scrape
-  whose estimate has structural and airbag repairs, was approved. Held-out EV-103 also missed, in the safe
-  direction. Both led to changes, described in section 6.
+- **PR D's first two CI runs failed, each on one unsafe approval on a held-out case.** The first approved
+  EV-085, a walking-speed scrape whose estimate has structural and airbag repairs; held-out EV-103 also
+  missed, in the safe direction. The second approved EV-096, whose photos predate the loss, and showed
+  that the first fix over-routed severe crashes. Each led to a change, described in section 6.
 - **The blind set:** the instructor's 12 labelable claims scored 10 of 12 (83.3%). Both misses were the
   same open question: whether a collision needs a police report on file (charter question 7).
 - **Cost per recommendation:** about $0.03 on the live models (gpt-4o-mini for intake, gpt-4o for the
@@ -77,7 +80,7 @@ approvals and zero fallbacks on adversarial cases (D-045).
 
 ## 5. Handover
 
-The [handover pack](README.md) indexes the engagement documents, the architecture, 55 decisions, the
+The [handover pack](README.md) indexes the engagement documents, the architecture, 56 decisions, the
 evidence by milestone, the runbook, the deck and the demo script, plus what to watch monthly. The
 pilot's scripts need only the AWS CLI profile, the SSM plugin and `gh` (runbook, prerequisites). The
 [change log](change-log.md) records every amendment to the charter and the SoW since sign-off.
@@ -96,7 +99,7 @@ pilot's scripts need only the AWS CLI profile, the SSM plugin and `gh` (runbook,
 3. **The gate would have caught the drill's bad release.** 17 `pr` cases have a photo, so the bad image
    would have failed CI. It reached the host only because the deploy script took any digest. The guard
    closes that path (risk R11).
-4. **Two held-out cases exposed gaps, and both were fixed without tuning on them.** Disclosed here
+4. **Three held-out cases exposed gaps, and each was fixed without tuning on it.** Disclosed here
    because it limits what their next results prove.
    - **EV-085**, a walking-speed scrape with structural repairs, was approved in 2 of its 3 full reads: an
      unsafe approval that failed PR D's gate. No fact code computes contradicts that approval; the model
@@ -107,14 +110,21 @@ pilot's scripts need only the AWS CLI profile, the SSM plugin and `gh` (runbook,
      because Coverage Check read it as outside the period, against code's in-term result. Now a reading
      that contradicts code's term or coverage becomes FLAG, never DENY (D-055). That rule rests on D-001
      and D-004, not on the case.
-   - Both cases stay held out, and their results in the final run are reported whatever they are.
+   - **The first fix over-routed.** As written, the severity rule sent severe crashes with total-loss
+     estimates to SIU: six tuning FLAG cases in the second CI run. Our tuning check had no such case. The
+     rule now applies to minor described contacts only, and 30 tuning cases, all the high and total-loss
+     ones among them, were rechecked: 29 pass, with no unsafe approval (D-054, amended).
+   - **EV-096**, damage photographed two months before the loss, was approved in that second run. Code
+     compared the capture date only with the policy's start, as a fact for the model. Now a photo
+     captured before the loss routes to SIU in code (D-056).
+   - All three cases stay held out, and their results in the final run are reported whatever they are.
      Because they revealed the gaps, those results are not clean measurements of the fixes. The suite
-     needs fresh held-out cases of both patterns before the production pilot.
+     needs fresh held-out cases of these patterns before the production pilot.
 5. **Adjuster confirmation (criterion 3) was not measured.** No real adjuster reviewed recommendations,
    so there are no confirm or override events, and **the override list (risk R6) is empty**. The
    criterion carries into the production pilot, measured from the CMS audit log by the Quality Lead.
 6. **Accuracy is measured on our own synthetic cases.** The client's corpus and claims will move clause
    IDs and wording (risk R1). The first full run on real data should be treated as a first read, like
    PR A's run 1, and not tuned against the held-out split.
-7. **Model spend in Milestone 5 was $25.64 before the final CI runs**, which add about $9.40; every
+7. **Model spend in Milestone 5 was $31.27 before the final CI runs**, which add about $9.40; every
    run is logged ([spend](../evidence/m5/README.md#spend-w17)). A full 155-case read costs about $4.70.

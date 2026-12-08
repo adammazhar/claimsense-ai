@@ -1316,6 +1316,17 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE; Claims Quality Lead for the new labels
 - **Revisit when:** the client's claims give real estimate and photo pairs. Then measure the rule's
   referral rate against SIU's outcomes.
+- **Amended 2026-12-08: narrowed to minor described contacts.** As first written, the rule over-routed.
+  PR D's second CI run (48132008203) sent six tuning FLAG cases to SIU, all severe crashes with
+  total-loss estimates (EV-071, EV-110, EV-118, EV-125, EV-128, EV-150), and two held-out cases moved
+  the same way. The first tuning check had no FLAG or total-loss case, so it could not see this.
+  - The rule now applies only when the file describes a minor contact, and it says a serious crash is
+    consistent with a large or total-loss estimate, which code's total-loss check handles.
+  - Rechecked on 30 tuning cases only: every tuning FLAG or APPROVE case at or above 30% of the car's
+    value or tagged total loss, the four severity cases, the earlier check's cases, and the three
+    pre-loss photo cases of D-056. 29 of 30 pass, the six regressions are FLAG again, and no approval
+    is unsafe (`pr-d-severity-narrow.json`, $0.9702). The miss, EV-155, is drafted FLAG for an injury
+    the model read into a highway rear-end, a safe miss the severity rule doesn't touch.
 
 ## D-055 · 2026-12-08 · A model reading never overrules code's term and coverage
 
@@ -1350,3 +1361,32 @@ records what was decided, why, what was rejected, who owns it, and what would re
 - **Owner:** FDE
 - **Revisit when:** the client's corpus arrives with its own clause numbering. The denial-ground
   prefixes must then map to its exclusion and endorsement sections.
+
+## D-056 · 2026-12-08 · Photos captured before the loss route to SIU, in code
+
+- **Decision:**
+  - Code computes a new fact, `photos_before_loss`: a photo of the damage whose capture date (document
+    metadata) is earlier than the loss date. It is shown with the other code-computed facts.
+  - When it is true, `required_outcome` requires ROUTE, whatever the model read, and the override names
+    the rule. Only code's own term and coverage denials come before it. Such a claim is never approved.
+  - Tests in `tests/test_photos_before_loss.py`, including a mock fault (`miss_fraud`) in which Claim
+    Assessment misses the fraud and code still routes the claim.
+- **Why:**
+  - **Held-out case EV-096**, damage photographed two months before the reported loss, was approved in
+    PR D's second CI run (48132008203): the run's one unsafe approval. Code already compared the capture
+    date with the policy's start (`photos_before_inception`), but only as a fact for the model to read.
+  - A capture date before the loss is a date comparison, which D-001 and D-004 give to code. Leaving it
+    to the model's reading let a sure fraud indicator through.
+  - Every case in the suite whose photos predate the loss is labeled ROUTE (EV-017 and EV-096 held out;
+    EV-083, EV-113 and EV-122 tuning), so the rule changes no other label. The three tuning cases route
+    live with it (`pr-d-severity-narrow.json`).
+- **The held-out caveat:** EV-096 exposed this, so its next result is reported, not claimed as a clean
+  measurement. The rule rests on D-001 and D-004, not on the case.
+- **Alternatives considered:**
+  - A prompt rule for Claim Assessment. Rejected: the date comparison is code's job, and a prompt rule
+    would still be a reading that can be missed.
+  - FLAG instead of ROUTE. Rejected: damage photographed before the loss is a fraud indicator, and
+    fraud indicators go to SIU (D-002, D-007).
+- **Owner:** FDE
+- **Revisit when:** the client's document system gives capture dates in another form, or none. Then the
+  fact must come from its metadata, and a missing date stays unknown, never false.
