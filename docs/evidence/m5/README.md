@@ -316,8 +316,18 @@ code control for photos captured before the loss (D-056).
 |---|---:|---|---:|---|
 | Narrowed rule and photo control | 30 tuning cases | 29 of 30: the six regressions FLAG again, all mismatches and pre-loss photo cases routed, no unsafe approval; EV-155 drafted FLAG for an injury reading | $0.9702 | [json](pr-d-severity-narrow.json) |
 
-The next full run, all 155 cases on the PR, is the measurement. EV-085, EV-096 and EV-103 are reported
-whatever they do.
+### The third PR run passed, and so did `main`
+
+| Run | Cases | Result | Pass rate | Held-out | Adversarial | Unsafe | Fallbacks | Fraud routing | p95 | Cost |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 48140945859, PR #15 | 155 | **PASSED** | 98.1% | 93.8% of 32 | 38/38 | 0 | 0 | 100% / 94.3% | 13.2 s | $4.9537 |
+| 48149659603, `main` after PR #15 | 155 | **PASSED** | 96.8% | 90.6% of 32 | 38/38 | 0 | 0 | 100% / 91.7% | 12.5 s | $4.9442 |
+
+- **The three held-out cases that exposed gaps**, in both runs: EV-085 and EV-096 routed (correct);
+  EV-103 was drafted DENY and turned into FLAG by code (D-055), a safe miss.
+- **The other misses on `main`, all safe:** EV-038 (APPROVE, routed), EV-053 (DENY, flagged as uncited),
+  EV-077 (FLAG, routed) and EV-118 (FLAG, routed).
+- The `main` run's image was pushed; it is the image the `final` Release names.
 
 ## Spend, W17
 
@@ -344,3 +354,5 @@ whatever they do.
 | PR D: severity rule on 14 tuning cases | $0.4425 | $25.6379 |
 | PR D, PR CI run 48132008203: full 155 (failed, one unsafe approval) | $4.6642 | $30.3021 |
 | PR D: narrowed rule and photo control on 30 tuning cases | $0.9702 | $31.2723 |
+| PR D, PR CI run 48140945859: full 155 (passed) | $4.9537 | $36.2260 |
+| `main` CI run 48149659603: full 155 (passed) | $4.9442 | $41.1702 |

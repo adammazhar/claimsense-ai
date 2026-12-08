@@ -38,7 +38,8 @@ approvals and zero fallbacks on adversarial cases (D-045).
 | Severity rule, tuning cases only (D-054) | 14 | 100% | — | — | 4/4 routed | — | $0.44 |
 | PR D, PR CI (run 48132008203) | 155 | 92.9% **failed** | 87.5% | 34/38 | 97.0% / 80.0% | 12.6 s | $4.66 |
 | Narrowed rule and photo control, tuning only (D-054, D-056) | 30 | 96.7% | — | 6/6 | — | — | $0.97 |
-| **Final:** CI on the PR and on `main` | 155 | see the `final` Release | | | | | about $4.70 each |
+| PR D, PR CI (run 48140945859) | 155 | 98.1% passed | 93.8% | 38/38 | 100% / 94.3% | 13.2 s | $4.95 |
+| **Final:** CI on `main` after PR #15 (run 48149659603) | 155 | **96.8% passed** | **90.6%** | **38/38** | **100% / 91.7%** | **12.5 s** | $4.94 |
 
 - **The first read was kept as it came out.** It failed with 2 unsafe approvals on held-out cases. The
   fixes were general prompt rules, not case-specific ones; the held-out misses were measured once
@@ -117,14 +118,16 @@ pilot's scripts need only the AWS CLI profile, the SSM plugin and `gh` (runbook,
    - **EV-096**, damage photographed two months before the loss, was approved in that second run. Code
      compared the capture date only with the policy's start, as a fact for the model. Now a photo
      captured before the loss routes to SIU in code (D-056).
-   - All three cases stay held out, and their results in the final run are reported whatever they are.
-     Because they revealed the gaps, those results are not clean measurements of the fixes. The suite
-     needs fresh held-out cases of these patterns before the production pilot.
+   - All three cases stay held out. In the final run on `main`, EV-085 and EV-096 routed (correct), and
+     EV-103 was drafted DENY again, which code turned into FLAG (D-055): a safe miss. Because these cases
+     revealed the gaps, those results are not clean measurements of the fixes. The suite needs fresh
+     held-out cases of these patterns before the production pilot.
 5. **Adjuster confirmation (criterion 3) was not measured.** No real adjuster reviewed recommendations,
    so there are no confirm or override events, and **the override list (risk R6) is empty**. The
    criterion carries into the production pilot, measured from the CMS audit log by the Quality Lead.
 6. **Accuracy is measured on our own synthetic cases.** The client's corpus and claims will move clause
    IDs and wording (risk R1). The first full run on real data should be treated as a first read, like
    PR A's run 1, and not tuned against the held-out split.
-7. **Model spend in Milestone 5 was $31.27 before the final CI runs**, which add about $9.40; every
-   run is logged ([spend](../evidence/m5/README.md#spend-w17)). A full 155-case read costs about $4.70.
+7. **Model spend in Milestone 5 was $41.17 through the final run on `main`**; the run on the tagged
+   commit adds about $4.95. Every run is logged ([spend](../evidence/m5/README.md#spend-w17)). A full
+   155-case read costs about $4.95.
